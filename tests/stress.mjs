@@ -85,11 +85,11 @@ async function one(i) {
     if (report.split('\n').some((l) => l.startsWith('|') && ![3, 4, 5].includes(l.replace(/\\\\/g, '').replace(/\\\|/g, '').split('|').length - 1))) bad.push('a report table row is broken');
     if (level <= 2) for (const p of drill.parts.filter((q) => q.words)) if (!squash(report).includes(squash(p.words))) bad.push('a quote changed');
     const map = out.trimEnd().split('\n'), got = drill.parts.filter((p) => p.words).length, all = drill.parts.filter((p) => !p.given).length;
-    if (map.some((l) => cells(l) > 63)) bad.push('the map is too wide');
-    const open = drill.parts.find((p) => !p.given && !p.words), marks = drill.parts.map((p) => (p.given ? '○' : p.words ? (p.missed ? '◐' : '●') : p === open ? '▶' : '·')).join('');
-    if (map.slice(3).map((l) => l[0]).filter((c) => '○◐●▶·'.includes(c || ' ')).join('') !== marks) bad.push('a row in the map is wrong');
+    if (map.some((l) => cells(l) > 72)) bad.push('the map is too wide');
+    const open = drill.parts.find((p) => !p.given && !p.words), marks = drill.parts.map((p) => (p.given ? '○' : p.words ? (p.missed ? '◐' : '●') : p === open ? '▶' : '')).join('');
+    if (map.slice(3).filter((l) => l && l !== '◐ missed once').map((l) => l[0]).join('') !== marks) bad.push('a row in the map is wrong');
     if (map.some((l) => l.includes('```'))) bad.push('the map can close its own code block');
-    if (!map[1].endsWith(`  ${String(Math.round((100 * got) / all)).padStart(3)}%  ${got}/${all}`) || cells(map[1]) !== 26 + 8 + 3) bad.push('the bar is wrong');
+    if (!map[1].endsWith(`  ${got}/${all}`) || cells(map[1]) !== 26 + 2 + 3 || map[1].includes('·') !== got < all) bad.push('the bar is wrong');
   }
   const open = !breaks && drill.parts.filter((p) => !p.given && !p.words);
   if (open?.length && !bad.length) {
@@ -101,7 +101,7 @@ async function one(i) {
     if (now().missed !== tidy(said)) bad.push('a later miss replaced the first one');
     const hit = await run(dir, 'right', said + '\n', open[0].id);
     if (hit.code !== 0 || now().words !== tidy(said)) bad.push('right did not save the words');
-    if ((hit.out.match(/^◐/gm) ?? []).length !== drill.parts.filter((p) => p.words && p.missed).length + 1) bad.push('the map did not fill the box');
+    if ((hit.out.match(/^◐  /gm) ?? []).length !== drill.parts.filter((p) => p.words && p.missed).length + 1) bad.push('the map did not fill the box');
     if (open[1] && (await run(dir, 'right', ' \n', open[1].id)).code !== 1) bad.push('accepted an empty answer');
     if (open[1] && (await run(dir, 'right', 'it splits on\n---\n', open[1].id)).code !== 0) bad.push('refused an answer that ends in ---');
     const before = fs.readFileSync(dir + '/drill.json', 'utf8');

@@ -160,41 +160,21 @@ save('REPORT.md', `# ${title}\n\n![${title.replace(/[[\]\\]/g, '\\$&')}](${png ?
   + table('Checked', ['Claim', 'Verdict', 'Source'], drill.facts ?? [])
   + (drill.openers?.length ? `\n## Opening lines\n\n${drill.openers.map((o) => '- ' + o).join('\n')}\n` : ''));
 
-// ---- map for the chat: one row a part on a rail, so nothing has to line up on the right
-const WIDE = 63; // cells, so it fits a narrow terminal
+// ---- map for the chat: one line a part, because it prints again after every answer and the question has to stay in sight
+const WIDE = 72, BAR = 26;
 const cells = (s) => letters(s).reduce((n, g) => { const c = g.codePointAt(0); return n + ((c >= 0x1100 && c < 0x1160) || (c >= 0x2e80 && c < 0xa4d0) || (c >= 0xac00 && c < 0xd7a4) || (c >= 0xf900 && c < 0xfb00) || (c >= 0xff00 && c < 0xff61) || c >= 0x1f000 ? 2 : 1); }, 0);
 const fitsIn = (max) => (t) => cells(t) <= max;
 const pad = (s, n) => s + ' '.repeat(Math.max(0, n - cells(s)));
-const names = Math.max(20, ...parts.filter(filled).map((p) => cells(p.term))), room = WIDE - names - 6;
-const rows = parts.flatMap((p, i) => {
-  if (p === asking) return ['▶  ?'];
-  if (!filled(p)) return ['·'];
-  const next = parts[i + 1], link = next && links.find(([from, to]) => from === p.id && to === next.id);
-  const verb = link && filled(next) ? wrap(link[2], fitsIn(WIDE - 5), 1)[0] : ''; // the verb to an open box would be a hint
-  const [one, ...more] = p.given ? wrap(p.meaning, fitsIn(room), 4) : wrap(`“${p.words}”`, fitsIn(room), 4, '…”');
-  const rail = !link ? ' ' : filled(next) ? '│' : next === asking ? '┆' : ' ';
-  // the verb gets its own line: web fonts draw Korean narrower than two cells, and that would push the quote out of line
-  return [`${p.given ? '○' : p.missed ? '◐' : '●'}  ${pad(p.term, names)}   ${one}`, ...more.map((line) => `${rail}  ${pad('', names)}   ${line}`), ...(next ? [`${rail}  ${verb && '↓ ' + verb}`] : [])];
+const names = Math.max(12, ...parts.filter(filled).map((p) => cells(p.term)));
+const rows = parts.filter((p) => filled(p) || p === asking).map((p) => {
+  if (p === asking) return '▶  ?';
+  const line = p.given ? wrap(p.meaning, fitsIn(WIDE - names - 6), 1) : wrap(`“${p.words}”`, fitsIn(WIDE - names - 6), 1, '…”');
+  return `${p.given ? '○' : p.missed ? '◐' : '●'}  ${pad(p.term, names)}   ${line[0]}`;
 });
-// one bar a drill, picked by its title, so it stays the same from the first answer to the last. n of BAR cells are done
-const BAR = 26, tail = (t, n) => (n ? t.slice(-n) : '');
-const BARS = {
-  smooth: (n) => '█'.repeat(n) + '·'.repeat(BAR - n),
-  train: (n) => tail('[oo]-'.repeat(BAR) + '[##>', n) + '─'.repeat(BAR - n),
-  fade: (n) => tail('█'.repeat(BAR) + (n < BAR ? '▓▒░' : ''), n) + '·'.repeat(BAR - n),
-  water: (n, t = 0) => Array.from({ length: BAR }, (_, i) => '▁▂▃▄▅▆▇█'[n === BAR ? 7 : n && Math.min(7, Math.max(0, Math.round((n / BAR) * 7 + Math.sin(i / 2.6 + t) * 1.2)))]).join(''),
-  bricks: (n) => '■ '.repeat(n / 2) + '· '.repeat(BAR / 2 - Math.floor(n / 2)),
-  snake: (n) => tail('~-'.repeat(BAR) + '@', Math.max(n, 1)) + '  •'.repeat(BAR).slice(0, BAR - Math.max(n, 1)),
-  domino: (n) => tail('_'.repeat(BAR) + (n < BAR ? '//' : ''), n) + '|'.repeat(BAR - n),
-  zip: (n) => tail('╪'.repeat(BAR) + (n < BAR ? '◆' : ''), n) + ':'.repeat(BAR - n),
-  mower: (n) => tail('.'.repeat(BAR) + (n < BAR ? '\\o=o' : ''), n) + '"'.repeat(BAR - n),
-  lights: (n) => '─◆'.repeat(n / 2) + '─◇'.repeat(BAR / 2 - Math.floor(n / 2)),
-  fuse: (n) => (n < BAR - 1 ? ' '.repeat(n) + '*' + '─'.repeat(BAR - 2 - n) + '@' : '        * b o o m *       '),
-  typing: (n) => 'now i can explain this one'.slice(0, n) + (n < BAR ? '█' + '·'.repeat(BAR - 1 - n) : ''),
-};
-const bar = Object.values(BARS)[[...title].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % Object.keys(BARS).length];
-const share = said.length / asked.length;
+if (said.some((p) => p.missed)) rows.push('', '◐ missed once');
+const n = Math.round((said.length / asked.length) * BAR), edge = n && n < BAR ? '▓▒░' : '';
+const bar = '█'.repeat(n - edge.length) + edge + '·'.repeat(BAR - n);
 if (verb === 'wrong' && !byId(id).words) console.log(`(not for the chat) Saved. "${id}" is still open and the map has not changed. Ask about "${id}" again, and save their next good answer with: right ${id}`);
-else console.log([wrap(title, fitsIn(WIDE), 1)[0], `${bar(Math.round(share * BAR))}  ${String(Math.round(100 * share)).padStart(3)}%  ${count}`, '', ...rows.map((r) => r.trimEnd()), '', '   ● first try   ◐ missed once'].join('\n').replaceAll('```', "'''"));
+else console.log([wrap(title, fitsIn(WIDE), 1)[0], `${bar}  ${count}`, '', ...rows].join('\n').replaceAll('```', "'''"));
 const missing = ['summary', 'request', 'facts'].filter((key) => !drill[key]);
 if (!asking && missing.length) console.error(`(not for the chat) every box is full; REPORT.md still needs ${missing.join(', ')}. The summary is theirs, the rest is yours to write`);

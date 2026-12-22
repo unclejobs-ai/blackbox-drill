@@ -70,16 +70,11 @@ Reply with three things and nothing else: the map exactly as the command printed
 
 > ```
 > How my force-push guard works
-> ~-~-~-~-@  •  •  •  •  •     33%  1/3
+> ██████▓▒░·················  1/3
 >
-> ○  The command            git push --force
-> │  ↓ stopped at
-> ●  PreToolUse event       “it catches it right before it goes”
-> ┆
+> ○  The command        git push --force
+> ●  PreToolUse event   “it catches it right before it goes”
 > ▶  ?
-> ·
->
->    ● first try   ◐ missed once
 > ```
 >
 > **PreToolUse event**: your guard's one chance to answer, before the command starts.

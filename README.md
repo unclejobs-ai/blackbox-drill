@@ -6,18 +6,20 @@
 <p align="center">
   Your AI built it. It works. Can you explain it?<br>
   An agent skill that takes it apart with you, one question at a time.<br>
-  <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#a-turn">Example</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
+  <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
 </p>
 
 ## About
 
-Blackbox Drill is for the things you made with AI and can't explain: skills, hooks, scripts, web pages, flows.
+You made something with AI: a skill, a hook, a script, a web page. It works, and you can't say why.
 
-The agent reads the files and asks what would happen in a real situation. You answer in your own words, in your own language. Each part you can explain fills in a box and gets the name an expert would use. The empty boxes are what you don't understand yet.
+Blackbox Drill takes it apart with you. The agent reads the files and asks what would happen in a real situation. You answer in your own words, in your own language. Each answer gives you the term an expert would use, and one more part of the thing makes sense.
 
 <p align="center">
-  <img src="docs/drill.gif" width="720" alt="A drill in the terminal: with each answer a part gets its expert term and your words, and a small train moves along the progress bar">
+  <img src="docs/drill.gif" width="800" alt="A drill in the terminal about a script that totals daily orders. The person gets the first question wrong, then right, and by the fourth answer works out that the script leaves items out of the total.">
 </p>
+
+Four answers in, this one turned up a bug: when an order has two items, the script counts only the first. Nobody had asked for a bug hunt. The question was just "what goes into the day's total?"
 
 ## Install
 
@@ -53,48 +55,12 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 
 </details>
 
-## A turn
+## How it goes
 
-This one is about a script that totals daily orders.
-
-> **Agent:** Tomorrow the `shipping` column moves to the front of your orders file. What happens to your report?
->
-> **You:** It would show the wrong numbers, since it reads by position.
->
-> **Agent:** Not quite. Here's the line that does the math: `int(row["shipping"])`. What is it using to find the number?
->
-> **You:** The column's name, not its position.
->
-> **Agent:** That's **header-keyed parsing**. Moving a column changes nothing.
-
-After each answer the map prints again, right in the chat:
-
-```text
-How my daily report works
--[##>─────────────────────   20%  1/5
-
-○  The command            Running daily_report.py on an orders
-│                         file
-│  ↓ opens
-◐  Header-keyed parsing   “It's looking up the column by its
-┆                         name, "shipping", not by its
-┆                         position”
-┆
-▶  ?
-·
-·
-·
-
-   ● first try   ◐ missed once
-```
-
-The train is one of twelve progress bars. The title of the drill picks which one you get.
-
-<p align="center">
-  <img src="docs/bars.gif" width="600" alt="The twelve progress bars running side by side: smooth, train, fade, water, bricks, snake, domino, zip, mower, lights, fuse and typing">
-</p>
-
-If you miss, you get a narrower question, not the answer. If you miss again, the agent explains and you say it back.
+- **One question at a time**, about something you can picture. You never have to read code to answer.
+- **A wrong answer gets a narrower question**, not the solution. If you miss again, the agent explains it in three lines and you say it back.
+- **Claims get tested.** When the agent can run your script to check an answer, it does.
+- **Stop whenever you like.** Say "continue" another day and it picks up at the next part.
 
 ## What you keep
 
@@ -111,7 +77,7 @@ Each drill is saved in `drills/<date>-<name>/`:
 | `REPORT.md` | Your words beside the expert terms, what you got wrong, and a better way to ask for the same thing next time. |
 | `drill.json` | Your progress. Say "continue" another day to pick up where you stopped. |
 
-The example is shortened from a test drill in which a second AI played the learner. The recordings add color and motion; in the chat the map is plain text.
+The drill shown here was a real run on a small sample script, with an AI playing the learner. The recording covers the first four answers, word for word, without the file link and the tool calls.
 
 ## Development
 
@@ -121,4 +87,4 @@ node tests/stress.mjs 1000
 
 This draws 1,000 generated boards, including broken and hostile input. It needs `rsvg-convert` and `xmllint`.
 
-The progress bars were inspired by [benji's CLI bars](https://x.com/benjix/status/2135142192515850297). The method was inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from something you already have.
+The method was inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from something you already have.
