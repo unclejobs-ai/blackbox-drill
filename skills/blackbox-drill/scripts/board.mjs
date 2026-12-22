@@ -137,9 +137,10 @@ const scenery = (file) => {
   if (open.length) wrong.push(`<${open.at(-1).tag}> is never closed`);
   for (const p of layers) if (!found.has(p.id)) wrong.push(`no <g data-id="${p.id}"> for "${p.job}"`);
   if (wrong.length) { console.error('scene.svg cannot be used:\n' + [...new Set(wrong)].map((w) => `- ${w}`).join('\n')); process.exit(1); }
-  return { height: +size[1], art: out };
+  const plain = layers.filter((p) => new RegExp(`data-id="${p.id.replace(/[^\w-]/g, '.')}"[^>]*>\\s*(?:<g[^>]*>\\s*)*<rect`).test(src)).length;
+  return { height: +size[1], art: out, plain };
 };
-const sign = (p, spot) => { const [x, y] = spot ?? [0, 0], line = (c, dy, t) => `<text class="${c}" text-anchor="middle" x="${x}" y="${y + dy}">${esc(t)}</text>`; return `<g class="label"><g class="closed">${split(p.job, 17).map((t, k) => line('job', k * 22, t)).join('')}</g><g class="named">${line('name', 0, p.name)}${split(p.job, 24).map((t, k) => line('kind', 21 + k * 19, t)).join('')}</g></g>`; };
+const sign = (p, spot) => { const [x, y] = spot ?? [0, 0], line = (c, dy, t) => `<text class="${c}" text-anchor="middle" x="${x}" y="${y + dy}">${esc(t)}</text>`; return `<g class="label"><g class="closed">${split(p.job, 17).map((t, k) => line('job', k * 22, t)).join('')}</g><g class="named">${line('name', 0, p.name)}${split(p.job, cells(p.job) <= 34 ? 34 : Math.ceil(cells(p.job) / 2) + 3).map((t, k) => line('kind', 21 + k * 19, t)).join('')}</g></g>`; };
 const drawn = path.join(dir, 'scene.svg'), scene = fs.existsSync(drawn) ? scenery(drawn) : null, VIEW = scene?.height ?? HEIGHT;
 const tint = (name, color, rim, wide) => `<filter id="${name}" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="${wide}" result="fat"/><feFlood flood-color="${rim}"/><feComposite in2="fat" operator="in" result="edge"/>${color ? `<feFlood flood-color="${color}"/><feComposite in2="SourceAlpha" operator="in" result="body"/>` : ''}<feMerge><feMergeNode in="edge"/><feMergeNode in="${color ? 'body' : 'SourceGraphic'}"/></feMerge></filter>`;
 const sceneInk = (ink, soft, paper, blue) => `.s-line{fill:none;stroke:${ink};stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.s-soft{fill:none;stroke:${soft};stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.s-text{fill:${ink}}.s-note{fill:${soft}}.s-paper{fill:${paper};stroke:${soft};stroke-width:2}.item:not(.open) .shape{filter:url(#shut)}.item.on:not(.open) .shape{filter:url(#pick)}.item.on.open .shape{filter:url(#lit)}.item .name{font-size:20px}`;
@@ -224,6 +225,8 @@ if (path.basename(shelf) === 'drills') {
   const left = [...unknown].filter(([name]) => !seen.has(name)).map(([, text]) => text);
   if (past.length) save('../LEARNED.md', `# What I can explain\n\nFor any agent that works with me: use these names freely. Explain any other expert name in the same sentence.\n${past.join('')}${left.length ? `\n## Still black\n\n${left.join(', ')}\n` : ''}`);
 }
+
+if (scene && scene.plain * 2 >= layers.length) console.error(`(not for the chat) scene.svg: ${scene.plain} of ${layers.length} parts are plain rectangles, so the black picture says nothing. Give each the outline of the real thing it is, or draw one large thing and black out pieces of it.`);
 
 // ---- map for the chat
 const fit = (s, max) => { let t = s; while (cells(t) > max) t = [...t].slice(0, -1).join(''); return t === s ? s : t.slice(0, -1) + '…'; };

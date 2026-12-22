@@ -37,6 +37,20 @@ Draw things, not boxes with words in them: an envelope, a page with a yellow lin
 - Text at least 16. An arrow runs through free space and ends just before what it points at. Lines never cross a word or a shape.
 - Real words from the thing itself ("sned", "p.2"), not invented ones. Never write a layer's expert name in the scenery.
 
+## One big thing beats six small ones
+
+Often the best picture is a single large object with pieces of it blacked out. A file format is one file with its regions marked, a queue is one line of people. Before you place six shapes, ask whether they are six places on one thing.
+
+## Read it cold
+
+Look at the black version and forget what you know. Write down what a stranger would say happens here. If you can hand the picture alone to another agent, let it say so instead. Compare that with your sentence:
+
+- They would say "some boxes and arrows": the outlines are wrong. Draw what each thing looks like.
+- They name the start and the end but not what is odd about this thing: the odd part is missing. Draw it into the scenery, so that only the reason stays black.
+- They tell your story with holes in it: done.
+
+Do this at least once, and draw again if it fails.
+
 ## Look at it
 
 Open `board.png`. For every part: is its label free, does the arrow reach it, would its black shape still make you curious? Then open a copy with every layer `knew` to see the finished picture, and delete the copy.
