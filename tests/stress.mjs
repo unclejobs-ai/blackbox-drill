@@ -33,7 +33,7 @@ function make(i) {
     const p = { id: 'p' + k, name: `N${k}q ${short(17)}`, kind: short(25), ask: `A${k}q ${short(110)}`, turns: [short(15), short(15)], is: `I${k}q ${short(100)}`, here: `H${k}q ${short(100)}`, without: `W${k}q ${short(100)}`, where: pick(['guard.mjs:12', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']) };
     if (r() < 0.2) delete p.turns;
     if (p.where.startsWith('http')) p.quote = short(60);
-    if (r() < 0.4) Object.assign(p, { inside: short(120), shape: pick(['line', 'loop', 'choice']), parts: Array.from({ length: 3 + Math.floor(r() * 4) }, (_, n) => ({ name: short(14), by: pick(['Model', 'Harness', 'You']), does: `D${k}q ${short(100)}`, code: say(10).slice(0, 200) + 'x', where: 'guard.mjs:' + (n + 1) })) });
+    if (r() < 0.4) Object.assign(p, { inside: short(120), shape: pick(['line', 'loop', 'join', 'choice']), parts: Array.from({ length: 3 + Math.floor(r() * 4) }, (_, n) => ({ name: short(14), by: pick(['Model', 'Harness', 'You']), does: `D${k}q ${short(100)}`, code: say(10).slice(0, 200) + 'x', where: 'guard.mjs:' + (n + 1) })) });
     if (k && k < done) p.trail = [...(r() < 0.5 ? [{ q: say(5), a: say(14), is: 'wrong', truth: say(9) }] : []), ...(r() < 0.5 ? [{ q: say(5), a: say(9), is: 'thin' }] : []), { q: say(5), a: say(14), is: 'right' }];
     else if (r() < (k ? 0.15 : 0.6)) p.knew = say(9);
     return p;

@@ -7,7 +7,7 @@
 
 <p align="center">
   Take apart what your AI built, and learn what it is made of.<br>
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><b>Try the example</b></a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><b>Try the example</b></a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a>
 </p>
 
 ## About
@@ -17,10 +17,10 @@ You ship with AI, and it works. Under it sit a framework, a protocol, a model se
 Blackbox Drill is an agent skill that shows it to you and helps you pay it off. It starts from the finished thing, works backwards through how it was made, and opens the black boxes with you one at a time.
 
 <p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight layers, all black. One slides out with a question, a guess is typed, and the layer turns white and explains itself. Then it opens to show its four parts."></a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight layers, all black. One slides out with a question, a guess is typed, and the layer turns white and explains itself. Then it opens to show its four parts."></a>
 </p>
 
-This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. Eight things hold it up. [Open it](https://unclejobs-ai.github.io/blackbox-drill/example.html) and see how many you can guess.
+This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. Eight things hold it up. [Open it](https://unclejobs-ai.github.io/blackbox-drill/) and see how many you can guess.
 
 ## Install
 
