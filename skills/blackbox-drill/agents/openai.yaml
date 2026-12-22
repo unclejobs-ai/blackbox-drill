@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blackbox Drill"
+  short_description: "Take apart something you built with AI, one question at a time"
+  default_prompt: "Take this apart with me. I have no idea how it works."
