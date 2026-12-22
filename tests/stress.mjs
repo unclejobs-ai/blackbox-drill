@@ -87,7 +87,7 @@ async function one(i) {
     const map = out.trimEnd().split('\n'), got = drill.parts.filter((p) => p.words).length, all = drill.parts.filter((p) => !p.given).length;
     const grid = map.slice(2).map((l) => [...new Intl.Segmenter().segment(l)].flatMap(({ segment: g }) => (cells(g) === 2 ? [g, ''] : [g])));
     if (map.some((l) => cells(l) > 63)) bad.push('the map is too wide');
-    drill.parts.forEach((p, k) => { const row = Math.floor(k / 3), x = (row % 2 ? 2 - (k % 3) : k % 3) * 22, y = row * 6;
+    drill.parts.forEach((p, k) => { const row = Math.floor(k / 3), x = (p.col ?? k % 3) * 22, y = row * 7;
       if (![0, 1, 2, 3, 4].every((j) => '╭│╰├┏┃┗╎┤'.includes(grid[y + j]?.[x] || ' ') && '╮│╯┤┓┃┛╎├'.includes(grid[y + j]?.[x + 18] || ' '))) bad.push('a box in the map is broken'); });
     if (map.some((l) => l.includes('```'))) bad.push('the map can close its own code block');
     if (!map[1].endsWith(`  ${Math.round((100 * got) / all)}%  ${got}/${all}`) || map[1].split('━━━━━').length - 1 !== got) bad.push('the bar is wrong');

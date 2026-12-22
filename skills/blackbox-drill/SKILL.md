@@ -77,11 +77,12 @@ Reply with three things and nothing else: the map exactly as the command printed
 > │ ○ start         │   │ ■ first try     │   ┃                 ┃
 > ╰─────────────────╯   ╰─────────────────╯   ┗━━━━━━━━━━━━━━━━━┛
 > 
->                                             ╭╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮
->                                             ╎                 ╎
->                                             ╎                 ╎
->                                             ╎                 ╎
->                                             ╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯
+> 
+> ╭╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮
+> ╎                 ╎
+> ╎                 ╎
+> ╎                 ╎
+> ╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯
 > ```
 >
 > **PreToolUse event**: your guard's one chance to answer, before the command starts.

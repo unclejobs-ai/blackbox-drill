@@ -1,58 +1,38 @@
-# Blackbox Drill
+<h1 align="center">
+  <img src="docs/logo.svg" width="128" alt=""><br>
+  Blackbox Drill
+</h1>
 
-**Your AI built it. It works. Can you explain it?**
+<p align="center">
+  Your AI built it. It works. Can you explain it?<br>
+  An agent skill that takes it apart with you, one question at a time.<br>
+  <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#a-turn">Example</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
+</p>
 
-An agent skill that takes the thing apart with you, one question at a time. Each part you can explain fills in a box. The empty boxes are what you don't understand yet.
+## About
 
-![A board two answers in: two boxes filled, one marked with a question mark, two still empty](docs/board-halfway.png)
+Blackbox Drill is for the things you made with AI and can't explain: skills, hooks, scripts, web pages, flows.
 
-## Start
+The agent reads the files and asks what would happen in a real situation. You answer in your own words, in your own language. Each part you can explain fills in a box and gets the name an expert would use. The empty boxes are what you don't understand yet.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/board-halfway-dark.png">
+  <img src="docs/board-halfway-light.png" alt="A board two answers in: the next box is marked with a question mark and two are still empty">
+</picture>
+
+## Install
 
 ```sh
 npx skills add unclejobs-ai/blackbox-drill
 ```
 
-Open your agent in the folder of the thing you built, and say:
+Then open your agent in the folder of the thing you built, and say:
 
-> Take this apart with me. I have no idea how it works.
+```text
+Take this apart with me. I have no idea how it works.
+```
 
 A drill takes 10 to 15 minutes. You need Node.js 18 or later.
-
-## How it works
-
-1. **It asks.** The agent reads your files, then asks what would happen in a real situation. You don't need to read code.
-2. **You answer in your own words.** If you miss, you get a narrower question. If you miss again, it explains and you say it back.
-3. **The box fills in.** You get the term an expert would use for what you just said.
-
-For example, with a script that totals daily orders:
-
-> **Agent:** Tomorrow the `shipping` column moves to the front of your orders file. What happens to your report?
->
-> **You:** It would show the wrong numbers, since it reads by position.
->
-> **Agent:** Not quite. Here's the line that does the math: `int(row["shipping"])`. What is it using to find the number?
->
-> **You:** The column's name, not its position.
->
-> **Agent:** That's **header-keyed parsing**. Moving a column changes nothing.
-
-<sub>Shortened from a test drill in which a second AI played the learner. The boards come from the same drill.</sub>
-
-## What you keep
-
-![The finished board: all five questions answered, each box holding the expert term, the learner's words and the line of code](docs/board-done.png)
-
-Each drill is saved in `drills/<date>-<name>/`:
-
-| File | What it's for |
-| --- | --- |
-| `board.html` | The board. Keep it open and it fills in as you talk. |
-| `REPORT.md` | Your words beside the expert terms, what you got wrong, and a better way to ask for the same thing next time. |
-| `drill.json` | Your progress. Say "continue" another day to pick up where you stopped. |
-
-It works on skills, hooks, scripts, web pages and flows, and it asks in the language you write in.
-
-## More
 
 <details>
 <summary><b>Install by hand</b> (Claude Code, Codex, Antigravity, Cursor)</summary>
@@ -74,10 +54,40 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 
 </details>
 
-<details>
-<summary><b>Run the tests</b></summary>
+## A turn
 
-<br>
+This one is about a script that totals daily orders.
+
+> **Agent:** Tomorrow the `shipping` column moves to the front of your orders file. What happens to your report?
+>
+> **You:** It would show the wrong numbers, since it reads by position.
+>
+> **Agent:** Not quite. Here's the line that does the math: `int(row["shipping"])`. What is it using to find the number?
+>
+> **You:** The column's name, not its position.
+>
+> **Agent:** That's **header-keyed parsing**. Moving a column changes nothing.
+
+If you miss, you get a narrower question, not the answer. If you miss again, the agent explains and you say it back.
+
+## What you keep
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/board-done-dark.png">
+  <img src="docs/board-done-light.png" alt="The finished board: each box holds the expert term, the answer in plain words and the line of code">
+</picture>
+
+Each drill is saved in `drills/<date>-<name>/`:
+
+| File | What it's for |
+| --- | --- |
+| `board.html` | The board. Keep it open and it fills in as you talk. |
+| `REPORT.md` | Your words beside the expert terms, what you got wrong, and a better way to ask for the same thing next time. |
+| `drill.json` | Your progress. Say "continue" another day to pick up where you stopped. |
+
+The example is shortened from a test drill in which a second AI played the learner.
+
+## Development
 
 ```sh
 node tests/stress.mjs 1000
@@ -85,10 +95,4 @@ node tests/stress.mjs 1000
 
 This draws 1,000 generated boards, including broken and hostile input. It needs `rsvg-convert` and `xmllint`.
 
-</details>
-
-## Credit
-
-Inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from something you already have.
-
-[MIT](LICENSE)
+The method was inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from something you already have.
