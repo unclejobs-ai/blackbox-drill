@@ -28,14 +28,16 @@ function make(i) {
   const bag = level === 1 ? PLAIN : level === 2 ? [...PLAIN, ...WORLD] : [...PLAIN, ...WORLD, ...NASTY];
   const say = (n) => [pick(PLAIN), ...Array.from({ length: Math.floor(r() * n) }, () => pick(bag))].join(' '); // one plain word, so it is never blank
   const count = 4 + Math.floor(r() * 6), done = Math.floor(r() * (count + 1));
+  const start = say(20);
   const parts = Array.from({ length: count }, (_, k) => {
-    const p = { id: 'p' + k, term: `T${k}q ${[...pick(bag)].slice(0, 8).join('')}`, meaning: `M${k}q ${say(14)}`, why: `W${k}q ${say(20)}`, keep: `K${k}q ${say(12)}`, where: pick(['guard.mjs:12', 'guard.mjs:14', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']) };
+    const p = { id: 'p' + k, term: `T${k}q ${[...pick(bag)].slice(0, 8).join('')}`, ask: `W${k}q ${[...say(14)].slice(0, 70).join('')}`, answer: `M${k}q ${say(14)}`, keep: `K${k}q ${say(12)}`, where: pick(['guard.mjs:12', 'guard.mjs:14', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']) };
+    if (r() < 0.6) p.from = start.trim().split(/\s+/)[0];
     if (r() < 0.3) p.quote = `Q${k}q ${say(20)}`;
     if (k && k < done) { p.trail = [...(r() < 0.5 ? [{ q: say(5), a: say(14), is: 'wrong', truth: say(9) }] : []), ...(r() < 0.5 ? [{ q: say(5), a: say(9), is: 'thin' }] : []), { q: say(5), a: say(14), is: 'right' }]; }
     else if (k ? r() < 0.15 && k < count - 1 : r() < 0.7) p.knew = say(9);
     return p;
   });
-  const drill = { title: say(9), root: '../src', start: say(20), parts };
+  const drill = { title: say(9), what: say(12), root: '../src', start, parts };
   if (r() < 0.5) Object.assign(drill, { summary: say(40), request: [say(12), say(12)], facts: [[say(6), 'true', say(3)]], openers: [say(9)], finds: [[say(8), say(8)]], open: [[say(8), say(8)]], later: say(9) });
   let raw = null, breaks = null;
   if (level === 5) {
@@ -43,8 +45,8 @@ function make(i) {
     const hits = {
       'cut-off JSON': () => { raw = JSON.stringify(drill).slice(0, -20); }, 'empty file': () => { raw = ''; }, 'JSON is null': () => { raw = 'null'; }, 'JSON is a list': () => { raw = '[]'; },
       'no parts': () => { delete drill.parts; }, 'parts is text': () => { drill.parts = 'five'; }, 'a part is null': () => { parts[1] = null; }, 'ten parts': () => { while (parts.length < 10) parts.push({ ...parts[1], id: 'x' + parts.length }); },
-      'no title': () => { delete drill.title; }, 'term is a number': () => { part.term = 7; }, 'trail is text': () => { part.trail = 'a'; }, 'blank answer': () => { part.trail = [{ q: 'a', a: ' ', is: 'right' }]; }, 'step without a verdict': () => { part.trail = [{ q: 'a', a: 'b' }]; }, 'no keep': () => { delete part.keep; }, 'open is text': () => { drill.open = 'x'; }, 'no meaning': () => { delete part.meaning; }, 'long term': () => { part.term = 'a very long name for one small part'; }, 'miss without truth': () => { part.trail = [{ q: 'a', a: 'b', is: 'wrong' }]; },
-      'no start': () => { delete drill.start; }, 'no why': () => { delete part.why; }, 'finds is text': () => { drill.finds = 'bug'; }, 'same id': () => { part.id = 'p0'; },
+      'no title': () => { delete drill.title; }, 'term is a number': () => { part.term = 7; }, 'trail is text': () => { part.trail = 'a'; }, 'blank answer': () => { part.trail = [{ q: 'a', a: ' ', is: 'right' }]; }, 'step without a verdict': () => { part.trail = [{ q: 'a', a: 'b' }]; }, 'no keep': () => { delete part.keep; }, 'open is text': () => { drill.open = 'x'; }, 'no answer': () => { delete part.answer; }, 'long term': () => { part.term = 'a very long name for one small part'; }, 'miss without truth': () => { part.trail = [{ q: 'a', a: 'b', is: 'wrong' }]; },
+      'no start': () => { delete drill.start; }, 'no question': () => { delete part.ask; }, 'question too long': () => { part.ask = 'why '.repeat(30); }, 'no what': () => { delete drill.what; }, 'words they never said': () => { part.from = 'zebra zebra'; }, 'look is not there': () => { drill.look = 'nope.png'; }, 'finds is text': () => { drill.finds = 'bug'; }, 'same id': () => { part.id = 'p0'; },
       'missing file': () => { part.where = 'nope.mjs:3'; }, 'line too far': () => { part.where = 'guard.mjs:41'; }, 'where is a folder': () => { part.where = 'a folder:2'; }, 'no where': () => { delete part.where; }, 'line zero': () => { part.where = 'guard.mjs:0'; }, 'line 1 of an empty file': () => { part.where = 'empty.mjs:1'; }, 'a web address with no site': () => { part.where = 'http:garbage'; }, 'where outside root': () => { part.where = '../outside.md:1'; },
       'nothing to ask': () => { for (const p of parts) p.knew = 'yes'; },
       'verdict is a guess': () => { drill.facts = [['a', 'probably', 'b']]; }, 'request is text': () => { drill.request = 'again'; }, 'facts is text': () => { drill.facts = 'yes'; }, 'fact is text': () => { drill.facts = ['yes']; }, 'openers is text': () => { drill.openers = 'hey'; }, 'summary is a list': () => { drill.summary = ['a']; },
@@ -78,19 +80,19 @@ async function one(i) {
   else if (!breaks && code !== 0) bad.push('refused a good drill: ' + err.slice(0, 160));
   if (!breaks && code === 0) {
     const read = (f) => fs.readFileSync(`${dir}/${f}`, 'utf8'), svg = read('board.svg'), report = read('REPORT.md');    for (const p of drill.parts.filter((q) => !q.knew && !heldBy(q))) for (const [name, body] of [['board', svg], ['page', read('board.html')], ['report', report], ['map', out]])
-      if (body.includes(p.term.slice(0, 3)) || ['meaning', 'why', 'quote', 'keep'].some((k) => p[k] && body.includes(p[k].slice(0, 3)))) bad.push(`${name} gives away an empty part`);
+      if (body.includes(p.term.slice(0, 3)) || ['answer', 'ask', 'quote', 'keep'].some((k) => p[k] && body.includes(p[k].slice(0, 3)))) bad.push(`${name} gives away an empty part`);
     for (const p of drill.parts.filter((q) => !q.knew && !heldBy(q))) { const n = /^guard\.mjs:(\d+)$/.exec(p.where)?.[1];
       if (n && !drill.parts.some((q) => (q.knew || heldBy(q)) && q.where === p.where) && read('board.html').includes(`source line ${n};`)) bad.push('the page shows the code of an empty part'); }
     if (level >= 3 && /<script>alert/.test(read('board.html'))) bad.push('the page runs text as code');
     if (spawnSync('xmllint', ['--noout', dir + '/board.svg']).status !== 0) bad.push('board.svg is not valid XML');
     if (svg.includes(String.fromCharCode(0xfffd))) bad.push('a character was cut in half');
     if (!fs.existsSync(dir + '/board.png')) bad.push('no board.png');
-    if (report.split('\n').some((l) => l.startsWith('|') && ![3, 4, 6].includes(l.replace(/\\\\/g, '').replace(/\\\|/g, '').split('|').length - 1))) bad.push('a report table row is broken');
+    if (report.split('\n').some((l) => l.startsWith('|') && ![3, 4, 7].includes(l.replace(/\\\\/g, '').replace(/\\\|/g, '').split('|').length - 1))) bad.push('a report table row is broken');
     if (level <= 2) for (const p of drill.parts.filter((q) => heldBy(q))) if (!squash(report).includes(squash(heldBy(p)))) bad.push('a quote changed');
     const map = out.trimEnd().split('\n'), got = drill.parts.filter((p) => heldBy(p) || p.knew).length, all = drill.parts.length;
     if (map.some((l) => cells(l) > 76)) bad.push('the map is too wide');
     const open = drill.parts.find((p) => !p.knew && !heldBy(p)), marks = '○'.repeat(drill.parts.filter((p) => p.knew).length) + drill.parts.map((p) => (heldBy(p) ? '●' : '')).join('') + (open ? '▶' : '');
-    if (map.slice(3).filter((l) => l && l[0] !== ' ' && !l.startsWith('○ you knew')).map((l) => l[0]).join('') !== marks) bad.push('a row in the map is wrong');
+    if (map.slice(3).filter((l) => l && l[0] !== ' ' && !l.startsWith('○ you could')).map((l) => l[0]).join('') !== marks) bad.push('a row in the map is wrong');
     if (map.some((l) => l.includes('```'))) bad.push('the map can close its own code block');
     if (!map[1].endsWith(`  ${got}/${all}`) || cells(map[1]) !== 26 + 2 + 3 || map[1].includes('·') !== got < all) bad.push('the bar is wrong');
   }

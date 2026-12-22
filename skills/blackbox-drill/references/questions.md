@@ -1,6 +1,22 @@
-# Parts and questions
+# Finding the questions
 
-## Where the dark usually is
+## From their words to the black box
+
+Waitlist page: "people type their email, it gets saved in supabase, and I look at the list there".
+
+| They said | It holds only if | So ask |
+| --- | --- | --- |
+| people type their email | the person typing owns that address | Is the address really theirs? |
+| it gets saved | the database is awake when they press the button | What happens to a signup if nobody visited for a week? |
+| I look at the list there | nobody else can | Who else can open the list? |
+| (never mentioned) | people know what they agreed to | What did you promise the people on the list? |
+
+An article: "smaller teams ship faster". It holds only if the teams compared did the same kind of work. So ask: whose teams were these, and do they look like yours?
+
+A repo: "it syncs my files". It holds only if two edits never meet. So ask: you change a file on two laptops. Which one survives?
+
+
+## When a claim gives you nothing
 
 What builders can explain is what they see. What they miss is mostly here. Keep only the ones that exist in this thing.
 
