@@ -102,7 +102,7 @@ Everything is saved in your project:
 
 The questions happen in the chat. The agent checks each answer against your code, asks again when it is only a name or a repeat of the question, and saves what holds. The page shows how far you are.
 
-In the example, another AI played the owner. The app, the questions and the code lines are real.
+The example is a replay, not a live drill. The app and the code lines are real. The chat is shortened and rearranged from a real run in which another AI played the owner: in three of the eight parts the answer was first given to a different question.
 
 ## Development
 
