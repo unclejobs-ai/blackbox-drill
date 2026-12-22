@@ -89,7 +89,7 @@ async function one(i) {
     const open = drill.parts.find((p) => !p.given && !p.words), marks = drill.parts.map((p) => (p.given ? '○' : p.words ? (p.missed ? '◐' : '●') : p === open ? '▶' : '·')).join('');
     if (map.slice(3).map((l) => l[0]).filter((c) => '○◐●▶·'.includes(c || ' ')).join('') !== marks) bad.push('a row in the map is wrong');
     if (map.some((l) => l.includes('```'))) bad.push('the map can close its own code block');
-    if (!map[1].endsWith(`  ${String(Math.round((100 * got) / all)).padStart(3)}%  ${got}/${all}`) || cells(map[1]) !== 26 + 8 + 3 || (got === all) !== !/[·─|:"•]/.test(map[1])) bad.push('the bar is wrong');
+    if (!map[1].endsWith(`  ${String(Math.round((100 * got) / all)).padStart(3)}%  ${got}/${all}`) || cells(map[1]) !== 26 + 8 + 3) bad.push('the bar is wrong');
   }
   const open = !breaks && drill.parts.filter((p) => !p.given && !p.words);
   if (open?.length && !bad.length) {

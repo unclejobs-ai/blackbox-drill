@@ -179,13 +179,18 @@ const rows = parts.flatMap((p, i) => {
 // one bar a drill, picked by its title, so it stays the same from the first answer to the last. n of BAR cells are done
 const BAR = 26, tail = (t, n) => (n ? t.slice(-n) : '');
 const BARS = {
+  smooth: (n) => '█'.repeat(n) + '·'.repeat(BAR - n),
+  train: (n) => tail('[oo]-'.repeat(BAR) + '[##>', n) + '─'.repeat(BAR - n),
   fade: (n) => tail('█'.repeat(BAR) + (n < BAR ? '▓▒░' : ''), n) + '·'.repeat(BAR - n),
+  water: (n, t = 0) => Array.from({ length: BAR }, (_, i) => '▁▂▃▄▅▆▇█'[n === BAR ? 7 : n && Math.min(7, Math.max(0, Math.round((n / BAR) * 7 + Math.sin(i / 2.6 + t) * 1.2)))]).join(''),
   bricks: (n) => '■ '.repeat(n / 2) + '· '.repeat(BAR / 2 - Math.floor(n / 2)),
   snake: (n) => tail('~-'.repeat(BAR) + '@', Math.max(n, 1)) + '  •'.repeat(BAR).slice(0, BAR - Math.max(n, 1)),
-  train: (n) => tail('[oo]-'.repeat(BAR) + '[##>', n) + '─'.repeat(BAR - n),
   domino: (n) => tail('_'.repeat(BAR) + (n < BAR ? '//' : ''), n) + '|'.repeat(BAR - n),
   zip: (n) => tail('╪'.repeat(BAR) + (n < BAR ? '◆' : ''), n) + ':'.repeat(BAR - n),
   mower: (n) => tail('.'.repeat(BAR) + (n < BAR ? '\\o=o' : ''), n) + '"'.repeat(BAR - n),
+  lights: (n) => '─◆'.repeat(n / 2) + '─◇'.repeat(BAR / 2 - Math.floor(n / 2)),
+  fuse: (n) => (n < BAR - 1 ? ' '.repeat(n) + '*' + '─'.repeat(BAR - 2 - n) + '@' : '        * b o o m *       '),
+  typing: (n) => 'now i can explain this one'.slice(0, n) + (n < BAR ? '█' + '·'.repeat(BAR - 1 - n) : ''),
 };
 const bar = Object.values(BARS)[[...title].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % Object.keys(BARS).length];
 const share = said.length / asked.length;

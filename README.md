@@ -88,7 +88,11 @@ How my daily report works
    ● first try   ◐ missed once
 ```
 
-The train is one of seven progress bars. Each drill gets its own.
+The train is one of twelve progress bars. The title of the drill picks which one you get.
+
+<p align="center">
+  <img src="docs/bars.gif" width="600" alt="The twelve progress bars running side by side: smooth, train, fade, water, bricks, snake, domino, zip, mower, lights, fuse and typing">
+</p>
 
 If you miss, you get a narrower question, not the answer. If you miss again, the agent explains and you say it back.
 
@@ -107,7 +111,7 @@ Each drill is saved in `drills/<date>-<name>/`:
 | `REPORT.md` | Your words beside the expert terms, what you got wrong, and a better way to ask for the same thing next time. |
 | `drill.json` | Your progress. Say "continue" another day to pick up where you stopped. |
 
-The example is shortened from a test drill in which a second AI played the learner. The recording adds color; in the chat the map is plain text.
+The example is shortened from a test drill in which a second AI played the learner. The recordings add color and motion; in the chat the map is plain text.
 
 ## Development
 
@@ -117,4 +121,4 @@ node tests/stress.mjs 1000
 
 This draws 1,000 generated boards, including broken and hostile input. It needs `rsvg-convert` and `xmllint`.
 
-The method was inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from something you already have.
+The progress bars were inspired by [benji's CLI bars](https://x.com/benjix/status/2135142192515850297). The method was inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from something you already have.
