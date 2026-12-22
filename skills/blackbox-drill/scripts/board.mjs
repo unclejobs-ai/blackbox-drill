@@ -176,8 +176,20 @@ const rows = parts.flatMap((p, i) => {
   // the verb gets its own line: web fonts draw Korean narrower than two cells, and that would push the quote out of line
   return [`${p.given ? '○' : p.missed ? '◐' : '●'}  ${pad(p.term, names)}   ${one}`, ...more.map((line) => `${rail}  ${pad('', names)}   ${line}`), ...(next ? [`${rail}  ${verb && '↓ ' + verb}`] : [])];
 });
-const steps = asked.map((p) => (p.words ? '━━━━━' : '─────')).join(' ');
+// one bar a drill, picked by its title, so it stays the same from the first answer to the last. n of BAR cells are done
+const BAR = 26, tail = (t, n) => (n ? t.slice(-n) : '');
+const BARS = {
+  fade: (n) => tail('█'.repeat(BAR) + (n < BAR ? '▓▒░' : ''), n) + '·'.repeat(BAR - n),
+  bricks: (n) => '■ '.repeat(n / 2) + '· '.repeat(BAR / 2 - Math.floor(n / 2)),
+  snake: (n) => tail('~-'.repeat(BAR) + '@', Math.max(n, 1)) + '  •'.repeat(BAR).slice(0, BAR - Math.max(n, 1)),
+  train: (n) => tail('[oo]-'.repeat(BAR) + '[##>', n) + '─'.repeat(BAR - n),
+  domino: (n) => tail('_'.repeat(BAR) + (n < BAR ? '//' : ''), n) + '|'.repeat(BAR - n),
+  zip: (n) => tail('╪'.repeat(BAR) + (n < BAR ? '◆' : ''), n) + ':'.repeat(BAR - n),
+  mower: (n) => tail('.'.repeat(BAR) + (n < BAR ? '\\o=o' : ''), n) + '"'.repeat(BAR - n),
+};
+const bar = Object.values(BARS)[[...title].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % Object.keys(BARS).length];
+const share = said.length / asked.length;
 if (verb === 'wrong' && !byId(id).words) console.log(`(not for the chat) Saved. "${id}" is still open and the map has not changed. Ask about "${id}" again, and save their next good answer with: right ${id}`);
-else console.log([wrap(title, fitsIn(WIDE), 1)[0], `${steps}  ${Math.round((100 * said.length) / asked.length)}%  ${count}`, '', ...rows.map((r) => r.trimEnd()), '', '   ● first try   ◐ missed once'].join('\n').replaceAll('```', "'''"));
+else console.log([wrap(title, fitsIn(WIDE), 1)[0], `${bar(Math.round(share * BAR))}  ${String(Math.round(100 * share)).padStart(3)}%  ${count}`, '', ...rows.map((r) => r.trimEnd()), '', '   ● first try   ◐ missed once'].join('\n').replaceAll('```', "'''"));
 const missing = ['summary', 'request', 'facts'].filter((key) => !drill[key]);
 if (!asking && missing.length) console.error(`(not for the chat) every box is full; REPORT.md still needs ${missing.join(', ')}. The summary is theirs, the rest is yours to write`);

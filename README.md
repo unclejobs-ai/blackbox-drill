@@ -15,10 +15,9 @@ Blackbox Drill is for the things you made with AI and can't explain: skills, hoo
 
 The agent reads the files and asks what would happen in a real situation. You answer in your own words, in your own language. Each part you can explain fills in a box and gets the name an expert would use. The empty boxes are what you don't understand yet.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/board-halfway-dark.png">
-  <img src="docs/board-halfway-light.png" alt="A board two answers in: the next box is marked with a question mark and two are still empty">
-</picture>
+<p align="center">
+  <img src="docs/drill.gif" width="720" alt="A drill in the terminal: with each answer a part gets its expert term and your words, and a small train moves along the progress bar">
+</p>
 
 ## Install
 
@@ -68,11 +67,11 @@ This one is about a script that totals daily orders.
 >
 > **Agent:** That's **header-keyed parsing**. Moving a column changes nothing.
 
-After each answer you see where you are, right in the chat:
+After each answer the map prints again, right in the chat:
 
 ```text
 How my daily report works
-━━━━━ ───── ───── ───── ─────  20%  1/5
+-[##>─────────────────────   20%  1/5
 
 ○  The command            Running daily_report.py on an orders
 │                         file
@@ -88,6 +87,8 @@ How my daily report works
 
    ● first try   ◐ missed once
 ```
+
+The train is one of seven progress bars. Each drill gets its own.
 
 If you miss, you get a narrower question, not the answer. If you miss again, the agent explains and you say it back.
 
@@ -106,7 +107,7 @@ Each drill is saved in `drills/<date>-<name>/`:
 | `REPORT.md` | Your words beside the expert terms, what you got wrong, and a better way to ask for the same thing next time. |
 | `drill.json` | Your progress. Say "continue" another day to pick up where you stopped. |
 
-The example is shortened from a test drill in which a second AI played the learner.
+The example is shortened from a test drill in which a second AI played the learner. The recording adds color; in the chat the map is plain text.
 
 ## Development
 
