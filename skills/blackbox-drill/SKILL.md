@@ -1,183 +1,161 @@
 ---
 name: blackbox-drill
-description: "For builders who have something they cannot fully explain: a thing AI built for them (skill, hook, page, script, app), a repo, a product, an article or a concept. Finds what they do not know about it and digs that out. Use whenever they say an AI made it and they do not know how it works, ask what they are missing, want to really understand a repo, product, article or idea, or want to take something apart, be quizzed on it, or do a blackbox drill. Use it instead of explaining the thing yourself. They say what they know first, the agent compares it with the real thing, and only the dark parts are drilled, most costly first. Ends with what they learned, written down to reuse. Not for quick factual questions or for fixing the thing."
+description: "Take a finished thing apart to see how it was made, and close the gap in what its builder knows. For people who ship with AI and end up with frameworks, libraries, protocols, models, agent skills, MCP servers, functions and terms they cannot explain (comprehension debt). Works on something AI built for them, a repo, a product, an article or a concept. Use whenever they say an AI made it and they do not know how it works, ask what it is made of or how something like this gets built, want to understand their own stack, or want to take something apart, be quizzed on it, or do a blackbox drill. Use it instead of explaining the thing yourself: they guess first, then each box opens. Not for quick factual questions or for fixing the thing."
 license: MIT
-compatibility: Needs Node.js 18 or later. rsvg-convert is optional and adds a PNG of the box.
+compatibility: Needs Node.js 18 or later. rsvg-convert is optional and adds a PNG of the drawing.
 ---
 
 # Blackbox Drill
 
-The user is a builder. They have something in front of them, made by an AI or by someone else, and part of it is a black box to them. They do not know which part, and that is the problem: nobody asks about what they do not know is there. Find those parts, trace each one down to where their understanding runs out, and open it there. They should leave with something they can use on the next thing they build, not just a list of what is wrong with this one.
+The user ships things with AI. Every one of them stands on parts they did not choose and cannot explain: a framework, a library, a protocol, a model server, a skill, a function, a word. It works, so nobody notices. That gap between what exists and what they understand is their debt, and no dashboard shows it.
 
-Work backwards from their own sentence, like tracing a call. "It gets saved in Supabase" sounds like knowledge, and behind it sit questions they never asked: who else can open that list? What happens to it when nobody visits for a week? Those questions are the black boxes. They come out of what this person said about this thing, not out of a checklist of topics an expert would cover.
+You make it visible and help them pay it off. Start from the result they can see and work backwards: how was this made? Draw the thing pulled apart, with every part they cannot explain in black. Then open the boxes one at a time. They guess first, always. A guess that turns out wrong teaches more than an explanation they nod at.
 
-Each question is a room in a box. A lit room is one they can answer. The box, the page and the report are what they keep, so make them every time. A drill in chat alone is not a drill.
+A sitting is 10 to 15 minutes. They can stop at any box and come back. If they only want a quick fact, answer it and skip the drill.
 
-A sitting is 10 to 15 minutes. They can stop at any room and come back. If they only want a quick fact, answer it and skip the drill.
-
-## 1. Find the dark
+## 1. Take it apart
 
 1. If you cannot tell which thing they mean, ask that and nothing else.
-2. Ask what they know: "In two or three sentences, how do you think it works? Guesses are fine." Then stop. If they already said, or say they have no idea, do not ask again: use the words they gave you. If `drills/LEARNED.md` exists, read it first. Take one "Ask me again" question from it that fits, and put it before this one, as a warm-up. What they learned there does not get a room again, unless this thing uses it in a new way.
-3. Read the real thing before you say more. Files for something they built, the code and the docs for a repo, the site and its docs for a product, the full text for an article, primary sources for a concept. If you cannot get online, say so and mark every fact not checked.
-4. Then look outside it. What sinks a thing is often not in its files. Say nothing about this step, and open the primary page for each one that applies:
-   - **The plan it runs on**: what the free or cheap tier limits, pauses, deletes or forbids.
-   - **The terms**: what the host, the model, the licence or the data source does not allow for this use, such as making money.
-   - **The people in it**: what they have to be told, agree to, and be able to undo.
-   - **Time**: what expires, fills up, goes stale or stops when nobody looks.
-   - **Others who built the same thing**: how it went wrong for them. For an article or a concept: who disagrees, and with what evidence.
-5. Trace their sentence back. Split it into the things it claims, in their words: "people type their email" · "it gets saved in supabase" · "I look at the list there". What they plan to do with it is a claim as well: "I'll put it on Vercel". For each one ask yourself what has to be true for it to hold in this thing, who else can do the same, and what happens when it goes wrong or nobody is looking. Check each against what you read in steps 3 and 4. Where the real answer would surprise them, there is a black box. Then ask what their sentence leaves out altogether that can still hurt them. [references/questions.md](references/questions.md) shows where to look when a claim gives you nothing.
-6. Keep 5 to 8, by what it costs them not to know. Money, data, security, the law and things that fail without a sound come first. If real people or money are involved, at least two come from step 4. Write each as a question in everyday words, one a friend who has never written code would understand and want answered: "Who else can open the list?", not "How is Row Level Security configured?". If you cannot say it without an expert word, you have a topic, not a question. Read them in a row: they must be about this thing and nobody else's.
-   At least half must hang off their own words. If fewer do, you wrote a checklist: go back to each claim and ask what it takes for granted. "Simple is better" takes for granted that you can tell when simple has stopped working. Only a sentence that says nothing at all, such as "no idea", is excused.
-   A question goes in as `knew` only if they already answered it, in their exact words. "It gets saved in Supabase" answers nothing. Zero is a normal start. The rest is dark, most costly first.
-7. Get today's date from the `date` command, never from memory. Write `drills/<YYYY-MM-DD>-<name>/drill.json` in the workspace with your file tool, then draw it:
+2. Ask: "Before I open it: how do you think it was made? Two or three sentences, guesses are fine." Then stop. If they already said, or say they have no idea, use the words they gave you. If `drills/LEARNED.md` exists, read it first. If one "Ask me again" question in it touches this thing, put it before yours as a warm-up.
+3. Read the real thing. The manifest and lock file, the entry point, the config, the code on the path from what the user sees to where the work happens. For a repo, its docs too. For a product, its docs, its engineering posts and what its pages load. For an article or a concept, the full text and what it builds on. Open the primary page of anything you are not sure about. Never describe a part from its name.
+4. Follow one thing they can see, all the way down. They drop a file and an answer comes back: what drew the page, what carried the question, what found the passage, what wrote the answer, what it ran on. Each thing it passes through is a candidate. So is each idea without which it would not work, even if no file bears its name.
+5. Pick 5 to 8 layers, from what they see down to what it all rests on. Mix the kinds: framework, library, protocol, model, server, skill, function, file format, term. Choose what carries this thing and what they will meet again in the next one. Skip what they plainly know already, and skip helpers that could be swapped without anyone noticing. If two candidates are alternatives to each other, they are parts of one layer, not two layers. [references/layers.md](references/layers.md) shows where to look for each kind of thing.
+6. For the 2 or 3 layers whose inside is worth seeing, find the `parts`: 3 to 6 pieces that make it work, each with its real line. Say who does each one. In anything with AI in it, this is where they see how little the model does and how much is harness, the code around it. A layer that is one simple thing gets no parts.
+7. A layer is `knew` only if their words already explain what it does here. Naming it is not explaining it: "it uses Next.js" leaves Next.js black. All black is a normal start.
+8. Get today's date from the `date` command, never from memory. Write `drills/<YYYY-MM-DD>-<name>/drill.json` in the workspace with your file tool, then draw it:
 
    `node <this skill's folder>/scripts/board.mjs <drill folder>`
 
-8. Look at `board.png` yourself, if there is one. Then send three things: how many questions you found behind their words and how many of those they already answered, the link to `board.html` with the map the script printed in a code block, and the first question. The page reloads itself, so they can keep it open beside the chat.
+9. Look at `board.png` yourself, if there is one. Then send three things: one sentence saying how many things hold it up and how many are black boxes to them, the link to `board.html` with the map the script printed in a code block, and the first question.
 
 ```json
 {
-  "title": "My force-push guard",
-  "what": "A small script that stops an AI agent from overwriting the shared code on GitHub.",
+  "title": "Force-push guard",
   "root": "../..",
   "start": "it stops the agent when it tries to force push. no idea how",
-  "parts": [
-    {"id": "a", "ask": "When does it step in?", "from": "it stops the agent", "knew": "when it tries to force push", "answer": "Before the command runs, so there is nothing to undo.", "term": "PreToolUse hook", "keep": "Stop a dangerous command before it runs. Undoing is luck.", "where": "guard.mjs:1"},
-    {"id": "b", "ask": "What if the same push is written another way?", "from": "it tries to force push", "answer": "It goes through. The script only compares the text with a list of spellings.", "term": "Pattern match", "keep": "A block list only stops what someone thought of. List what is allowed.", "where": "guard.mjs:12"},
-    {"id": "c", "ask": "What happens when the guard itself breaks?", "from": "it stops the agent", "answer": "The command runs, and nobody tells you.", "term": "Fail-open", "keep": "Ask of every check: when it breaks, does it let things in or keep them out?", "where": "guard.mjs:20"},
-    {"id": "d", "ask": "Does it also stop you?", "answer": "No. It only sees what the agent runs. What you type yourself is not checked.", "term": "Hook scope", "keep": "Know which door a guard stands at. The others are open.", "where": "hooks/hooks.json:4"}
+  "layers": [
+    { "id": "a", "name": "Hook", "kind": "Agent feature", "ask": "You never call this script. So who runs it, and when?", "turns": ["a command", "a check"], "is": "A script the agent runs by itself at a fixed moment.", "here": "Runs before every command, so a bad one never starts.", "without": "You would have to remember to check each command.", "where": "hooks/hooks.json:4" },
+    { "id": "b", "name": "stdin", "kind": "Term", "ask": "Nobody types into this script. How does it know which command is coming?", "turns": ["JSON text", "the command"], "is": "The channel one program uses to hand text to another.", "here": "The agent writes the command into it, and the guard reads it.", "without": "The guard would run without knowing what to judge.", "where": "guard.mjs:3" },
+    { "id": "c", "name": "Regular expression", "kind": "Pattern language", "ask": "It catches a push it has never seen before. How?", "turns": ["git push -f", "a match"], "is": "A short pattern that describes many texts at once.", "here": "Compares the command with a list of banned shapes.", "without": "You would list every spelling of a force push.", "where": "guard.mjs:12" },
+    { "id": "d", "name": "Exit code", "kind": "Term", "ask": "The script only prints a line. What makes the agent really stop?", "turns": ["2", "blocked"], "is": "A number a program leaves behind when it ends.", "here": "The agent reads 2 as no and drops the command.", "without": "The warning would show and the push would still run.", "where": "guard.mjs:20" }
   ]
 }
 ```
 
-- `what`: one plain sentence that tells someone who has never seen it what this thing is and does. No expert words. It is the first thing on the page.
-- `look`: optional, a png, jpg or webp of the thing under `root`. If it has a screen and you can take a screenshot, do, and save it in the drill folder. People recognise a picture before they read.
-- `start`: everything they have said about the thing so far, word for word: how they think it works, and what they want to do with it. "I'll put it on Vercel" and "I want to build a support agent from this" are claims too, and often the ones with the most behind them. Leave out the request for a drill.
-- `from`: the piece of `start` this question hides behind, copied exactly. Leave it out for something they never mentioned.
-- `ask`: the question, at most 90 letters, best under 50. This names the room.
-- `answer`: the answer for this thing, in one or two sentences that friend would follow. What happens and why, not a definition.
-- `term`: the expert's word alone, about 20 letters, so they can search for it and use it in a prompt. It is shown small, after the answer. No translation in brackets.
-- `keep`: what they can carry to the next thing they build, in one or two short sentences. A rule or a question to ask, with this thing's names left out. "Turn on RLS in supabase.sql" is a fix. "Anything in a page is public, so the database has to do the refusing" is a lesson.
-- `where`: `file:line` under `root`, or a URL. The script refuses a line that does not exist. `root` is the folder of the thing, relative to the drill folder.
-- `quote`: for a URL, or a text without lines, the exact passage the answer rests on, one to three sentences. Copy it from the page you opened. If you did not open it, leave it out.
-- `id`: a letter, for you only. Do not say it to the user. Leave `trail` out: the commands in step 3 write it.
-- Write `what`, `ask`, `answer` and `keep` in the user's language and `term` as experts write it.
+- `title`: the thing's name, short. The page puts ", taken apart" after it.
+- `look`: optional, a png, jpg or webp of the thing under `root`. If it has a screen, take a screenshot and save it in the drill folder: it becomes the top layer. Its top left corner shows best.
+- `start`: everything they have said about how it was made, word for word. Leave out the request for a drill.
+- `layers`: from what is closest to the screen down to what everything rests on.
+- `name`: what an expert calls it, at most 22 letters, so they can search for it and use it in a prompt. If the part has a name of its own here, that is the name and the general word is the kind: `MyGo`, Framework. `Splash`, Model server. `kind`: what sort of thing it is, in a word or two.
+- `ask`: the question, at most 130 letters. Start from something they have seen the thing do, and ask what must be behind it: "The answer comes without a cloud service. So who is answering?" Never "What is vLLM?", never "name the three parts", and never about a file they have not seen. Do not put the name of the layer in it.
+- `turns`: optional, what goes in and what comes out, 20 letters each at most, with real values: `["70 GB", "18 GB"]`, `["your PDF", "300 passages"]`. The page writes `70 GB → ?` on the black layer, so the first must not give the second away. Leave it out for a rule or an idea that turns nothing into anything.
+- `parts`: optional, 3 to 6 of `{"name", "by", "does", "code", "where"}`. `name` at most 14 letters. `by`: who does it, such as Model, Harness, You, Browser, Database. `does`: one sentence of at most 110 letters. `code`: the real line or passage, shortened with … if it is long. With it go `inside`, one sentence that says what the picture shows ("The model does one of them. The other four are the harness around it."), and `shape`: `line` if each hands on to the next, `loop` if the last hands back to the first, `choice` if you pick one of them.
+- `is`: what it is, in one sentence a friend who does not code would follow. If you name another thing that does the same job, say in the same breath what that one is.
+- `here`: what it does in this thing. `without`: what they would have to do, or lose, if it were gone. At most 110 letters each. No word they would have to look up, unless it is another layer.
+- `where`: the `file:line` that makes it work: code, config or a command, never a README, under `root`, or the URL of the page you opened. The script refuses a line that does not exist. With a URL, add `quote`: the exact passage, copied from the page. `root` is the folder of the thing, relative to the drill folder. If it lives in two places, use the folder that holds both.
+- `id`: a letter, for you only. Leave `trail` out: the commands in step 3 write it.
+- Write `ask`, `is`, `here` and `without` in the user's language, and `name` as experts write it.
 
 Type every path out in full. A command with a shell variable in it is refused by some agents, or needs the user's approval every time.
 
 Some agents only let commands read the workspace. If the script cannot be opened where it is, write a copy of `scripts/board.mjs` into the drill folder with your file tool and run that copy from then on.
 
-If a save is refused, make the same change to `drill.json` with your file tool and carry on. If no command will run at all, tell them once: add each answer to the part's `trail` in `drill.json` by editing the file (`q`, `a`, `is`: right, thin or wrong, and `truth` for a miss), and in place of the map list the questions they have answered and the count. Then there is no picture and no `REPORT.md`, so do not say there is.
+If a save is refused, make the same change to `drill.json` with your file tool and carry on. If no command will run at all, tell them once, add each answer to the layer's `trail` by editing the file (`q`, `a`, `is`: right, thin or wrong, and `truth` for a miss), and list the layers with an open or a black square in place of the map.
 
 ## 2. Ask
 
 - One question, then stop. Nothing after the question mark: no hint, no options, no reason you are asking.
-- Start from what they said. Quote their few words and ask the dark question behind them: "You said it gets saved in Supabase. Who else can open that list?" If they never mentioned it, say where it comes up.
-- Put them in a situation where not knowing costs something: a visitor opens the page source, the same form is sent twice, the author's example is not their case. "What is an anon key?" is a quiz about words. "A visitor opens the source of your page and copies the key. What can they do with it?" is a question about their thing.
-- Ask for the mechanism: what happens, and why. "You change this one thing. What does a visitor see, and why?" cannot be answered with a label.
-- For an article or a concept, ask them to use the idea on something they are building, not to repeat it.
-- They did not write it. Leave function and file names out of the question, or show the two or three lines it is about. Two short sentences at most.
-- Never send them away to try something or fetch a result. If it can be run, run it yourself after they have guessed.
-- Keep dark parts secret. Do not list them, and check that the question does not contain the answer.
-- Match the user's language and tone. Be strict about the reasoning and plain in the wording.
+- Go from the top down, unless they pick a layer. Each answer should make the next one easier to guess.
+- Start from what they have seen or done with this thing, and ask what must be behind it. They do not need the word. "Some program on my Mac must be running the model" is a full answer about a model server.
+- The names are on the page, so do not hide them. Do hide what they mean until the box opens, and check that the question does not contain the answer.
+- Never send them away to look something up. If it can be run, run it yourself after they have guessed.
+- Match the user's language and tone. Be curious about their answer, never about them.
 
 ## 3. Open
 
-One command per answer, and it runs before you write anything. It saves the step, redraws the box and prints the map. If you did not run it, the step is lost. Stdin is your question in at most six words, a line with `---`, and the part of their answer that matters, copied exactly, typos included. Name the `id` of the part your question was about. If something goes wrong with the file, repair it yourself and do not bring it up.
+One command per answer, and it runs before you write anything. It saves the step, redraws the page and prints the map. Stdin is your question in at most six words, a line with `---`, and the part of their answer that matters, copied exactly, typos included. Name the `id` of the layer your question was about. If something goes wrong with the file, repair it yourself and do not bring it up.
 
-**It holds** (`right`): they said how it works or what breaks, and why, in any words. The room lights up.
+**It holds** (`right`): they said what it does here, in any words. The box opens. Never credit an idea they did not say: if you had to supply the missing step, it is `thin`.
 
 ```sh
-node <this skill's folder>/scripts/board.mjs <drill folder> right b <<'END'
-same push, spelled differently
+node <this skill's folder>/scripts/board.mjs <drill folder> right a <<'END'
+who runs the script
 ---
-it gets through because it only compares the text
+the agent must call it by itself before it runs anything
 END
 ```
 
-Reply with three things and nothing else: the map exactly as the command printed it, in a code block, the answer in one sentence with the expert's word for it, and the next question. Copy the map letter for letter. Never draw one or add a word to it: what it leaves out is still a secret. Like this:
+If the layer has `parts`, say in the same reply what they will see when they press Look inside on the page.
+
+Reply with three things and nothing else: the map exactly as the command printed it, in a code block, the name of the layer with what it is in one sentence, tied to the words they used, and the next question. Copy the map letter for letter. Like this:
 
 > ```
-> My force-push guard
-> ██████████▓▒░·············  2/4
+> Force-push guard  1/4
 >
-> ○  When does it step in? (PreToolUse hook)
-> ●  What if the same push is written another way? (Pattern match)
-> ▶  ?
+> □  Hook                 Agent feature
+> ■  stdin                Term   ◀
+> ■  Regular expression   Pattern language
+> ■  Exit code            Term
 >
-> ○ you could answer   ● opened here   2 still dark
+> □ you can explain it   ■ still a black box
 > ```
 >
-> **Pattern match**: your guard compares text, so it only stops the spellings on its list.
+> **Hook**: that is the word for what you described, a script the agent runs by itself at a fixed moment.
 >
-> Your guard script itself crashes on a strange command. Does that command run?
+> Nobody types into this script. How does it know which command is coming?
 
-**It stops short** (`thin`): true, but a label, an outcome, a yes or no, a repeat of your question or a lucky guess. "Then they can read everything" after you said visitors may read is an echo. Do not praise it and do not light the room. Trace it back: take their own words and ask for the one thing underneath that has to be true for them to hold. "It gets saved." By what? "By the page." What lets a page write to your database? The point where they cannot go on is the blank, and that is what you came for.
+**It stops short** (`thin`): true, but a label, an outcome, a yes or no or a repeat of your question. "It uses AI for that" is a label. Do not praise it and do not open the box. Take their own words and ask for the one thing underneath.
 
-**It misses** (`wrong`): the same command, then another `---` and one line that corrects that exact idea. Ask something narrower that makes them bump into the contradiction. Do not say the answer. After a second miss, explain.
+**It misses** (`wrong`): the same command, then another `---` and one line that names the wrong assumption and the fact in their thing that breaks it. Then ask one question that runs into that fact. After a second miss, explain.
 
 ```sh
-node <this skill's folder>/scripts/board.mjs <drill folder> wrong b <<'END'
-how does it decide
+node <this skill's folder>/scripts/board.mjs <drill folder> wrong c <<'END'
+how does it catch new ones
 ---
-it reads what the command would do?
+it understands what the command would do?
 ---
 It never works out what a command does. It only compares the text.
 END
 ```
 
-After `thin` and `wrong` the map has not changed, so leave it out. Stay on one part for at most three steps down. Then explain, show it, and check with a new situation. This is tracing, not an interrogation: be curious about their answer, never about them.
+After `thin` and `wrong` the map has not changed, so leave it out.
 
-**A new room.** If the trace runs out somewhere that is not one of your parts, and not knowing it can cost them, add it to `drill.json` as a part and open it there. Nine rooms at most.
+**"I don't know"**: that is what they came for. Save it with `wrong`, and explain at once. Do not make them guess twice.
 
-**"I don't know"**: that is what they came for, not a failure. Save it with `wrong`, and explain at once. Do not make them guess twice.
+**Explain** in three lines: what it is, the real lines or the exact passage where it shows, and what they would lose without it. If you can show it by running something, do that instead of claiming it. Then put it in a new situation and ask what happens. Their answer to that opens the box, not your explanation. If they miss again, leave the box black and go on. It comes back at the end.
 
-**Explain** in three lines: what happens, the real lines or the exact passage, and what it means for them. If you can show it by running something on a copy, do that instead of claiming it. Then put it in a new situation and ask what happens. Do not ask them to repeat you. Their answer to that is what lights the room, not your explanation. Only they decide to stop.
+**Check back.** After every third box, ask about one that is already open, from another side: swap it, break it, or use it in the next thing they want to build. Do not ask again what it does. Save it like any answer. An open box stays open. A miss on one they said they knew turns it black.
 
-**When something turns up.** Sometimes the answer shows that the thing is broken, risky or not what they wanted. Say so plainly at that moment, test it if you can, and keep it for `finds`. Do not fix it unless they ask.
+**On the page** they can guess and open boxes by themselves. Those guesses stay in their browser. Only answers given in the chat open a box for good.
 
-**Push.** After every second room, make the next question about a room that is already lit or that they knew from the start: remove it, move it, or feed it something bad. Save it like any answer. A lit room stays lit. A miss on a part they said they knew turns it dark, and you open it like the others.
+**When something turns up.** If an answer shows that the thing is broken or risky, say so plainly in one line and carry on. Do not fix it unless they ask, and do not turn the drill into a review.
 
-They can say it any way they like: easier, harder, just tell me (explain), stop here (go to 4), continue (read `drill.json` and pick up at the first dark room).
-
-**Dig.** A message like `Dig: Fail-open, what breaks without it?` was copied from a button on the page. It is about a lit room, so treat it as a push: turn it into one question about their own thing, in the language of the drill, and let them guess before you test it or look it up. This works after the last room too.
-
-If they ask you to fill in the rest or tell them everything, explain only the room you are on. If they ask again, it is their call: go to 4, and explain the whole thing in plain words after the report. The rooms they did not open stay dark.
+They can say it any way they like: easier, harder, just tell me (explain), skip (next box), stop here (go to 4), continue (read `drill.json` and pick up at the first black box). If they ask you to tell them everything, explain the box you are on. If they ask again, it is their call: explain the rest in plain words. The boxes they did not open stay black.
 
 ## 4. Hand over
 
-When the last room lights up, or they stop early, finish the report in that same turn, before you ask for anything else: they may leave. Add these to `drill.json` and run the script without `right` or `wrong`. Then open `REPORT.md` and check that it holds what you are about to say it holds.
+When every box is open, or they stop, ask once: "How was it made? Three sentences, as if to a friend." Tell them what it gets right and the one thing it leaves out.
 
-- `"finds": [[what is wrong or risky, what to do about it]]`: only what came up and you can stand behind, worst first. Use `[]` if nothing did. Do not invent one.
-- `"open": [[what nobody has checked, how to check it]]`: up to three. The live setup you could not see, a fact you could not open, a part they only just got. An all-lit box does not mean the thing is safe, so say what is left. Use `[]` only if there is truly nothing.
-- `"later"`: one question they should be able to answer next week without looking, about the part that was hardest for them. A new situation, with no answer in it.
-- `"request": [before, after]`: you write both, do not ask them. How someone with only their opening words would have asked an AI for this, and the same request using what they know now, in three sentences or fewer. For an article or a concept: how they would have used the idea before, and how now.
-- `"facts": [[claim, verdict, source]]`: every number, limit and behaviour you stated. The verdict is `true`, `false` or `not checked`, in English. It is true only if you opened the source or ran the thing in this sitting. What you know from memory is not checked, however sure you are.
-- `"openers"`: only if they publish (video, post, newsletter). Three opening lines from their own misses, using only facts marked true.
+Then add two things to `drill.json` and run the script without `right` or `wrong`:
 
-The script also writes `drills/LEARNED.md`: every lesson from every drill in this folder, and the question to ask again. That file is what stays.
+- `"retold"`: what they said at the start, said again in exact words. Keep their sentences and their order, and swap the vague words for names they can now explain. Add nothing they did not learn here. They can paste it into a prompt as it is. The page shows both when they press the top layer.
+- `"later"`: one question they should be able to answer next week without looking, about the layer that was hardest for them, in a new situation, with no answer in it.
 
-Finish with, in this order: what they learned, as the two or three `keep` lines that matter most; what turned up and the one thing to do first; what is still open; and the paths of the page, the report and `LEARNED.md`. If they stopped early, say how many rooms are dark and not what they are, not even the next one. Never say the thing is safe or done.
+The script also writes `drills/LEARNED.md`: every name they can explain, from every drill in this folder, and the ones still black. It is for them and for every agent that works with them. If their `AGENTS.md` or `CLAUDE.md` does not point to it yet, offer once to add this line, and add it only if they say yes: "Read `drills/LEARNED.md`: use those names freely, and explain any other expert name in the same sentence."
 
-Then, if every room is lit and they are not in a hurry, ask for the whole thing in three sentences, for a friend who has never heard of it, without the expert terms. Save it as typed in `"summary"` and run the script again. It lands next to what they said at the start.
+Finish with the names they can explain now and could not before, one of them they are likely to meet again and where, and the paths of the page, the report and `LEARNED.md`. If they stopped early, say how many are still black. Do not add advice they did not ask for.
 
-## Gotchas
+## What went wrong before
 
-Each of these went wrong in a drill.
-
-- **The drill quizzed what they already knew.** Nobody needs a box for what they just explained. Drill what they left out.
-- **A room lit up for an echo.** The question said "by letting visitors read the table". They said "then they can read the table", and the room lit up. They had learned nothing. Ask what makes it so.
-- **Everything came from the files.** Seven rooms lit, and nobody had said that the free plan stops the project when it goes quiet, or that the host does not allow selling on that tier. Look outside before you pick the parts.
-- **The rooms were a syllabus.** "Publishable key, Row Level Security, Rate limiting": the builder opened the page and did not know what it was talking about. They had said "it gets saved". The room is "Who else can open the list?".
-- **The parts were a flowchart.** "Read, group, sort, print" is how it runs, not what they are missing. A part earns a room when not knowing it can cost them.
-- **The question needed the code to answer.** "The pattern list already exists, so why does `policy.mjs:30` call `detect` again?" lost a non-developer at once. "Someone hides `rm` inside quotes. Does the word list still catch it?" asks the same thing.
-- **The question gave it away.** "Not the script. Which rules file loads in every chat?" leaves one possible answer. Cut the exclusion and the category.
-- **A made-up number became a fact.** "50 skills with 500-line descriptions" was invented to make someone think. It came back as "25,000 lines" in their newsletter, although descriptions are capped at 1,024 characters. Use numbers from their files only.
-- **Half right was marked right.** "It sometimes blocks it" is a miss when the rule is never loaded at all.
-- **The answer landed in the wrong room.** The question was about one part and the agent saved it to another, then asked the user how to repair the file.
+- **It became a security review.** The first version asked what could go wrong. The builder wanted to know what their thing is made of and how such a thing gets built.
+- **Only functions counted.** What people cannot explain is just as often a protocol, a model, a file format, a skill or a word.
+- **The layers were a dependency list.** Seven packages from the manifest, and not one idea. "Embedding" is in no manifest, and without it the search makes no sense.
+- **A box opened for an echo.** The question said "it compares the text". They said "it compares the text". They had learned nothing.
+- **The question asked for a definition.** "What is MCP?" is a school test. "How can another AI read the page you are writing?" is about their thing.
+- **The answer was written for engineers.** "An OpenAI-compatible inference server" explains one black box with three others.
 - **The quote got cleaned up.** The answers in the trail are theirs. If you changed a letter, it is not a quote.
-- **The lecture came back.** After a right answer they need the term and the next question. Save the rest for the report.
-- **The agent stopped saving.** The chat went on beautifully with hand-drawn maps, and the report it announced held one part out of five. Run the command for every answer.
-- **The sources were never opened.** The web was blocked, and the report still marked five facts true with links to the RFCs and MDN. A link you did not open proves nothing.
-- **The code to copy was never run.** A force-push blocker let `git push origin +main` through. Run anything you hand over, including the case it must stop.
+- **The agent stopped saving.** The chat went on beautifully with hand-drawn maps, and the page never changed. Run the command for every answer.
+
+## Where this comes from
+
+The way of asking comes from Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) (MIT). Saying it again in exact words comes from `reframe` in Lauren Tan's pstack (MIT). Keeping what was learned in a file the agent reads comes from `/learn` in Antigravity. The debt has a name because of Addy Osmani's [Comprehension Debt](https://addyosmani.com/blog/comprehension-debt/).

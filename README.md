@@ -6,31 +6,21 @@
 </h1>
 
 <p align="center">
-  For builders: find out what you don't know about the thing in front of you.<br>
-  <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
+  Take apart what your AI built, and learn what it is made of.<br>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><b>Try the example</b></a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a>
 </p>
 
 ## About
 
-You shipped something an AI built. Or you are leaning on a repo, a product or an article that you only half understand. The trouble is not the part you know is fuzzy. It is the part you don't know is there.
+You ship with AI, and it works. Under it sit a framework, a protocol, a model server, a skill, a dozen words you nod at. Each one you can't explain is a black box. Addy Osmani calls the pile [comprehension debt](https://addyosmani.com/blog/comprehension-debt/): the gap between how much exists in your system and how much of it anyone understands. No dashboard shows it.
 
-Blackbox Drill is an agent skill that traces it back from your own words. You say how you think the thing works. The agent reads the real thing, and finds the questions hiding behind what you said:
-
-| You said | Behind it |
-| --- | --- |
-| "people type their email" | Is each address really that person's? Can one person fill your list with junk? |
-| "it gets saved in supabase" | Does the form still save after a quiet week? How would you hear that signups are failing? |
-| "I look at the list there" | Who else can open the list? |
-| "I'll put it on Vercel" | Does Vercel's free plan allow this page? |
-| *nothing about it* | What must you tell people who sign up? |
-
-Those are the black boxes. It opens them with you, one question at a time, until you can answer them yourself.
+Blackbox Drill is an agent skill that shows it to you and helps you pay it off. It starts from the finished thing, works backwards through how it was made, and opens the black boxes with you one at a time.
 
 <p align="center">
-  <img src="docs/drill.gif" width="800" alt="A drill about a waitlist page. The builder says how it works in one sentence, and the agent finds seven questions behind it and asks them one at a time. At the end the builder can answer all seven.">
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight layers, all black. One slides out with a question, a guess is typed, and the layer turns white and explains itself. Then it opens to show its four parts."></a>
 </p>
 
-This is a real drill about a waitlist page an AI wrote. That was all the builder could say about it, and it answered none of the seven questions. Fourteen short answers later they could answer them all, and knew what to fix before posting the page.
+This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. Eight things hold it up. [Open it](https://unclejobs-ai.github.io/blackbox-drill/example.html) and see how many you can guess.
 
 ## Install
 
@@ -38,13 +28,13 @@ This is a real drill about a waitlist page an AI wrote. That was all the builder
 npx skills add unclejobs-ai/blackbox-drill
 ```
 
-Then open your agent and name the thing:
+Then open your agent in the project and say:
 
 ```text
-An AI built this for me. What am I not seeing? Do a blackbox drill.
+An AI built this for me and I don't know how it works. Blackbox drill.
 ```
 
-A drill takes about 15 short answers, and you can stop at any point and continue another day. You need Node.js 18 or later.
+A drill takes about 15 short answers. Stop whenever you like and say "continue" another day. You need Node.js 18 or later.
 
 <details>
 <summary><b>Install by hand</b> (Claude Code, Codex, Antigravity, Cursor)</summary>
@@ -68,52 +58,50 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 
 ## How it goes
 
-1. **You go first.** Two or three sentences on how you think it works. Guesses are fine.
-2. **It works backwards.** The agent reads the real thing and what it depends on: the plan it runs on, the terms, the docs. Then it takes your sentence apart and asks what each piece needs to be true. Where the real answer would surprise you, there is a black box. You only see how many there are.
-3. **It asks, worst first.** "You said it gets saved. Two quiet weeks later someone types their email. What happens?" A question lights up when you can say what happens and why, not when you name the part.
-4. **"I don't know" is a fine answer.** That is the blank you came for. The agent explains with your own code or the source's own words, and then tries you on a new situation.
+1. **It takes the thing apart.** The agent reads the real code and follows one thing you can see, all the way down. It picks 5 to 8 layers: frameworks, libraries, protocols, models, skills, functions, terms. What you can't explain is black.
+2. **You guess first.** Every question starts from something you have seen it do. Not "What is Ollama?" but "The app says nothing leaves your Mac. So who is doing the answering?"
+3. **The box opens.** You see what it is, what it does in your thing, what you would lose without it, and the line of code where it shows.
+4. **You say it back.** At the end, what you said at the start is written again in exact words, ready to paste into your next prompt.
 
-| Bring | It digs for |
+Some boxes have more inside. Here the model does one of four jobs, and the rest is the harness, the code around it:
+
+<p align="center">
+  <img src="docs/inside.jpg" width="860" alt="Inside RAG: four blocks on a black board. Gather, Number and Set rules are done by the harness. Write, in blue, is done by the model.">
+</p>
+
+It works on more than apps:
+
+| Bring | It takes apart |
 | --- | --- |
-| Something an AI built for you | who can read your data, what fails without a word, what happens on the second run |
-| A repo | the idea it is built on, what it leaves to you, where you would change it |
-| A product | what it depends on, where the data and the money go, what is hard to copy |
-| An article or a concept | the claim everything rests on, and where it stops being true for you |
+| Something an AI built for you | what draws it, what carries your data, what runs the model, what lets agents in |
+| A skill, a hook or an MCP server | what makes it start, what the model does and what the code around it does |
+| A repo or a product | the idea it is built on, and the pieces it could not exist without |
+| An article or a concept | the ideas it rests on, and the terms it uses without explaining |
 
-It works in the language you write in.
+It asks in the language you write in. The page's own labels are in English.
 
 ## What you keep
 
-**What you learned**, in lines you can use on the next thing you build. These are from the drill above:
+The builder of the app above started here:
 
-> - Anything in a web page is public, so the database itself has to do the refusing.
-> - Ask what a free plan switches off when nobody is looking.
-> - When something fails, ask who gets told. A message to the visitor does not tell you.
+> It works and I have no idea how.
 
-Every drill adds to `drills/LEARNED.md`. The next one starts with a question from it, and skips what you already learned.
+Fifteen answers later:
 
-**How you got there**, from what you said at the start to where each light came on:
+> An AI built this Next.js app for me. I drop in PDFs that get chunked page by page, ask questions that are answered with RAG, using hybrid search and a model running on Ollama, and citation mapping and PDF.js show me the page the answer came from. It works, and coding agents can search the same PDFs through MCP.
 
-<p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html#s1"><img src="docs/way.jpg" alt="A tree that starts at the builder's own sentence. Each branch is a chain of questions and answers, some short, some wrong, ending in a question the builder can now answer."></a>
-</p>
-
-**The page**, with your words and what was behind them, what to fix, and what is still open. [Open this one](https://unclejobs-ai.github.io/blackbox-drill/example.html) and click a question:
-
-<p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><img src="docs/page.jpg" alt="The page: what the thing is, a picture of it, how the builder said it works, and under each piece of that sentence the questions that were hiding behind it, now answered"></a>
-</p>
+Everything is saved in your project:
 
 | File | What it's for |
 | --- | --- |
-| `drills/LEARNED.md` | Every lesson from every drill, newest first, with a question to ask yourself again. |
-| `drills/<date>-<name>/board.html` | The page above. It is one file, works offline and fills in as you talk. Questions you have not reached stay hidden. It holds a few lines of your code, so look before you share it. |
-| `drills/<date>-<name>/REPORT.md` | The same as text, with how to ask an AI for the same thing next time, and which facts were checked. |
-| `drills/<date>-<name>/drill.json` | Your progress. Say "continue" to pick up at the first dark question. |
+| `drills/LEARNED.md` | Every name you can explain, from every drill, and the ones still black. Point your agent at it, and it stops explaining what you know and starts explaining what you don't. |
+| `drills/<date>-<name>/board.html` | The page. One file, works offline. It holds a few lines of your code, so look before you share it. |
+| `drills/<date>-<name>/REPORT.md` | The same as text, with every guess you made on the way. |
+| `drills/<date>-<name>/drill.json` | Your progress. |
 
-The drill shown here was a real run on a page an AI wrote from a one-paragraph request. Nobody planted the problems. Another AI played the builder. The recording is cut: it skips the middle of the talk, the tool calls and part of the last message.
+Guesses you make on the page stay in your browser. Only answers you give in the chat open a box for good.
 
-A lit box means you can answer those questions. It does not mean the thing is safe, so every drill ends with what nobody has checked yet.
+In the example, another AI played the builder. The app, the questions and the code lines are real. The published copy is shut again so that you can try it.
 
 ## Development
 
@@ -123,4 +111,8 @@ node tests/stress.mjs 1000
 
 This draws 1,000 generated drills, including broken and hostile input. It needs `rsvg-convert` and `xmllint`.
 
-The one-question-at-a-time method was inspired by Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), which teaches a topic. Blackbox Drill starts from what you have and looks for what you are missing.
+## Thanks
+
+- Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor), for asking one question at a time and judging the answers strictly.
+- Lauren Tan's `reframe`, for saying it again in the expert's words.
+- Antigravity's `/learn`, for keeping what was learned in a file the agent reads.
