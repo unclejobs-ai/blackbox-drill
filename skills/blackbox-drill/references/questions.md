@@ -12,6 +12,7 @@ What builders can explain is what they see. What they miss is mostly here. Keep 
 | API or automation | where the key lives · what a second run does · what is lost when it stops halfway · what it costs when it is called a thousand times |
 | Agent or prompt | what it always sees · which tools it can use without asking · when it stops · who checks the result |
 | Data or spreadsheet | what one row means · how rows are matched · which rows are dropped without a word |
+| Anything with real users | what its plan pauses or deletes · what the host's terms forbid · what people must be told and can undo · who notices when it stops |
 | A repo they use or fork | the one idea it is built on · what it leaves to you · where you would change it · what the licence asks · what it does badly on purpose |
 | A product they use, sell or copy | what it really sells · where the data goes · what it depends on · where the money comes from · what is hard to copy |
 | An article or a paper | the claim everything rests on · what the evidence covers and what it does not · what the author has to gain · where it stops being true for them |

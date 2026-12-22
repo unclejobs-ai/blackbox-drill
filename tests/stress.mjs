@@ -29,21 +29,21 @@ function make(i) {
   const say = (n) => [pick(PLAIN), ...Array.from({ length: Math.floor(r() * n) }, () => pick(bag))].join(' '); // one plain word, so it is never blank
   const count = 4 + Math.floor(r() * 6), done = Math.floor(r() * (count + 1));
   const parts = Array.from({ length: count }, (_, k) => {
-    const p = { id: 'p' + k, term: `T${k}q ${[...pick(bag)].slice(0, 8).join('')}`, meaning: `M${k}q ${say(14)}`, why: `W${k}q ${say(20)}`, where: pick(['guard.mjs:12', 'guard.mjs:14', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']) };
+    const p = { id: 'p' + k, term: `T${k}q ${[...pick(bag)].slice(0, 8).join('')}`, meaning: `M${k}q ${say(14)}`, why: `W${k}q ${say(20)}`, keep: `K${k}q ${say(12)}`, where: pick(['guard.mjs:12', 'guard.mjs:14', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']) };
     if (r() < 0.3) p.quote = `Q${k}q ${say(20)}`;
-    if (k && k < done) { p.words = say(14); if (r() < 0.5) Object.assign(p, { missed: say(14), truth: say(9) }); }
+    if (k && k < done) { p.trail = [...(r() < 0.5 ? [{ q: say(5), a: say(14), is: 'wrong', truth: say(9) }] : []), ...(r() < 0.5 ? [{ q: say(5), a: say(9), is: 'thin' }] : []), { q: say(5), a: say(14), is: 'right' }]; }
     else if (k ? r() < 0.15 && k < count - 1 : r() < 0.7) p.knew = say(9);
     return p;
   });
   const drill = { title: say(9), root: '../src', start: say(20), parts };
-  if (r() < 0.5) Object.assign(drill, { summary: say(40), request: [say(12), say(12)], facts: [[say(6), 'true', say(3)]], openers: [say(9)], finds: [[say(8), say(8)]] });
+  if (r() < 0.5) Object.assign(drill, { summary: say(40), request: [say(12), say(12)], facts: [[say(6), 'true', say(3)]], openers: [say(9)], finds: [[say(8), say(8)]], open: [[say(8), say(8)]], later: say(9) });
   let raw = null, breaks = null;
   if (level === 5) {
     const part = parts[1 + Math.floor(r() * (count - 1))];
     const hits = {
       'cut-off JSON': () => { raw = JSON.stringify(drill).slice(0, -20); }, 'empty file': () => { raw = ''; }, 'JSON is null': () => { raw = 'null'; }, 'JSON is a list': () => { raw = '[]'; },
       'no parts': () => { delete drill.parts; }, 'parts is text': () => { drill.parts = 'five'; }, 'a part is null': () => { parts[1] = null; }, 'ten parts': () => { while (parts.length < 10) parts.push({ ...parts[1], id: 'x' + parts.length }); },
-      'no title': () => { delete drill.title; }, 'term is a number': () => { part.term = 7; }, 'words is a list': () => { part.words = ['a']; }, 'blank words': () => { part.words = '  '; }, 'no meaning': () => { delete part.meaning; }, 'long term': () => { part.term = 'a very long name for one small part'; }, 'missed without truth': () => { part.missed = 'x'; delete part.truth; },
+      'no title': () => { delete drill.title; }, 'term is a number': () => { part.term = 7; }, 'trail is text': () => { part.trail = 'a'; }, 'blank answer': () => { part.trail = [{ q: 'a', a: ' ', is: 'right' }]; }, 'step without a verdict': () => { part.trail = [{ q: 'a', a: 'b' }]; }, 'no keep': () => { delete part.keep; }, 'open is text': () => { drill.open = 'x'; }, 'no meaning': () => { delete part.meaning; }, 'long term': () => { part.term = 'a very long name for one small part'; }, 'miss without truth': () => { part.trail = [{ q: 'a', a: 'b', is: 'wrong' }]; },
       'no start': () => { delete drill.start; }, 'no why': () => { delete part.why; }, 'finds is text': () => { drill.finds = 'bug'; }, 'same id': () => { part.id = 'p0'; },
       'missing file': () => { part.where = 'nope.mjs:3'; }, 'line too far': () => { part.where = 'guard.mjs:41'; }, 'where is a folder': () => { part.where = 'a folder:2'; }, 'no where': () => { delete part.where; }, 'line zero': () => { part.where = 'guard.mjs:0'; }, 'line 1 of an empty file': () => { part.where = 'empty.mjs:1'; }, 'a web address with no site': () => { part.where = 'http:garbage'; }, 'where outside root': () => { part.where = '../outside.md:1'; },
       'nothing to ask': () => { for (const p of parts) p.knew = 'yes'; },
@@ -67,6 +67,7 @@ const tidy = (s) => [...Buffer.from(s).toString()].filter((ch) => { const c = ch
 const cells = (s) => [...new Intl.Segmenter().segment(s)].reduce((n, { segment: g }) => n + (/^[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(g) || g.codePointAt(0) >= 0x1f000 ? 2 : 1), 0); // cells in a terminal
 const squash = (s) => String(s).replace(/\s+/g, ' ');
 
+const heldBy = (p) => p.trail?.find((t) => t.is === 'right')?.a;
 async function one(i) {
   const { level, drill, breaks, raw } = make(i), dir = `${TMP}/${i}`, bad = [];
   fs.mkdirSync(dir); fs.writeFileSync(dir + '/drill.json', raw);
@@ -76,41 +77,42 @@ async function one(i) {
   else if (breaks && !err.startsWith('drill.json')) bad.push(`unclear message (${breaks}): ${err.slice(0, 80)}`);
   else if (!breaks && code !== 0) bad.push('refused a good drill: ' + err.slice(0, 160));
   if (!breaks && code === 0) {
-    const read = (f) => fs.readFileSync(`${dir}/${f}`, 'utf8'), svg = read('board.svg'), report = read('REPORT.md');    for (const p of drill.parts.filter((q) => !q.knew && !q.words)) for (const [name, body] of [['board', svg], ['page', read('board.html')], ['report', report], ['map', out]])
-      if (body.includes(p.term.slice(0, 3)) || ['meaning', 'why', 'quote'].some((k) => p[k] && body.includes(p[k].slice(0, 3)))) bad.push(`${name} gives away an empty part`);
-    for (const p of drill.parts.filter((q) => !q.knew && !q.words)) { const n = /^guard\.mjs:(\d+)$/.exec(p.where)?.[1];
-      if (n && !drill.parts.some((q) => (q.knew || q.words) && q.where === p.where) && read('board.html').includes(`source line ${n};`)) bad.push('the page shows the code of an empty part'); }
+    const read = (f) => fs.readFileSync(`${dir}/${f}`, 'utf8'), svg = read('board.svg'), report = read('REPORT.md');    for (const p of drill.parts.filter((q) => !q.knew && !heldBy(q))) for (const [name, body] of [['board', svg], ['page', read('board.html')], ['report', report], ['map', out]])
+      if (body.includes(p.term.slice(0, 3)) || ['meaning', 'why', 'quote', 'keep'].some((k) => p[k] && body.includes(p[k].slice(0, 3)))) bad.push(`${name} gives away an empty part`);
+    for (const p of drill.parts.filter((q) => !q.knew && !heldBy(q))) { const n = /^guard\.mjs:(\d+)$/.exec(p.where)?.[1];
+      if (n && !drill.parts.some((q) => (q.knew || heldBy(q)) && q.where === p.where) && read('board.html').includes(`source line ${n};`)) bad.push('the page shows the code of an empty part'); }
     if (level >= 3 && /<script>alert/.test(read('board.html'))) bad.push('the page runs text as code');
     if (spawnSync('xmllint', ['--noout', dir + '/board.svg']).status !== 0) bad.push('board.svg is not valid XML');
     if (svg.includes(String.fromCharCode(0xfffd))) bad.push('a character was cut in half');
     if (!fs.existsSync(dir + '/board.png')) bad.push('no board.png');
     if (report.split('\n').some((l) => l.startsWith('|') && ![3, 4, 6].includes(l.replace(/\\\\/g, '').replace(/\\\|/g, '').split('|').length - 1))) bad.push('a report table row is broken');
-    if (level <= 2) for (const p of drill.parts.filter((q) => q.words)) if (!squash(report).includes(squash(p.words))) bad.push('a quote changed');
-    const map = out.trimEnd().split('\n'), got = drill.parts.filter((p) => p.words || p.knew).length, all = drill.parts.length;
+    if (level <= 2) for (const p of drill.parts.filter((q) => heldBy(q))) if (!squash(report).includes(squash(heldBy(p)))) bad.push('a quote changed');
+    const map = out.trimEnd().split('\n'), got = drill.parts.filter((p) => heldBy(p) || p.knew).length, all = drill.parts.length;
     if (map.some((l) => cells(l) > 76)) bad.push('the map is too wide');
-    const open = drill.parts.find((p) => !p.knew && !p.words), marks = '○'.repeat(drill.parts.filter((p) => p.knew).length) + drill.parts.map((p) => (p.words ? '●' : '')).join('') + (open ? '▶' : '');
+    const open = drill.parts.find((p) => !p.knew && !heldBy(p)), marks = '○'.repeat(drill.parts.filter((p) => p.knew).length) + drill.parts.map((p) => (heldBy(p) ? '●' : '')).join('') + (open ? '▶' : '');
     if (map.slice(3).filter((l) => l && l[0] !== ' ' && !l.startsWith('○ you knew')).map((l) => l[0]).join('') !== marks) bad.push('a row in the map is wrong');
     if (map.some((l) => l.includes('```'))) bad.push('the map can close its own code block');
     if (!map[1].endsWith(`  ${got}/${all}`) || cells(map[1]) !== 26 + 2 + 3 || map[1].includes('·') !== got < all) bad.push('the bar is wrong');
   }
-  const open = !breaks && drill.parts.filter((p) => !p.knew && !p.words);
+  const open = !breaks && drill.parts.filter((p) => !p.knew && !heldBy(p));
   if (open?.length && !bad.length) {
     const { said, truth } = make(i).talk, now = () => JSON.parse(fs.readFileSync(dir + '/drill.json', 'utf8')).parts.find((p) => p.id === open[0].id);
-    const miss = await run(dir, 'wrong', `${said}\n---\n${truth}\n`, open[0].id);
-    if (miss.code !== 0 || now().missed !== tidy(said) || now().truth !== tidy(truth) || now().words) bad.push('wrong did not save the miss');
+    const miss = await run(dir, 'wrong', `who can?\n---\n${said}\n---\n${truth}\n`, open[0].id);
+    if (miss.code !== 0 || now().trail[0].a !== tidy(said) || now().trail[0].truth !== tidy(truth) || now().trail.length !== 1) bad.push('wrong did not save the miss');
     if (/^[○▶]/m.test(miss.out) || !miss.out.includes(`right ${open[0].id}`)) bad.push('wrong did not say the box is still open');
-    await run(dir, 'wrong', 'later miss\n---\nlater truth\n', open[0].id);
-    if (now().missed !== tidy(said)) bad.push('a later miss replaced the first one');
-    const hit = await run(dir, 'right', said + '\n', open[0].id);
-    if (hit.code !== 0 || now().words !== tidy(said)) bad.push('right did not save the words');
-    if ((hit.out.match(/^●  /gm) ?? []).length !== drill.parts.filter((p) => p.words).length + 1) bad.push('the map did not light the room');
-    if (open[1] && (await run(dir, 'right', ' \n', open[1].id)).code !== 1) bad.push('accepted an empty answer');
-    if (open[1] && (await run(dir, 'right', 'it splits on\n---\n', open[1].id)).code !== 0) bad.push('refused an answer that ends in ---');
+    const thin = await run(dir, 'thin', 'and then?\n---\nit just works\n', open[0].id);
+    if (thin.code !== 0 || now().trail[1]?.is !== 'thin' || !thin.out.includes('still dark')) bad.push('thin lit the room or was lost');
+    const hit = await run(dir, 'right', 'why?\n---\n' + said + '\n', open[0].id);
+    if (hit.code !== 0 || now().trail[2]?.a !== tidy(said) || now().words) bad.push('right did not save the words');
+    if ((hit.out.match(/^●  /gm) ?? []).length !== drill.parts.filter((p) => heldBy(p)).length + 1) bad.push('the map did not light the room');
+    if (open[1] && (await run(dir, 'right', 'why?\n---\n \n', open[1].id)).code !== 1) bad.push('accepted an empty answer');
+    if (open[1] && (await run(dir, 'right', 'why?\n---\nit splits on\n---\nand on\n', open[1].id)).code !== 0) bad.push('refused an answer with --- in it');
+    if ((await run(dir, 'wrong', 'push?\n---\nno idea\n---\nit holds\n', open[0].id)).code !== 0 || heldBy(now()) !== tidy(said)) bad.push('a push put out the light');
+    if (drill.parts[0].knew) { await run(dir, 'wrong', 'really?\n---\nno\n---\nyes\n', 'p0'); const p = JSON.parse(fs.readFileSync(dir + '/drill.json', 'utf8')).parts[0]; if (p.knew || p.trail.length !== 2) bad.push('a broken claim still counts as known'); }
     const before = fs.readFileSync(dir + '/drill.json', 'utf8');
-    if ((await run(dir, 'right', 'again\n', open[0].id)).code !== 1) bad.push('filled a filled box again');
+    if ((await run(dir, 'right', 'no question\n', open[0].id)).code !== 1) bad.push('saved an answer without its question');
     if ((await run(dir, 'right', 'which one?\n')).code !== 2) bad.push('guessed the box');
-    if (drill.parts[0].knew && (await run(dir, 'wrong', 'a\n---\nb\n', 'p0')).code !== 1) bad.push('saved a miss on a known part');
-    if ((await run(dir, 'right', 'nowhere\n', 'no-such-id')).code !== 1) bad.push('accepted an unknown id');
+    if ((await run(dir, 'right', 'why?\n---\nnowhere\n', 'no-such-id')).code !== 1) bad.push('accepted an unknown id');
     if (fs.readFileSync(dir + '/drill.json', 'utf8') !== before) bad.push('a refused command changed the file');
   }
   return { i, level, breaks, bad };

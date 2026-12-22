@@ -1,21 +1,23 @@
 #!/usr/bin/env node
 // node board.mjs <folder>               draw <folder>/drill.json: board.svg, board.png, board.html, REPORT.md, and a map for the chat
-// node board.mjs <folder> right <id>    the same, after filling that box with the words on stdin
-// node board.mjs <folder> wrong <id>    the same, after saving a miss from stdin: their words, a line with ---, one line that corrects it
-// A part is lit when they knew it from the start ("knew") or worked it out here ("words"). The first dark part is the one being asked. The rest stay unnamed.
+// node board.mjs <folder> right <id>    save an answer that holds, and light the room. stdin: the question in a few words, ---, their words
+// node board.mjs <folder> thin <id>     save an answer that is true but stops short; the room stays dark. stdin: the same
+// node board.mjs <folder> wrong <id>    save a miss. stdin: the question, ---, their words, ---, one line that corrects them
+// Every answer is a step in the part's trail. A part is lit when they knew it from the start ("knew") or when a step held.
+// In a folder called drills, LEARNED.md collects what every drill there taught.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const [dir, verb, id] = process.argv.slice(2);
-if (!dir || (verb && (!['right', 'wrong'].includes(verb) || !id))) { console.error('usage: node board.mjs <folder with drill.json> [right <id> | wrong <id>], where id is the box your question was about'); process.exit(2); }
+if (!dir || (verb && (!['right', 'thin', 'wrong'].includes(verb) || !id))) { console.error('usage: node board.mjs <folder with drill.json> [right <id> | thin <id> | wrong <id>], where id is the part your question was about'); process.exit(2); }
 const fail = (list) => { console.error('drill.json:\n- ' + list.join('\n- ')); process.exit(1); };
 const save = (name, body) => { try { fs.writeFileSync(path.join(dir, name), body); } catch (e) { fail([`cannot write ${name} (${e.code}); this folder has to be writable`]); } };
 const drawable = (c) => c === 9 || c === 10 || (c >= 32 && c < 0xd800) || (c > 0xdfff && c < 0xfffe) || c > 0xffff;
 const clean = (key, v) => {
   if (typeof v !== 'string') return v;
   const s = [...v].filter((ch) => drawable(ch.codePointAt(0))).join('');
-  return ['start', 'knew', 'words', 'missed', 'truth', 'summary', 'quote'].includes(key) ? s : s.replace(/\s+/g, ' ').trim();
+  return ['start', 'knew', 'a', 'truth', 'summary', 'quote'].includes(key) ? s : s.replace(/\s+/g, ' ').trim();
 };
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 const isTexts = (v, n) => Array.isArray(v) && (!n || v.length === n) && v.every(isText);
@@ -28,16 +30,20 @@ const filled = (p) => p.knew || p.words;
 const byId = (id) => parts.find((p) => p.id === id);
 if (verb) {
   const part = byId(id);
-  const lines = clean('words', fs.readFileSync(0, 'utf8')).trim().split('\n'), cutAt = lines.lastIndexOf('---');
-  const said = (verb === 'right' ? lines : lines.slice(0, Math.max(cutAt, 0))).join('\n').trim(), truth = lines.slice(cutAt + 1).join('\n').trim();
   if (!part) fail([`no part "${id}"`]);
-  if (part.knew) fail([`"${id}" was known from the start, so it is never asked`]);
-  if (verb === 'right' && filled(part)) fail([`"${id}" is already filled, so there is nothing to save. Run the script without right or wrong for the map`]);
-  if (!said || (verb === 'wrong' && !truth)) fail([verb === 'right' ? 'right needs their words on stdin' : 'wrong needs their words, a line with ---, and one line that corrects them']);
-  if (verb === 'right') part.words = said;
-  else if (!part.missed) Object.assign(part, { missed: said, truth });
+  const lines = clean('a', fs.readFileSync(0, 'utf8')).trim().split('\n'), first = lines.indexOf('---'), last = lines.lastIndexOf('---');
+  const q = clean('q', lines.slice(0, Math.max(first, 0)).join(' ')), a = lines.slice(first + 1, verb === 'wrong' ? last : undefined).join('\n').trim(), truth = lines.slice(last + 1).join('\n').trim();
+  if (first < 0 || (verb === 'wrong' && last === first) || !q || !a || (verb === 'wrong' && !truth)) fail([`${verb} needs on stdin: your question in a few words, a line with ---, their words${verb === 'wrong' ? ', another ---, and one line that corrects them' : ''}`]);
+  part.trail = [...(Array.isArray(part.trail) ? part.trail : []), { q, a, is: verb, ...(verb === 'wrong' && { truth }) }];
+  if (verb === 'wrong' && part.knew) { part.trail.unshift({ q: 'at the start', a: part.knew, is: 'thin' }); delete part.knew; } // they did not know it after all
+  if (verb === 'right') delete drill.now; else if (!part.trail.some((t) => t?.is === 'right')) drill.now = id;
 }
-const asking = parts.find((p) => !filled(p));
+// words, missed and truth are read off the trail and never written to the file
+for (const p of parts) {
+  const trail = Array.isArray(p.trail) ? p.trail : [], miss = trail.find((t) => t?.is === 'wrong');
+  for (const [key, value] of [['words', trail.find((t) => t?.is === 'right')?.a], ['missed', miss?.a], ['truth', miss?.truth]]) Object.defineProperty(p, key, { value, enumerable: false, configurable: true });
+}
+const asking = parts.find((p) => p.id === drill.now && !filled(p)) ?? parts.find((p) => !filled(p));
 const width = (s, size) => [...s].reduce((sum, ch) => sum + (ch.codePointAt(0) > 0x1f000 ? 1.3 : ch.codePointAt(0) > 0x2e7f || /[MWmw@%]/.test(ch) ? 0.9 : /[A-Z&#+=<>~]/.test(ch) ? 0.7 : 0.54), 0) * size;
 
 const problems = [], base = path.resolve(dir, String(root));
@@ -46,10 +52,10 @@ if (!isText(drill.start)) problems.push('needs start: what they said when you as
 if (parts.every((p) => p.knew)) problems.push('they knew every part; look for what they left out');
 parts.forEach((p, i) => {
   const say = (m) => problems.push(`${p.id ?? 'part ' + (i + 1)}: ${m}`);
-  if (!isTexts([p.id, p.term, p.meaning, p.why])) return say('needs id, term, meaning and why');
+  if (!isTexts([p.id, p.term, p.meaning, p.why, p.keep])) return say('needs id, term, meaning, why and keep');
   if (width(p.term, 16) > 214) say(`"${p.term}" is too long for a box; use the expert's word alone`);
-  for (const key of ['knew', 'words', 'missed', 'truth', 'quote']) if (key in p && !isText(p[key])) say(key + ' is empty or not text');
-  if (p.missed && !p.truth) say('missed needs truth, one line that corrects it');
+  for (const key of ['knew', 'quote']) if (key in p && !isText(p[key])) say(key + ' is empty or not text');
+  if ('trail' in p && !(Array.isArray(p.trail) && p.trail.every((t) => t && isTexts([t.q, t.a]) && ['right', 'thin', 'wrong'].includes(t.is) && (t.is !== 'wrong' || isText(t.truth))))) say('trail is broken; it is written by right, thin and wrong');
   if (parts.findIndex((q) => q.id === p.id) !== i) say('same id as another part');
   if (/^https?:\/\/[^\s/]+/.test(p.where)) return;
   const [, name, line] = /^(.*?)(?::(\d+))?$/s.exec(String(p.where ?? '')), target = path.resolve(base, name);
@@ -60,6 +66,8 @@ if ('summary' in drill && !isText(drill.summary)) problems.push('summary is one 
 if ('request' in drill && !isTexts(drill.request, 2)) problems.push('request is ["before", "after"]');
 if ('facts' in drill && !(Array.isArray(drill.facts) && drill.facts.every((f) => isTexts(f, 3) && ['true', 'false', 'not checked'].includes(f[1])))) problems.push('facts is a list of ["claim", "true, false or not checked", "source"]');
 if ('finds' in drill && !(Array.isArray(drill.finds) && drill.finds.every((f) => isTexts(f, 2)))) problems.push('finds is a list of ["what is wrong or risky", "what to do about it"]');
+if ('open' in drill && !(Array.isArray(drill.open) && drill.open.every((f) => isTexts(f, 2)))) problems.push('open is a list of ["what nobody has checked", "how to check it"]');
+if ('later' in drill && !isText(drill.later)) problems.push('later is one question');
 if ('openers' in drill && !isTexts(drill.openers)) problems.push('openers is a list of texts');
 if (problems.length) fail(problems);
 if (verb) save('drill.json', JSON.stringify(drill, null, 2) + '\n');
@@ -136,17 +144,26 @@ const code = (p) => {
 };
 const digs = ['ask me something harder', 'what breaks without it?', 'show me where I would change it'];
 const quoteBox = (label, v, look) => `<h3>${label}</h3><blockquote class="${look}">${shown(v)}</blockquote>`;
+const SIGN = { right: '●', thin: '◐', wrong: '✕' };
+const steps = (p) => (p.trail ?? []).map((t) => `<li class="${t.is}"><i>${SIGN[t.is]}</i><div><small>${shown(t.q)}</small><p>${shown(t.a)}</p>${t.is === 'wrong' ? `<p class="truth">${shown(t.truth)}</p>` : ''}</div></li>`).join('');
 const pane = (p) => `<h2>${shown(p.term)}</h2><p class="where">${/^https?:/.test(p.where) ? `<a href="${shown(p.where)}">${shown(p.where)}</a>` : shown(p.where)}</p><p class="why">${shown(p.why)}</p><p>${shown(p.meaning)}</p>`
-  + (p.missed ? quoteBox('First you thought', p.missed, 'late') + `<p>${shown(p.truth)}</p>` : '') + quoteBox(p.knew ? 'You already knew' : p.missed ? 'Then you said' : 'You said', p.knew ?? p.words, p.knew ? 'given' : 'good')
+  + `<h3>Keep for next time</h3><blockquote class="good">${shown(p.keep)}</blockquote>`
+  + (p.knew ? quoteBox('You already knew', p.knew, 'given') : '') + (p.trail?.length ? `<h3>The way down</h3><ul class="steps">${steps(p)}</ul>` : '')
   + code(p) + (p.quote ? quoteBox('The source says', p.quote, 'given') : '') + `<h3>Dig deeper</h3><p class="dig">${digs.map((d) => `<button data-copy="Dig: ${shown(p.term)}, ${d}">${d}</button>`).join('')}</p>`;
+const pairs = (name, list) => list?.length ? `<h2 class="next">${name}</h2><ol>${list.map(([what, then]) => `<li><b>${shown(what)}</b><p>${shown(then)}</p></li>`).join('')}</ol>` : '';
 const cellsOf = (list) => list.map((r) => `<tr>${r.map((c) => `<td>${shown(c)}</td>`).join('')}</tr>`).join('');
-const at = (p) => parts.indexOf(p) + 1;
+const at = (p) => parts.indexOf(p) + 2;
 const box = `<div class="box">${plan.map((row) => `<div>${row.map((p) => (filled(p) ? `<a class="${p.knew ? 'knew' : 'open'}" href="#s${at(p)}"><b>${shown(p.term)}</b><span>${shown(p.why)}</span></a>` : `<i class="${p === asking ? 'now' : ''}">${p === asking ? '?' : ''}</i>`)).join('')}</div>`).join('')}</div>`;
 const headline = dark ? `You can explain ${lit} of ${parts.length} parts.<br>${dark} ${dark > 1 ? 'are' : 'is'} still dark.` : `You could explain ${known.length} of ${parts.length} parts.<br>Now you can explain all ${parts.length}.`;
-const home = `<h2 class="big">${headline}</h2>${box}<div class="two"><div>${quoteBox('Where you started', drill.start, 'late')}</div>${drill.summary ? `<div>${quoteBox('Now', drill.summary, 'good')}</div>` : ''}</div>`
-  + (drill.finds?.length ? `<h2 class="next">What turned up, worst first</h2><ol>${drill.finds.map(([what, fix]) => `<li><b>${shown(what)}</b><p>${shown(fix)}</p></li>`).join('')}</ol>` : '');
+const learned = said.length ? `<h2 class="next">What you learned</h2><dl>${said.map((p) => `<dt><a href="#s${at(p)}">${shown(p.term)}</a></dt><dd>${shown(p.keep)}</dd>`).join('')}</dl>` : '';
+const home = `<h2 class="big">${headline}</h2><div class="two"><div>${quoteBox('Where you started', drill.start, 'late')}</div>${drill.summary ? `<div>${quoteBox('Now, in your words', drill.summary, 'good')}</div>` : ''}</div>${box}${learned}`
+  + pairs('What turned up, worst first', drill.finds) + pairs('Still open', drill.open) + (drill.later ? `<h2 class="next">Can you still answer this next week?</h2><p class="why">${shown(drill.later)}</p>` : '');
+// the way down: from what they said at the start, one branch a part, one node an answer, a lamp where it held
+const toLight = (p) => { const steps = p.trail ?? [], i = steps.findIndex((t) => t.is === 'right'); return i < 0 ? steps : steps.slice(0, i + 1); }; // later pushes are on the part's own page
+const way = `<h2>The way down</h2><p class="where">From what you said at the start, question by question, to where the light came on.</p><div class="way"><div class="root"><small>you said</small><p>${shown(drill.start)}</p></div><div class="paths">${parts.map((p) => `<div class="path">${toLight(p).map((t) => `<div class="node ${t.is}"><small>${shown(t.q)}</small><p>${SIGN[t.is]} ${shown(t.a)}</p></div>`).join('')}${filled(p) ? `<a class="node lamp ${p.knew ? 'knew' : 'open'}" href="#s${at(p)}">${shown(p.term)}</a>` : `<div class="node shut">${p === asking ? '?' : 'dark'}</div>`}</div>`).join('')}</div></div>`;
 const items = [
   ['▦', 'Overview', home, 'board'],
+  ['↳', 'The way down', way, 'board'],
   ...parts.map((p) => (filled(p) ? [p.knew ? '○' : '●', p.term, pane(p), p.knew ? 'given' : 'good'] : p === asking ? ['▶', '?', '<h2>?</h2><p>This one is being asked in the chat. Answer there and it opens here.</p>', 'ask'] : ['·', 'dark', '', 'shut'])),
   ...(drill.request ? [['→', 'Next time, ask', `<h2>Next time, ask for it like this</h2>${quoteBox('Before', drill.request[0], 'late')}${quoteBox('After', drill.request[1], 'good')}<p class="dig"><button data-copy="${shown(drill.request[1])}">copy the new request</button></p>`, 'more']] : []),
   ...(drill.facts?.length ? [['✓', 'Checked', `<h2>Checked</h2><table>${cellsOf(drill.facts)}</table>`, 'more']] : []),
@@ -155,7 +172,7 @@ const pageCss = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;m
 header,footer{grid-column:1/-1;padding:12px 24px;background:#2C2E2B;display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}h1{font-size:15px;margin:0}header span{color:${ROOM.open}}footer{color:#A5A7A1;font-size:13px}kbd{font:inherit;color:#F2F2EF}
 nav{padding:20px 12px;border-right:1px solid #3A3D39}nav a,nav div{display:grid;grid-template-columns:2ch 1fr;gap:8px;padding:5px 12px;border-radius:6px;color:inherit;text-decoration:none;overflow-wrap:anywhere}nav a:hover{background:#2C2E2B}nav a[aria-current]{background:#F2F2EF;color:#1E1F1D}
 nav .more-first{margin-top:16px}.shut{color:#6F726B}nav a:not([aria-current]) :is(.good,.ask){color:${ROOM.open}}a:focus-visible,button:focus-visible{outline:2px solid #6CB6FF;outline-offset:2px}
-main{padding:28px 36px 48px;min-width:0}section{max-width:88ch}section[hidden]{display:none}#v0{max-width:980px}.big{font-size:26px;margin-bottom:24px}.next{margin-top:44px}.box{background:${ROOM.wall};border:1px solid #4A4D48;border-radius:10px;padding:10px;display:grid;gap:10px}.box>div{display:flex;gap:10px}.box a,.box i{flex:1 1 0;min-width:0;min-height:132px;border-radius:5px;padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:${ROOM.ink};background:${ROOM.dark};overflow-wrap:anywhere}.box span{font-size:14px;line-height:1.5}.box .open{background:radial-gradient(circle at 100% 0,#F2963A,#6B3F17 38%,#2B1C10)}.box .knew{background:radial-gradient(circle at 100% 0,#C9C2B4,#4C4840 38%,#24221F)}.box a:hover{filter:brightness(1.18)}.box b{padding-right:14px}.box .now{outline:2px solid ${ROOM.open};outline-offset:-2px;font:700 34px/1 ui-monospace,Menlo,monospace;color:${ROOM.open};align-items:center;justify-content:center}h2{font-size:22px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;font-weight:400;color:#A5A7A1;margin:28px 0 8px}p{margin:8px 0;overflow-wrap:anywhere}.where{color:#A5A7A1;margin:2px 0 18px}
+main{padding:28px 36px 48px;min-width:0}section{max-width:88ch}section[hidden]{display:none}#v0{max-width:980px}#v1{max-width:none}dl{margin:18px 0 0;display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:12px 20px}dt{font-weight:700}dt a{text-decoration-color:#6F726B;text-underline-offset:4px}dd{margin:0}.box{margin-top:32px}.steps{list-style:none;margin:0;padding:0}.steps li{display:grid;grid-template-columns:2ch 1fr;gap:12px;margin:0;padding:0 0 16px;position:relative}.steps li:not(:last-child)::before{content:'';position:absolute;left:.5ch;top:24px;bottom:0;border-left:1px solid #5E615C}.steps i{font-style:normal}.steps p{margin:2px 0}small{font-size:13px;color:#A5A7A1}.right i,.right p{color:#FFC078}.steps .wrong>div>p:not(.truth){color:#A5A7A1;text-decoration:line-through;text-decoration-color:#6F726B}.way{margin-top:28px;overflow-x:auto;padding-bottom:16px}.root{background:#2C2E2B;border-radius:6px;padding:12px 16px;max-width:680px}.root p{margin:4px 0}.paths{margin-left:16px;padding-top:12px;position:relative;width:max-content}.paths::before{content:'';position:absolute;left:0;top:0;height:12px;border-left:1px solid #5E615C}.path{display:flex;align-items:center;padding:8px 0 8px 24px;position:relative}.path::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:1px solid #5E615C}.path:last-child::before{bottom:50%}.path::after{content:'';position:absolute;left:0;top:50%;width:24px;border-top:1px solid #5E615C}.node{width:210px;flex:none;border:1px solid #4A4D48;border-radius:6px;padding:9px 12px;font-size:13px;line-height:1.45;margin-right:24px;position:relative;overflow-wrap:anywhere;color:inherit;text-decoration:none}.node p{margin:3px 0 0}.node small{font-size:12px}.node:not(:last-child)::after{content:'';position:absolute;left:100%;top:50%;width:25px;border-top:1px solid #5E615C}.node.wrong{border-style:dashed}.node.wrong p{color:#A5A7A1}.node.right{border-color:${ROOM.open}}.lamp{width:auto;font-weight:700;color:${ROOM.ink}}.lamp.open{background:linear-gradient(200deg,#C9762B,#4A2C12)}.lamp.knew{background:#4C4840}.big{font-size:26px;margin-bottom:24px}.next{margin-top:44px}.box{background:${ROOM.wall};border:1px solid #4A4D48;border-radius:10px;padding:10px;display:grid;gap:10px}.box>div{display:flex;gap:10px}.box a,.box i{flex:1 1 0;min-width:0;min-height:132px;border-radius:5px;padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:${ROOM.ink};background:${ROOM.dark};overflow-wrap:anywhere}.box span{font-size:14px;line-height:1.5}.box .open{background:radial-gradient(circle at 100% 0,#F2963A,#6B3F17 38%,#2B1C10)}.box .knew{background:radial-gradient(circle at 100% 0,#C9C2B4,#4C4840 38%,#24221F)}.box a:hover{filter:brightness(1.18)}.box b{padding-right:14px}.box .now{outline:2px solid ${ROOM.open};outline-offset:-2px;font:700 34px/1 ui-monospace,Menlo,monospace;color:${ROOM.open};align-items:center;justify-content:center}h2{font-size:22px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;font-weight:400;color:#A5A7A1;margin:28px 0 8px}p{margin:8px 0;overflow-wrap:anywhere}.where{color:#A5A7A1;margin:2px 0 18px}
 blockquote{margin:0;padding:10px 16px;background:#2C2E2B;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}blockquote.late{color:#A5A7A1}blockquote.good{color:#FFC078}.two{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}.two>div{flex:1 1 320px}ol{padding-left:3ch;margin-top:20px}li{margin-bottom:22px;padding-left:1ch}li b{font-size:17px}li p{color:#C9CBC6}.why{font-size:18px;line-height:1.5}main a{color:inherit}main>section>h3:first-of-type{margin-top:24px}pre{margin:0;padding:10px 0;background:#151614;border-radius:6px;overflow-x:auto;font:inherit;font-size:14px}pre span{display:block;padding:0 16px;width:max-content;min-width:100%}pre i{display:inline-block;width:4ch;margin-right:2ch;text-align:right;font-style:normal;color:#8A8D86}pre .hit{background:#3A3420}
 .dig{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid #5E615C;border-radius:6px;padding:6px 12px;cursor:pointer}button:hover{background:#2C2E2B}table{border-collapse:collapse;margin-top:16px}td{padding:8px 16px 8px 0;border-top:1px solid #3A3D39;vertical-align:top;overflow-wrap:anywhere}td:nth-child(2){white-space:nowrap}
 @media(max-width:720px){.box>div{flex-direction:column}.box a,.box i{min-height:84px}body{grid-template:auto auto 1fr auto/1fr}nav{border-right:0;border-bottom:1px solid #3A3D39;padding:12px}main{padding:20px}footer{display:none}td{display:block;border:0;padding:2px 0}tr{display:block;border-top:1px solid #3A3D39;padding:8px 0}}`;
@@ -168,7 +185,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;busy=Dat
 addEventListener('pointerdown',()=>busy=Date.now());
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const was=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy)}catch{const t=document.createElement('textarea');t.value=b.dataset.copy;document.body.append(t);t.select();document.execCommand('copy');t.remove()}b.textContent='copied, paste it in the chat';setTimeout(()=>b.textContent=was,2000)});`;
 const nav = items.map(([sign, name, , look], k) => { const mark = `<span class="${look}">${sign}</span><span>${shown(name)}</span>`; return look === 'shut' ? `<div class="shut">${mark}</div>` : `<a href="#s${k}"${look === 'more' && items[k - 1][3] !== 'more' ? ' class="more-first"' : ''}>${mark}</a>`; }).join('');
-save('board.html', `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>${pageCss}</style><header><h1>${shown(title)}</h1></header><nav aria-label="Parts">${nav}</nav><main>${items.map(([, , body, look], k) => (look === 'shut' ? '' : `<section id="v${k}">${body}</section>`)).join('')}</main><footer><span><kbd>↑ ↓</kbd> move</span><span>○ you knew</span><span>● opened here</span></footer><script>${pageJs}${asking ? "setInterval(()=>{if(Date.now()-busy>8000&&!String(getSelection()))location.reload()},3000)" : ''}</script></html>`);
+save('board.html', `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>${pageCss}</style><header><h1>${shown(title)}</h1></header><nav aria-label="Parts">${nav}</nav><main>${items.map(([, , body, look], k) => (look === 'shut' ? '' : `<section id="v${k}">${body}</section>`)).join('')}</main><footer><span><kbd>↑ ↓</kbd> move</span><span>○ you knew</span><span>● held</span><span>◐ stopped short</span><span>✕ missed</span></footer><script>${pageJs}${asking ? "setInterval(()=>{if(Date.now()-busy>8000&&!String(getSelection()))location.reload()},3000)" : ''}</script></html>`);
 const png = spawnSync('rsvg-convert', ['-z', '2', path.join(dir, 'board.svg'), '-o', path.join(dir, 'board.png')]).status === 0; // optional: without it the report links the SVG
 
 // ---- report
@@ -177,12 +194,28 @@ const table = (name, head, rows) => rows.length ? `\n## ${name}\n\n${row(head)}\
 save('REPORT.md', `# ${title}\n\n![${title.replace(/[[\]\\]/g, '\\$&')}](${png ? 'board.png' : 'board.svg'})\n`
   + `\nYou could explain ${known.length} of ${parts.length} parts at the start, and ${lit} now.${dark ? ` ${dark} still dark.` : ''}\n`
   + `\n**Where you started:** ${drill.start.replace(/\s*\n\s*/g, ' ')}\n` + (drill.summary ? `\n**Now:** ${drill.summary.replace(/\s*\n\s*/g, ' ')}\n` : '')
+  + table('What you learned', ['Part', 'Keep for next time'], said.map((p) => [`**${p.term}**`, p.keep]))
   + table('What turned up', ['Found', 'What to do'], drill.finds ?? [])
+  + table('Still open', ['Nobody has checked', 'How to check'], drill.open ?? [])
+  + (drill.later ? `\n## Can you still answer this next week?\n\n${drill.later}\n` : '')
   + table('What you can explain now', ['Part', 'Why it matters', 'What it is', 'You said', 'Where'], parts.filter(filled).map((p) => [`**${p.term}**`, p.why, p.meaning, `“${p.knew ?? p.words}”` + (p.knew ? ' (at the start)' : ''), /^https?:/.test(p.where) ? p.where : '`' + p.where + '`']))
-  + table('What you had wrong', ['You thought', 'What it really is'], said.filter((p) => p.missed).map((p) => [`“${p.missed}”`, `**${p.term}**: ${p.truth}`]))
+  + (parts.some((p) => p.trail?.length) ? `\n## The way down\n${parts.filter((p) => p.trail?.length).map((p) => `\n**${filled(p) ? p.term : 'Still dark'}**\n\n${p.trail.map((t) => `- ${SIGN[t.is]} ${t.q} → “${t.a.replace(/\s*\n\s*/g, ' ')}”${t.is === 'wrong' ? ` (${t.truth.replace(/\s*\n\s*/g, ' ')})` : ''}`).join('\n')}\n`).join('')}` : '')
   + table('Next time, ask for it like this', ['Before', 'After'], drill.request ? [drill.request] : [])
   + table('Checked', ['Claim', 'Verdict', 'Source'], drill.facts ?? [])
   + (drill.openers?.length ? `\n## Opening lines\n\n${drill.openers.map((o) => '- ' + o).join('\n')}\n` : ''));
+
+// ---- what stays after many drills: one file beside them, newest first
+const shelf = path.dirname(path.resolve(dir));
+if (path.basename(shelf) === 'drills') {
+  const flat = (v) => String(v).replace(/\s+/g, ' ').trim();
+  const past = fs.readdirSync(shelf).sort().reverse().flatMap((name) => {
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(shelf, name, 'drill.json'), 'utf8'), clean), got = d.parts.filter((p) => isTexts([p.term, p.keep]) && p.trail?.some((t) => t.is === 'right'));
+      return got.length ? [`\n## ${flat(d.title)}\n\n[${name}](${encodeURI(name)}/REPORT.md)\n\n${got.map((p) => `- **${flat(p.term)}**: ${flat(p.keep)}`).join('\n')}\n${isText(d.later) ? `\nAsk me again: ${flat(d.later)}\n` : ''}`] : [];
+    } catch { return []; }
+  });
+  if (past.length) save('../LEARNED.md', `# What I have learned\n${past.join('')}`);
+}
 
 // ---- map for the chat: short, because it prints again after every answer and the question has to stay in sight
 const WIDE = 76, BAR = 26;
@@ -198,7 +231,7 @@ const rows = [...known, ...said, ...(asking ? [asking] : [])].map((p) => {
 rows.push('', '○ you knew   ● opened here' + (dark ? `   ${dark} still dark` : ''));
 const n = Math.round((lit / parts.length) * BAR), edge = n && n < BAR ? '▓▒░' : '';
 const bar = '█'.repeat(n - edge.length) + edge + '·'.repeat(BAR - n);
-if (verb === 'wrong' && !byId(id).words) console.log(`(not for the chat) Saved. "${id}" is still open and the map has not changed. Ask about "${id}" again, and save their next good answer with: right ${id}`);
+if (verb && verb !== 'right' && !byId(id).words) console.log(`(not for the chat) Saved. "${id}" is still dark and the map has not changed. ${verb === 'thin' ? 'Go one step further down from what they said' : 'Ask something narrower, or explain if they are stuck'}. Save the answer that holds with: right ${id}`);
 else console.log([wrap(title, fitsIn(WIDE), 1)[0], `${bar}  ${count}`, '', ...rows].join('\n').replaceAll('```', "'''"));
-const missing = ['summary', 'request', 'finds', 'facts'].filter((key) => !drill[key]);
+const missing = ['summary', 'request', 'finds', 'open', 'later', 'facts'].filter((key) => !drill[key]);
 if (!asking && missing.length) console.error(`(not for the chat) every room is lit; REPORT.md still needs ${missing.join(', ')}. The summary is theirs, the rest is yours to write`);

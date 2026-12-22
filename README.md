@@ -14,13 +14,13 @@
 
 You shipped something an AI built. Or you are leaning on a repo, a product or an article that you only half understand. The trouble is not the part you know is fuzzy. It is the part you don't know is there.
 
-Blackbox Drill is an agent skill that finds those parts and opens them with you. You say how you think the thing works. The agent reads the real thing, compares, and drills only what you left out, starting with whatever costs you most not to know.
+Blackbox Drill is an agent skill that finds those parts and traces them with you. You say how you think the thing works. The agent reads the real thing and the plans, terms and docs it depends on. Then it follows your own words down, one question at a time, to where your understanding runs out. What you learn there is written down and comes back in your next drill.
 
 <p align="center">
-  <img src="docs/drill.gif" width="800" alt="A drill about a waitlist page. The builder can explain one of seven parts at the start. By the end all seven are open, and five problems have turned up.">
+  <img src="docs/drill.gif" width="800" alt="A drill about a waitlist page. A short answer does not light a room, so the agent asks what is underneath it. At the end all seven rooms are lit, and in a new session about another page the agent first asks about what was learned here.">
 </p>
 
-This builder asked an AI for a waitlist page and could explain it in one line: "people type their email, it gets saved in supabase, and I look at the list there." That covered one part of seven. By the end they knew which key must never go on the page, that a script could flood the list, and that nobody would tell them if signups stopped.
+This builder asked an AI for a waitlist page and could explain it in one line: "people type their email, it gets saved in supabase, and I look at the list there." That explained none of the seven parts that mattered. By the end they knew why the database has to do the refusing, that a quiet week can switch the free database off, and that the free hosting plan does not allow a page that makes money.
 
 ## Install
 
@@ -34,7 +34,7 @@ Then open your agent and name the thing:
 An AI built this for me. What am I not seeing? Do a blackbox drill.
 ```
 
-A drill takes 10 to 15 minutes. You need Node.js 18 or later.
+A drill takes about 20 answers, and you can stop at any point and continue another day. You need Node.js 18 or later.
 
 <details>
 <summary><b>Install by hand</b> (Claude Code, Codex, Antigravity, Cursor)</summary>
@@ -59,9 +59,9 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 ## How it goes
 
 1. **You go first.** Two or three sentences on how you think it works. Guesses are fine.
-2. **It finds the dark.** The agent reads the real thing and splits it into 4 to 8 parts. What you explained is lit. The rest is dark, and you only see how many.
-3. **It asks, worst first.** Each question puts you in a spot where not knowing costs something: "A stranger copies the key from your page. What can they do with your list?"
-4. **"I don't know" is a fine answer.** The agent explains with your own code or the source's own words, runs a test when it can, and then tries you on a new situation.
+2. **It finds the dark.** The agent reads the real thing, then looks outside it: what the free plan pauses, what the terms forbid, what your users have to be told. It picks 5 to 8 parts, by what it costs you not to know. You only see how many are dark.
+3. **It traces your answer back.** "It gets saved." By what? "By the page." What lets a page write to your database? A room lights up when you can say why, not when you repeat the question or name the part.
+4. **"I don't know" is a fine answer.** That is the blank you came for. The agent explains with your own code or the source's own words, and then tries you on a new situation.
 
 | Bring | It digs for |
 | --- | --- |
@@ -74,23 +74,36 @@ It works in the language you write in.
 
 ## What you keep
 
+**What you learned**, in lines you can use on the next thing you build. This is from the drill above:
+
+> - **Row Level Security**: With a public key, the database has to do the refusing. Check what a stranger may read, add, change and delete.
+> - **Double opt-in**: A typed address proves nothing about who typed it.
+> - **Project pausing**: Ask what your free plan does when nobody visits, and who tells you.
+
+Every drill adds to `drills/LEARNED.md`. The next one starts with a question from it, and skips what you already learned.
+
+**The way down**, from what you said at the start to where each light came on:
+
 <p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><img src="docs/page.jpg" alt="The page: a black box with seven rooms, one known at the start and six opened in the drill, and below it what the builder said at the start next to what they say now"></a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html#s1"><img src="docs/way.jpg" alt="A tree that starts at the builder's own sentence. Each branch is a chain of questions and answers, some short, some wrong, ending in a lit room."></a>
 </p>
 
-**[Open this page](https://unclejobs-ai.github.io/blackbox-drill/example.html)** and click a room. You see why the part matters, what you first thought, and the code or the passage behind it. Dark rooms stay sealed: the page does not contain them.
+**The page**, with what turned up, what is still open and every room to click into. [Open this one](https://unclejobs-ai.github.io/blackbox-drill/example.html):
 
-Each room has buttons for digging deeper. They copy a line to paste into the chat, and the agent turns it into the next question.
-
-Everything is saved in `drills/<date>-<name>/`:
+<p align="center">
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><img src="docs/page.jpg" alt="The page: what the builder said at the start next to what they say now, a black box with seven lit rooms, and the list of what they learned"></a>
+</p>
 
 | File | What it's for |
 | --- | --- |
-| `board.html` | The page above. It is one file, works offline and fills in as you talk. It holds a few lines of your code, so look before you share it. |
-| `REPORT.md` | Where you started and where you are now, what turned up and what to do about it, and how to ask an AI for the same thing next time. |
-| `drill.json` | Your progress. Say "continue" another day to pick up at the first dark room. |
+| `drills/LEARNED.md` | Every lesson from every drill, newest first, with a question to ask yourself again. |
+| `drills/<date>-<name>/board.html` | The page above. It is one file, works offline and fills in as you talk. Dark rooms stay sealed. It holds a few lines of your code, so look before you share it. |
+| `drills/<date>-<name>/REPORT.md` | The same as text, with how to ask an AI for the same thing next time, and which facts were checked. |
+| `drills/<date>-<name>/drill.json` | Your progress. Say "continue" to pick up at the first dark room. |
 
-The drill shown here was a real run. An AI wrote the waitlist page from a one-paragraph request and nobody planted the problems. Another AI played the builder. The recording is cut: it skips the middle of the talk, the tool calls and some of the last message.
+The drill shown here was a real run on a page an AI wrote from a one-paragraph request. Nobody planted the problems. Another AI played the builder. The recording is cut: it skips the middle of the talk, the tool calls and part of the last message.
+
+A lit box means you can explain those parts. It does not mean the thing is safe, so every drill ends with what nobody has checked yet.
 
 ## Development
 
