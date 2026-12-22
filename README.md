@@ -7,7 +7,7 @@
 
 <p align="center">
   Take apart what your AI built, and learn what it is made of.<br>
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><b>Try the example</b></a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><b>See an example</b></a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a>
 </p>
 
 ## About
@@ -17,10 +17,10 @@ You ship with AI, and it works. Under it sit a framework, a protocol, a model se
 Blackbox Drill is an agent skill that shows it to you and helps you pay it off. It starts from the finished thing, works backwards through how it was made, and opens the black boxes with you one at a time.
 
 <p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/drill-dark.gif"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight layers, all black. One slides out with a question, a guess is typed and compared with the answer, and the layer turns white. Then it opens to show its four parts."></picture></a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/drill-dark.gif"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight black layers, each labelled with what it does. One slides out and turns white: the question, the owner's guess and its real name appear. Then it opens to show its four parts."></picture></a>
 </p>
 
-This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. Eight things hold it up. [Open it](https://unclejobs-ai.github.io/blackbox-drill/) and see how many you can guess.
+This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. It is made of eight parts. [Open it](https://unclejobs-ai.github.io/blackbox-drill/) to read what was asked about each one and what the owner said.
 
 ## Install
 
@@ -58,15 +58,15 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 
 ## How it goes
 
-1. **It takes the thing apart.** The agent reads the real code and follows one thing you can see, all the way down. It picks 5 to 8 layers: frameworks, libraries, protocols, models, skills, functions, terms. What you can't explain is black.
+1. **It takes the thing apart.** The agent reads the real code and follows one thing you can see, all the way down. It picks 5 to 8 layers: frameworks, libraries, protocols, models, skills, functions, terms. Each one starts black and says only what you see it do: "Answers without the internet".
 2. **You guess first.** Every question starts from something you have seen it do. Not "What is Ollama?" but "The app says nothing leaves your Mac. So who is doing the answering?"
-3. **The box opens.** You see what it is, what it does in your thing, what you would lose without it, and the line of code where it shows.
+3. **The box opens.** You get its real name, Ollama, and see what it is, what it does in your thing, what you would lose without it, and the line of code where it shows.
 4. **You say it back.** At the end, what you said at the start is written again in exact words, ready to paste into your next prompt.
 
-Some boxes have more inside. Here the model does one of four jobs, and the rest is the harness, the code around it:
+Some boxes have more inside. Here the AI model does one of four jobs, and the app's own code does the rest:
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/inside-dark.jpg"><img src="docs/inside.jpg" width="860" alt="Inside RAG: four blocks on a black board. Gather, Number and Set rules are done by the harness. Write, in blue, is done by the model."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/inside-dark.jpg"><img src="docs/inside.jpg" width="860" alt="Inside RAG: four blocks on a black board. Gather, Number and Set rules are done by the app's code. Write, in blue, is done by the AI model."></picture>
 </p>
 
 It works on more than apps:
@@ -99,9 +99,9 @@ Everything is saved in your project:
 | `drills/<date>-<name>/REPORT.md` | The same as text, with every guess you made on the way. |
 | `drills/<date>-<name>/drill.json` | Your progress. |
 
-On the page you judge your own guesses, and they stay in your browser. In the chat the agent judges them against your code, asks again when an answer is only a name, and saves what holds.
+The questions happen in the chat. The agent checks each answer against your code, asks again when it is only a name or a repeat of the question, and saves what holds. The page shows how far you are.
 
-In the example, another AI played the builder. The app, the questions and the code lines are real. The published copy is shut again so that you can try it.
+In the example, another AI played the owner. The app, the questions and the code lines are real.
 
 ## Development
 
