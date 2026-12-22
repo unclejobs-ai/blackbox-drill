@@ -43,7 +43,7 @@ A sitting is 10 to 15 minutes. They can stop at any box and come back. If they o
 ```
 
 - `title`: the thing's name, short. The page puts ", taken apart" after it.
-- `look`: optional, a png, jpg or webp of the thing under `root`. If it has a screen, take a screenshot and save it in the drill folder: it becomes the top layer. Its top left corner shows best.
+- `look`: optional, a png, jpg or webp of the thing under `root`. If it has a screen, take a screenshot and save it in the drill folder: it becomes the top layer. Its top left corner shows best. If it has no screen, such as a library or a command, make a small square picture of real use with its real output. An empty top layer tells them nothing.
 - `start`: everything they have said about how it was made, word for word. Leave out the request for a drill.
 - `layers`: from what is closest to the screen down to what everything rests on.
 - `job`: what they see this part do, at most 34 letters, in words a child knows: "Answers without the internet". This is all a black layer shows. Never an expert word, and never how it works, because that is the answer.
@@ -54,7 +54,8 @@ A sitting is 10 to 15 minutes. They can stop at any box and come back. If they o
 - `here`: what it does in this thing. `without`: what they would have to do, or lose, if it were gone. At most 110 letters each. No word they would have to look up, unless it is another layer.
 - `where`: the `file:line` that makes it work: code, config or a command, never a README, under `root`, or the URL of the page you opened. The script refuses a line that does not exist. With a URL, add `quote`: the exact passage, copied from the page. `root` is the folder of the thing, relative to the drill folder. If it lives in two places, use the folder that holds both.
 - `id`: a letter, for you only. Leave `trail` out: the commands in step 3 write it.
-- Write `ask`, `is`, `here` and `without` in the user's language, and `name` as experts write it.
+- Carry one everyday example through every layer: the same mail, sent by the same app. Say "the fake mail has a send", not "the stand-in has a capability". A word you made up as a comparison (manual, label, stand-in) is one more thing to decode.
+- Write `job`, `ask`, `is`, `here` and `without` in the user's language, and `name` as experts write it.
 
 Type every path out in full. A command with a shell variable in it is refused by some agents, or needs the user's approval every time.
 

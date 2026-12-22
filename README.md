@@ -78,7 +78,7 @@ It works on more than apps:
 | A repo or a product | the idea it is built on, and the pieces it could not exist without |
 | An article or a concept | the ideas it rests on, and the terms it uses without explaining |
 
-It asks in the language you write in. The page's own labels are in English.
+It asks in the language you write in. The page's own labels are in English or Korean.
 
 ## What you keep
 
