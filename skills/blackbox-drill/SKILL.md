@@ -126,7 +126,7 @@ After `thin` and `wrong` the map has not changed, so leave it out.
 
 **Check back.** After every third box, ask about one that is already open, from another side: swap it, break it, or use it in the next thing they want to build. Do not ask again what it does. Save it like any answer. An open box stays open. A miss on one they said they knew turns it black.
 
-**On the page** they can guess and open boxes by themselves. Those guesses stay in their browser. Only answers given in the chat open a box for good.
+**On the page** they can guess by themselves. The page cannot judge a guess: it turns away a bare name, shows the answer and asks them whether they had it. That stays in their browser. Only answers you judged in the chat count in `drill.json`, the report and `LEARNED.md`.
 
 **When something turns up.** If an answer shows that the thing is broken or risky, say so plainly in one line and carry on. Do not fix it unless they ask, and do not turn the drill into a review.
 
