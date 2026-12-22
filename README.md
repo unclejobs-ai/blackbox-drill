@@ -68,10 +68,10 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 Each drill leaves you a page that looks like a terminal and works like one: arrow keys to move, or click. Open a part to see what you first thought, what you said in the end, and the lines of code it is about.
 
 <p align="center">
-  <a href="https://htmlpreview.github.io/?https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/example.html"><img src="docs/page.jpg" alt="The page for one part, header parsing: the first guess, the corrected answer, the code with one line highlighted, and three buttons for digging deeper"></a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/example.html"><img src="docs/page.jpg" alt="The page for one part, header parsing: the first guess, the corrected answer, the code with one line highlighted, and three buttons for digging deeper"></a>
 </p>
 
-**[Try the page from this drill](https://htmlpreview.github.io/?https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/example.html)**
+**[Try the page from this drill](https://unclejobs-ai.github.io/blackbox-drill/example.html)**
 
 Want more? Press "what breaks without it?" and paste the line it copies into the chat. You guess first, then the agent tests it on a copy of your script. Parts you haven't reached stay sealed: the page doesn't contain them.
 
