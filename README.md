@@ -17,7 +17,7 @@ You ship with AI, and it works. Under it sit a framework, a protocol, a model se
 Blackbox Drill is an agent skill that shows it to you and helps you pay it off. It starts from the finished thing, works backwards through how it was made, and opens the black boxes with you one at a time.
 
 <p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/drill-dark.gif"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight black layers, each labelled with what it does. One slides out and turns white: the question, the owner's guess and its real name appear. Then it opens to show its four parts."></picture></a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/drill-dark.gif"><img src="docs/drill.gif" width="860" alt="A drawing of how the app works, with eight parts blacked out. One after another turns into a real picture: the question, the owner's guess and its real name appear beside it."></picture></a>
 </p>
 
 This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. It is made of eight parts. [Open it](https://unclejobs-ai.github.io/blackbox-drill/) to read what was asked about each one and what the owner said.
@@ -59,14 +59,15 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 ## How it goes
 
 1. **It takes the thing apart.** The agent reads the real code and follows one thing you can see, all the way down. It picks 5 to 8 layers: frameworks, libraries, protocols, models, skills, functions, terms. Each one starts black and says only what you see it do: "Answers without the internet".
-2. **You guess first.** Every question starts from something you have seen it do. Not "What is Ollama?" but "The app says nothing leaves your Mac. So who is doing the answering?"
-3. **The box opens.** You get its real name, Ollama, and see what it is, what it does in your thing, what you would lose without it, and the line of code where it shows.
-4. **You say it back.** At the end, what you said at the start is written again in exact words, ready to paste into your next prompt.
+2. **It draws your thing.** The picture is made for this one thing, so no two look alike: a fake mailer plugged in where the real one was, a funnel that keeps ten passages out of 500 pages. The parts you can't explain are blacked out.
+3. **You guess first.** Every question starts from something you have seen it do. Not "What is Ollama?" but "The app says nothing leaves your Mac. So who is doing the answering?"
+4. **The box opens.** You get its real name, Ollama, and see what it is, what it does in your thing, what you would lose without it, and the line of code where it shows.
+5. **You say it back.** At the end, what you said at the start is written again in exact words, ready to paste into your next prompt.
 
 Some boxes have more inside. Here the AI model does one of four jobs, and the app's own code does the rest:
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/inside-dark.jpg"><img src="docs/inside.jpg" width="860" alt="Inside RAG: four blocks on a black board. Gather, Number and Set rules are done by the app's code. Write, in blue, is done by the AI model."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/inside-dark.jpg"><img src="docs/inside.jpg" width="860" alt="Inside RAG: a clipboard with numbered passages and the rule to use only these. Beside it, the four steps: Gather, Number, Set rules, and Write, which the AI model does."></picture>
 </p>
 
 It works on more than apps:
@@ -107,9 +108,10 @@ In the example, another AI played the owner. The app, the questions and the code
 
 ```sh
 node tests/stress.mjs 1000
+node tests/scene.mjs
 ```
 
-This draws 1,000 generated drills, including broken and hostile input. It needs `rsvg-convert` and `xmllint`.
+The first draws 1,000 generated drills, including broken and hostile input. The second checks that a drawing is used when it is sound and refused when it is not. It needs `rsvg-convert` and `xmllint`.
 
 ## Thanks
 

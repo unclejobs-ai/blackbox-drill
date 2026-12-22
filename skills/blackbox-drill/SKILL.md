@@ -26,7 +26,8 @@ A sitting is 10 to 15 minutes. They can stop at any box and come back. If they o
 
    `node <this skill's folder>/scripts/board.mjs <drill folder>`
 
-9. Look at `board.png` yourself, if there is one, and read every `inside` against its `shape` and order. Then send three things: one plain sentence saying how many parts it is made of and that you will ask about one at a time, a guess or "no idea" being a fine answer, the link to `board.html` with the map the script printed in a code block, and the first question.
+9. **Draw the picture this thing asks for**, in `scene.svg` beside `drill.json`, and run the script again. A row of boxes says nothing about a thing that swaps one part for another, guards a gate or goes round in circles. [references/scene.md](references/scene.md) has the few rules. Without the file the script stacks the layers, which is right only when each one really rests on the next.
+10. Look at `board.png` yourself, if there is one, and read every `inside` against its `shape` and order. Fix what overlaps or lies. Then send three things: one plain sentence saying how many parts it is made of and that you will ask about one at a time, a guess or "no idea" being a fine answer, the link to `board.html` with the map the script printed in a code block, and the first question.
 
 ```json
 {
