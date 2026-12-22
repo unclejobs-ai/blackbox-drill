@@ -7,7 +7,7 @@
 
 <p align="center">
   An agent skill that takes it apart with you, one question at a time.<br>
-  <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
+  <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#dig-in">Dig in</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
 </p>
 
 ## About
@@ -63,6 +63,18 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 - **Claims get tested.** When the agent can run your script to check an answer, it does.
 - **Stop whenever you like.** Say "continue" another day and it picks up at the next part.
 
+## Dig in
+
+Each drill leaves you a page that looks like a terminal and works like one: arrow keys to move, or click. Open a part to see what you first thought, what you said in the end, and the lines of code it is about.
+
+<p align="center">
+  <a href="https://htmlpreview.github.io/?https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/example.html"><img src="docs/page.jpg" alt="The page for one part, header parsing: the first guess, the corrected answer, the code with one line highlighted, and three buttons for digging deeper"></a>
+</p>
+
+**[Try the page from this drill](https://htmlpreview.github.io/?https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/example.html)**
+
+Want more? Press "what breaks without it?" and paste the line it copies into the chat. You guess first, then the agent tests it on a copy of your script. Parts you haven't reached stay sealed: the page doesn't contain them.
+
 ## What you keep
 
 <picture>
@@ -74,7 +86,7 @@ Each drill is saved in `drills/<date>-<name>/`:
 
 | File | What it's for |
 | --- | --- |
-| `board.html` | The board. Keep it open and it fills in as you talk. |
+| `board.html` | The page above. Keep it open and it fills in as you talk. It is one file and works offline. It includes a few lines of your code, so look before you share it. |
 | `REPORT.md` | Your words beside the expert terms, what you got wrong, and a better way to ask for the same thing next time. |
 | `drill.json` | Your progress. Say "continue" another day to pick up where you stopped. |
 

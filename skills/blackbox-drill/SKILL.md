@@ -19,7 +19,7 @@ A sitting is 10 to 15 minutes. They can stop at any box and come back. If they o
 
    `node <this skill's folder>/scripts/board.mjs <drill folder>`
 
-4. Look at `board.png` yourself, if there is one. Then send the link to `board.html`, the map the script printed in a code block, and the first question. The page reloads itself, so they can keep it open beside the chat.
+4. Look at `board.png` yourself, if there is one. Then send the link to `board.html`, the map the script printed in a code block, and the first question. The page reloads itself, so they can keep it open beside the chat. Every filled box opens there: their words, their first miss, and the lines of code it is about.
 
 ```json
 {
@@ -99,6 +99,8 @@ The map has not changed, so leave it out. Stay on this box until it is filled. I
 **Push.** After every second box, make the next question about a box that is already filled: remove it, move it, or feed it something bad. If they get it, there is nothing to save: run the script without `right` or `wrong` for the map. If they miss, save it with `wrong` and that box's id (a box keeps only its first miss), tell them the truth in one line, and move on.
 
 They can say it any way they like: easier, harder, just tell me (go to the second miss), stop here (go to 4), continue (read `drill.json` and pick up at the first empty box).
+
+**Dig.** A message like `Dig: Deduplication, what breaks without it?` was copied from a button on the page. It is about a filled box, so treat it as a push: turn it into one question about their own thing, in the language of the drill, and let them guess before you test it or look it up. This works after the last box too.
 
 If they ask you to fill in the rest or tell them everything, explain only the box you are on and ask them to say it back. If they ask again, it is their call: go to 4, and explain the whole thing in plain words after the report. The boxes they did not answer stay empty.
 

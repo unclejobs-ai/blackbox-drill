@@ -11,7 +11,7 @@ const RUNS = Number(process.argv[2] ?? 1000), SEED = Number(process.argv[3] ?? 1
 const BOARD = fileURLToPath(new URL('../skills/blackbox-drill/scripts/board.mjs', import.meta.url));
 const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'drill-stress-')));
 fs.mkdirSync(TMP + '/src/a folder', { recursive: true });
-fs.writeFileSync(TMP + '/src/guard.mjs', 'line\n'.repeat(40));
+fs.writeFileSync(TMP + '/src/guard.mjs', Array.from({ length: 40 }, (_, i) => `source line ${i + 1};\n`).join(''));
 fs.writeFileSync(TMP + '/src/a folder/deep file.md', 'line\n'.repeat(5));
 fs.writeFileSync(TMP + '/src/empty.mjs', '');
 fs.writeFileSync(TMP + '/outside.md', 'line\n'.repeat(5));
@@ -30,7 +30,7 @@ function make(i) {
   const count = 4 + Math.floor(r() * 6), done = Math.floor(r() * (count + 1)), placed = r() < 0.5;
   const parts = Array.from({ length: count }, (_, k) => {
     const row = Math.floor(k / 3), col = row % 2 ? 2 - (k % 3) : k % 3;
-    const p = { id: 'p' + k, term: `T${k}q ${[...pick(bag)].slice(0, 8).join('')}`, meaning: `M${k}q ${say(14)}`, where: pick(['guard.mjs:12', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']), ...(placed && { col, row }) };
+    const p = { id: 'p' + k, term: `T${k}q ${[...pick(bag)].slice(0, 8).join('')}`, meaning: `M${k}q ${say(14)}`, where: pick(['guard.mjs:12', 'guard.mjs:14', 'guard.mjs', 'a folder/deep file.md:3', 'https://example.com/docs?a=1&b=2']), ...(placed && { col, row }) };
     if (k === 0) p.given = true;
     else if (k < done) { p.words = say(14); if (r() < 0.5) Object.assign(p, { missed: say(14), truth: say(9) }); }
     return p;
@@ -79,6 +79,9 @@ async function one(i) {
   if (!breaks && code === 0) {
     const read = (f) => fs.readFileSync(`${dir}/${f}`, 'utf8'), svg = read('board.svg'), report = read('REPORT.md');    for (const p of drill.parts.filter((q) => !q.given && !q.words)) for (const [name, body] of [['board', svg], ['page', read('board.html')], ['report', report], ['map', out]])
       if (body.includes(p.term.slice(0, 3)) || body.includes(p.meaning.slice(0, 3))) bad.push(`${name} gives away an empty part`);
+    for (const p of drill.parts.filter((q) => !q.given && !q.words)) { const n = /^guard\.mjs:(\d+)$/.exec(p.where)?.[1];
+      if (n && !drill.parts.some((q) => (q.given || q.words) && q.where === p.where) && read('board.html').includes(`source line ${n};`)) bad.push('the page shows the code of an empty part'); }
+    if (level >= 3 && /<script>alert/.test(read('board.html'))) bad.push('the page runs text as code');
     if (spawnSync('xmllint', ['--noout', dir + '/board.svg']).status !== 0) bad.push('board.svg is not valid XML');
     if (svg.includes(String.fromCharCode(0xfffd))) bad.push('a character was cut in half');
     if (!fs.existsSync(dir + '/board.png')) bad.push('no board.png');

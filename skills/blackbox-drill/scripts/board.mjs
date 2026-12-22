@@ -146,7 +146,48 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" wid
   + key + links.map(drawLink).join('') + parts.map(drawPart).join('') + '</svg>';
 
 save('board.svg', svg);
-save('board.html', `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width">${asking ? '<meta http-equiv="refresh" content="3">' : ''}<title>${esc(title)}</title><style>body{margin:0;background:${LIGHT.page}}@media (prefers-color-scheme:dark){body{background:${DARK.page}}}svg{display:block;width:100%;height:auto;max-width:1280px;margin:auto}</style>${svg}</html>`);
+// ---- the page: every filled box opens. Nothing about an empty one is written into the file, not even its place in the source
+const shown = (v) => esc([...String(v)].filter((ch) => drawable(ch.codePointAt(0))).join(''));
+const code = (p) => {
+  const [, name, at] = /^(.*?)(?::(\d+))?$/s.exec(p.where ?? '');
+  if (!at || /^https?:/.test(p.where)) return '';
+  const all = fs.readFileSync(path.resolve(base, name), 'utf8').split('\n'), file = path.resolve(base, name);
+  // stop short of a line that belongs to an empty box: it would answer the next question
+  const secret = parts.filter((q) => !filled(q)).map((q) => /^(.*?):(\d+)$/s.exec(q.where ?? '')).filter((m) => m && path.resolve(base, m[1]) === file).map((m) => +m[2]);
+  const first = Math.max(0, at - 4, ...secret.filter((n) => n < at)), last = Math.min(+at + 3, ...secret.filter((n) => n > at).map((n) => n - 1));
+  return `<h3>The code</h3><pre>${all.slice(first, last).map((l, k) => `<span${first + k + 1 === +at ? ' class="hit"' : ''}><i>${first + k + 1}</i>${shown(l.slice(0, 200)) || ' '}</span>`).join('')}</pre>`;
+};
+const digs = ['ask me something harder', 'what breaks without it?', 'where else is this used?'];
+const quoteBox = (label, v, look) => `<h3>${label}</h3><blockquote class="${look}">${shown(v)}</blockquote>`;
+const pane = (p) => `<h2>${shown(p.term)}</h2><p class="where">${shown(p.where ?? '')}</p><p>${shown(p.meaning)}</p>`
+  + (p.given ? '' : (p.missed ? quoteBox('First you thought', p.missed, 'late') + `<p>${shown(p.truth)}</p>` : '') + quoteBox(p.missed ? 'Then you said' : 'You said', p.words, 'good'))
+  + code(p) + (p.given ? '' : `<h3>Dig deeper</h3><p class="dig">${digs.map((d) => `<button data-copy="Dig: ${shown(p.term)}, ${d}">${d}</button>`).join('')}</p>`);
+const cellsOf = (list) => list.map((r) => `<tr>${r.map((c) => `<td>${shown(c)}</td>`).join('')}</tr>`).join('');
+const items = [
+  ['▦', 'Board', svg.replace(css, paint({ ...DARK, page: '#1E1F1D', card: '#151614', rim: '#4A4D48' })).replace(parts.map(drawPart).join(''), () => parts.map((p, k) => (filled(p) ? `<a href="#s${k + 1}" aria-label="${shown(p.term)}">${drawPart(p)}</a>` : drawPart(p))).join('')), 'board'],
+  ...parts.map((p) => (filled(p) ? [p.given ? '○' : p.missed ? '◐' : '●', p.term, pane(p), p.given ? 'given' : p.missed ? 'late' : 'good'] : p === asking ? ['▶', '?', '<h2>?</h2><p>This one is being asked in the chat. Answer there and it opens here.</p>', 'ask'] : ['·', '', '', 'shut'])),
+  ...(drill.summary ? [['“', 'In your words', `<h2>In your words</h2><blockquote class="good">${shown(drill.summary)}</blockquote>`, 'more']] : []),
+  ...(drill.request ? [['→', 'Next time, ask', `<h2>Next time, ask for it like this</h2>${quoteBox('Before', drill.request[0], 'late')}${quoteBox('After', drill.request[1], 'good')}<p class="dig"><button data-copy="${shown(drill.request[1])}">copy the new request</button></p>`, 'more']] : []),
+  ...(drill.facts?.length ? [['✓', 'Checked', `<h2>Checked</h2><table>${cellsOf(drill.facts)}</table>`, 'more']] : []),
+];
+const pageCss = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template:auto 1fr auto/minmax(220px,300px) 1fr;background:#1E1F1D;color:#F2F2EF;font:15px/1.6 ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace}
+header,footer{grid-column:1/-1;padding:12px 24px;background:#2C2E2B;display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}h1{font-size:15px;margin:0}header span{color:${DARK.good}}footer{color:#A5A7A1;font-size:13px}kbd{font:inherit;color:#F2F2EF}
+nav{padding:20px 12px;border-right:1px solid #3A3D39}nav a,nav div{display:grid;grid-template-columns:2ch 1fr;gap:8px;padding:5px 12px;border-radius:6px;color:inherit;text-decoration:none;overflow-wrap:anywhere}nav a:hover{background:#2C2E2B}nav a[aria-current]{background:#F2F2EF;color:#1E1F1D}
+nav .more-first{margin-top:16px}.shut{color:#6F726B}nav a:not([aria-current]) .good{color:${DARK.good}}nav a:not([aria-current]) .late{color:#FFBD2E}nav a:not([aria-current]) .ask{color:#6CB6FF}a:focus-visible,button:focus-visible{outline:2px solid #6CB6FF;outline-offset:2px}
+main{padding:28px 36px 48px;min-width:0}section{max-width:88ch}section[hidden]{display:none}section svg{width:100%;height:auto;max-width:1020px}#v0{max-width:none}h2{font-size:22px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;font-weight:400;color:#A5A7A1;margin:28px 0 8px}p{margin:8px 0;overflow-wrap:anywhere}.where{color:#A5A7A1;margin:2px 0 18px}
+blockquote{margin:0;padding:10px 16px;background:#2C2E2B;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}blockquote.late{color:#FFD27A}blockquote.good{color:#8FE3A0}pre{margin:0;padding:10px 0;background:#151614;border-radius:6px;overflow-x:auto;font:inherit;font-size:14px}pre span{display:block;padding:0 16px;width:max-content;min-width:100%}pre i{display:inline-block;width:4ch;margin-right:2ch;text-align:right;font-style:normal;color:#8A8D86}pre .hit{background:#3A3420}
+.dig{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid #5E615C;border-radius:6px;padding:6px 12px;cursor:pointer}button:hover{background:#2C2E2B}table{border-collapse:collapse;margin-top:16px}td{padding:8px 16px 8px 0;border-top:1px solid #3A3D39;vertical-align:top;overflow-wrap:anywhere}td:nth-child(2){white-space:nowrap}svg a:hover rect{stroke:#F2F2EF}
+@media(max-width:720px){body{grid-template:auto auto 1fr auto/1fr}nav{border-right:0;border-bottom:1px solid #3A3D39;padding:12px}main{padding:20px}footer{display:none}td{display:block;border:0;padding:2px 0}tr{display:block;border-top:1px solid #3A3D39;padding:8px 0}}`;
+const pageJs = `const links=[...document.querySelectorAll('nav a')],secs=[...document.querySelectorAll('section')];
+const show=()=>{const id=secs.some(s=>'#s'+s.id.slice(1)===location.hash)?location.hash:'#s0';secs.forEach(s=>s.hidden='#s'+s.id.slice(1)!==id);links.forEach(a=>a.getAttribute('href')===id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+const go=(a)=>{if(a){history.replaceState(null,'',a.getAttribute('href'));show();a.focus();scrollTo(0,0)}};
+const jump=()=>{show();innerWidth>720?scrollTo(0,0):secs.find(s=>!s.hidden).scrollIntoView()};
+let busy=0;addEventListener('hashchange',jump);show();
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;busy=Date.now();const i=links.findIndex(a=>a.hasAttribute('aria-current')),d={ArrowDown:1,j:1,ArrowUp:-1,k:-1}[e.key];if(d){e.preventDefault();go(links[i+d])}});
+addEventListener('pointerdown',()=>busy=Date.now());
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const was=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy)}catch{const t=document.createElement('textarea');t.value=b.dataset.copy;document.body.append(t);t.select();document.execCommand('copy');t.remove()}b.textContent='copied, paste it in the chat';setTimeout(()=>b.textContent=was,2000)});`;
+const nav = items.map(([sign, name, , look], k) => { const mark = `<span class="${look}">${sign}</span><span>${shown(name)}</span>`; return look === 'shut' ? `<div class="shut">${mark}</div>` : `<a href="#s${k}"${look === 'more' && items[k - 1][3] !== 'more' ? ' class="more-first"' : ''}>${mark}</a>`; }).join('');
+save('board.html', `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>${pageCss}</style><header><h1>${shown(title)}</h1><span>${count}</span></header><nav aria-label="Parts">${nav}</nav><main>${items.map(([, , body, look], k) => (look === 'shut' ? '' : `<section id="v${k}">${body}</section>`)).join('')}</main><footer><span><kbd>↑ ↓</kbd> move</span><span>● first try</span><span>◐ missed once</span></footer><script>${pageJs}${asking ? "setInterval(()=>{if(Date.now()-busy>8000&&!String(getSelection()))location.reload()},3000)" : ''}</script></html>`);
 const png = spawnSync('rsvg-convert', ['-z', '2', path.join(dir, 'board.svg'), '-o', path.join(dir, 'board.png')]).status === 0; // optional: without it the report links the SVG
 
 // ---- report
