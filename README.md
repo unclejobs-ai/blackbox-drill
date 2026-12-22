@@ -1,10 +1,11 @@
 <h1 align="center">
-  <img src="docs/logo.svg" width="128" alt=""><br>
-  Blackbox Drill
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.jpg">
+    <img src="docs/cover-light.jpg" alt="Blackbox Drill. Your AI built it. It works. Can you explain it?">
+  </picture>
 </h1>
 
 <p align="center">
-  Your AI built it. It works. Can you explain it?<br>
   An agent skill that takes it apart with you, one question at a time.<br>
   <a href="#about">About</a> · <a href="#install">Install</a> · <a href="#how-it-goes">How it goes</a> · <a href="#what-you-keep">What you keep</a> · <a href="#development">Development</a>
 </p>
