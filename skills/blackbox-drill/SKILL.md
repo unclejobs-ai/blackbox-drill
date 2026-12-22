@@ -75,7 +75,7 @@ If a save is refused, make the same change to `drill.json` with your file tool a
 
 One command per answer, and it runs before you write anything. It saves the step, redraws the page and prints the map. Stdin is your question in at most six words, a line with `---`, and the part of their answer that matters, copied exactly, typos included. Name the `id` of the layer your question was about. If something goes wrong with the file, repair it yourself and do not bring it up.
 
-**It holds** (`right`): they said what it does here, in any words. The box opens. Never credit an idea they did not say: if you had to supply the missing step, it is `thin`.
+**It holds** (`right`): they said what it does here, in any words. The box opens. Never credit an idea they did not say: if you had to supply the missing step, it is `thin`. If they say they are only guessing, it may be right by luck: put it in a new situation before the box opens.
 
 ```sh
 node <this skill's folder>/scripts/board.mjs <drill folder> right a <<'END'
@@ -122,7 +122,7 @@ After `thin` and `wrong` the map has not changed, so leave it out.
 
 **"I don't know"**: that is what they came for. Save it with `wrong`, and explain at once. Do not make them guess twice.
 
-**Explain** in three lines: what it is, the real lines or the exact passage where it shows, and what they would lose without it. If you can show it by running something, do that instead of claiming it. Then put it in a new situation and ask what happens. Their answer to that opens the box, not your explanation. If they miss again, leave the box black and go on. It comes back at the end.
+**Explain** in three lines: what it is, where it shows, and what they would lose without it. Where it shows is one plain sentence about what the code does there, with the `file:line` at the end. Quote code only to someone who reads code: the others skip it. If you can show it by running something, do that instead of claiming it. Then put it in a new situation and ask what happens. Their answer to that opens the box, not your explanation. If they miss again, leave the box black and go on. It comes back at the end.
 
 **Check back.** After every third box, ask about one that is already open, from another side: swap it, break it, or use it in the next thing they want to build. Do not ask again what it does. Save it like any answer. An open box stays open. A miss on one they said they knew turns it black.
 
@@ -134,7 +134,7 @@ They can say it any way they like: easier, harder, just tell me (explain), skip 
 
 ## 4. Hand over
 
-When every box is open, or they stop, ask once: "How was it made? Three sentences, as if to a friend." Tell them what it gets right and the one thing it leaves out.
+When every box is open, or they stop, ask them to follow one thing they do with it, all the way through: "You press Ask. What happens, step by step, until the answer is there?" Not "how was it made?", because they will answer that they told an AI to make it. Tell them what they got right and the one step they left out. If they say they still do not know, or name almost none of the steps, believe them over the map: say so plainly, tell the path once in five short steps in their words, and ask them to tell it back.
 
 Then add two things to `drill.json` and run the script without `right` or `wrong`:
 
