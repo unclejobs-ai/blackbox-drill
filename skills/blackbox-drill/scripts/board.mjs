@@ -85,36 +85,42 @@ const shortPath = (s, size, max) => { let t = s; while (width(t, size) > max && 
 const text = (x, y, size, tone, s, more = '') => `<text x="${x}" y="${y}" font-size="${size}" class="${tone}" ${more}>${esc(s)}</text>`;
 const mono = `font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace"`, bold = 'font-weight="700"';
 const known = parts.filter((p) => p.knew), said = parts.filter((p) => p.words), lit = known.length + said.length;
-const COLS = parts.length === 4 ? 2 : 3, LINE = 22, M = 36, WALL = 10, TOP = 104, w = 1020;
-const wide = (i) => { const n = Math.min(COLS, parts.length - Math.floor(i / COLS) * COLS); return (w - 2 * M - WALL * (n + 1)) / n; }; // the last row fills the box, so no gap looks like a dark room
+const LINE = 21, M = 36, WALL = 10, TOP = 104, w = 1020;
+// two floors, three for nine rooms, as even as they go: a lone room on the last floor looks like a mistake
+const floors = parts.length > 8 ? 3 : 2, plan = [];
+for (let left = [...parts], f = floors; f; f--) plan.push(left.splice(0, Math.ceil(left.length / f)));
+const floorOf = (p) => plan.findIndex((row) => row.includes(p)), wide = (p) => { const n = plan[floorOf(p)].length; return (w - 2 * M - WALL * (n + 1)) / n; };
 const about = (p) => {
-  const W = wide(parts.indexOf(p));
-  const lines = (max) => wrap(p.why, within(15, max), 6), full = lines(W - 40);
-  for (let max = W - 40; max > 160; max -= 8) { const t = lines(max); if (t.length > full.length) break; if (width(t.at(-1), 15) > 40) return t; } // no short word alone on the last line
+  const W = wide(p);
+  const lines = (max) => wrap(p.why, within(14.5, max), 7), full = lines(W - 40);
+  for (let max = W - 40; max > 160; max -= 8) { const t = lines(max); if (t.length > full.length) break; if (width(t.at(-1), 14.5) > 40) return t; } // no short word alone on the last line
   return full;
 };
-const tall = Array.from({ length: Math.ceil(parts.length / COLS) }, (_, r) => 96 + LINE * Math.max(3, ...parts.slice(r * COLS, (r + 1) * COLS).filter(filled).map((p) => about(p).length)));
+const tall = plan.map((row) => 96 + LINE * Math.max(3, ...row.filter(filled).map((p) => about(p).length)));
 const deep = tall.reduce((sum, t) => sum + t + WALL, WALL), h = TOP + deep + M;
-const ROOM = { knew: '#EDE6D9', open: '#F59E42', dark: '#1C1B1A', ink: '#1A1208' };
+const ROOM = { knew: '#CFC8BA', open: '#F59E42', dark: '#141312', wall: '#0A0A09', ink: '#FFF6E8', soft: '#D9C9B3' };
 const LIGHT = { page: '#F6F8FA', title: '#1F2328', soft: '#59636E', rim: '#111110' };
 const DARK = { page: '#151B23', title: '#F0F6FC', soft: '#9198A1', rim: '#4A4D52' };
 const paint = (c) => `.page{fill:${c.page}}.title{fill:${c.title}}.soft{fill:${c.soft}}.rim{stroke:${c.rim}}`;
 const css = paint(LIGHT) + `@media (prefers-color-scheme:dark){${paint(DARK)}}`;
-const drawPart = (p, i) => {
-  const row = Math.floor(i / COLS), W = wide(i), x = M + WALL + (i % COLS) * (W + WALL), y = TOP + WALL + tall.slice(0, row).reduce((sum, t) => sum + t + WALL, 0), H = tall[row];
+// a lamp in the corner of every lit room, as on the cover: warm if it was lit here, pale if they knew it
+const lamps = [['open', '#F2963A', '#6B3F17', '#2B1C10'], ['knew', '#C9C2B4', '#4C4840', '#24221F']].map(([id, near, mid, far]) => `<radialGradient id="${id}" cx="1" cy="0" r="1.15"><stop offset="0" stop-color="${near}"/><stop offset=".34" stop-color="${mid}"/><stop offset="1" stop-color="${far}"/></radialGradient>`).join('');
+const drawPart = (p) => {
+  const row = floorOf(p), W = wide(p), x = M + WALL + plan[row].indexOf(p) * (W + WALL), y = TOP + WALL + tall.slice(0, row).reduce((sum, t) => sum + t + WALL, 0), H = tall[row];
   const room = (fill, more = '') => `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="4" fill="${fill}" ${more}/>`;
   if (p === asking) return room(ROOM.dark, `stroke="${ROOM.open}" stroke-width="2"`) + `<text x="${x + W / 2}" y="${y + H / 2 + 15}" font-size="44" fill="${ROOM.open}" text-anchor="middle" ${bold}>?</text>`;
   if (!filled(p)) return room(ROOM.dark);
-  const say = (dy, size, words, more = '') => `<text x="${x + 20}" y="${y + dy}" font-size="${size}" fill="${ROOM.ink}" ${more}>${esc(words)}</text>`;
-  return room(p.knew ? ROOM.knew : ROOM.open) + say(36, Math.min(20, (20 * (W - 40)) / width(p.term, 19.5)).toFixed(1), p.term, bold)
-    + about(p).map((line, k) => say(66 + k * LINE, 16, line)).join('') + say(H - 16, 13, shortPath(p.where, 14.5, W - 40), mono);
+  const say = (dy, size, words, fill, more = '') => `<text x="${x + 18}" y="${y + dy}" font-size="${size}" fill="${fill}" ${more}>${esc(words)}</text>`;
+  return room(`url(#${p.knew ? 'knew' : 'open'})`) + `<circle cx="${x + W - 20}" cy="${y + 20}" r="5" fill="${p.knew ? '#F4EFE4' : '#FFE3B8'}"/>`
+    + say(36, Math.min(19, (19 * (W - 64)) / width(p.term, 18.5)).toFixed(1), p.term, ROOM.ink, bold)
+    + about(p).map((line, k) => say(64 + k * LINE, 15.5, line, ROOM.ink)).join('') + say(H - 16, 12.5, shortPath(p.where, 14, W - 36), ROOM.soft, mono);
 };
-const count = `${lit}/${parts.length}`;
+const count = `${lit}/${parts.length}`, dark = parts.length - lit;
 const legend = [[ROOM.knew, 'you knew this'], [ROOM.open, 'opened here'], ...(lit < parts.length ? [[ROOM.dark, 'still dark']] : [])].reduce(([out, x], [fill, label]) => [out + `<rect x="${x}" y="65" width="14" height="14" rx="3" fill="${fill}" class="rim"/><text x="${x + 22}" y="77" font-size="15" class="soft">${label}</text>`, x + 44 + width(label, 15)], ['', M])[0];
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="'Helvetica Neue', 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', Arial, sans-serif"><style>${css}</style>`
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="'Helvetica Neue', 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', Arial, sans-serif"><style>${css}</style><defs>${lamps}</defs>`
   + `<rect width="${w}" height="${h}" rx="14" class="page"/><text x="${M}" y="46" font-size="25" class="title" ${bold}>${esc(wrap(title, within(26, 620), 1)[0])}</text>${legend}`
   + `<text x="${w - M}" y="58" font-size="34" class="title" text-anchor="end" ${bold}>${known.length} → ${lit}</text><text x="${w - M}" y="80" font-size="15" class="soft" text-anchor="end">of ${parts.length} parts you can explain</text>`
-  + `<rect x="${M}" y="${TOP}" width="${w - 2 * M}" height="${deep}" rx="10" fill="#0A0A09" class="rim" stroke-width="1.5"/>` + parts.map(drawPart).join('') + '</svg>';
+  + `<rect x="${M}" y="${TOP}" width="${w - 2 * M}" height="${deep}" rx="10" fill="${ROOM.wall}" class="rim" stroke-width="1.5"/>` + parts.map(drawPart).join('') + '</svg>';
 
 save('board.svg', svg);
 // ---- the page: every filled box opens. Nothing about an empty one is written into the file, not even its place in the source
@@ -134,10 +140,14 @@ const pane = (p) => `<h2>${shown(p.term)}</h2><p class="where">${/^https?:/.test
   + (p.missed ? quoteBox('First you thought', p.missed, 'late') + `<p>${shown(p.truth)}</p>` : '') + quoteBox(p.knew ? 'You already knew' : p.missed ? 'Then you said' : 'You said', p.knew ?? p.words, p.knew ? 'given' : 'good')
   + code(p) + (p.quote ? quoteBox('The source says', p.quote, 'given') : '') + `<h3>Dig deeper</h3><p class="dig">${digs.map((d) => `<button data-copy="Dig: ${shown(p.term)}, ${d}">${d}</button>`).join('')}</p>`;
 const cellsOf = (list) => list.map((r) => `<tr>${r.map((c) => `<td>${shown(c)}</td>`).join('')}</tr>`).join('');
+const at = (p) => parts.indexOf(p) + 1;
+const box = `<div class="box">${plan.map((row) => `<div>${row.map((p) => (filled(p) ? `<a class="${p.knew ? 'knew' : 'open'}" href="#s${at(p)}"><b>${shown(p.term)}</b><span>${shown(p.why)}</span></a>` : `<i class="${p === asking ? 'now' : ''}">${p === asking ? '?' : ''}</i>`)).join('')}</div>`).join('')}</div>`;
+const headline = dark ? `You can explain ${lit} of ${parts.length} parts.<br>${dark} ${dark > 1 ? 'are' : 'is'} still dark.` : `You could explain ${known.length} of ${parts.length} parts.<br>Now you can explain all ${parts.length}.`;
+const home = `<h2 class="big">${headline}</h2>${box}<div class="two"><div>${quoteBox('Where you started', drill.start, 'late')}</div>${drill.summary ? `<div>${quoteBox('Now', drill.summary, 'good')}</div>` : ''}</div>`
+  + (drill.finds?.length ? `<h2 class="next">What turned up, worst first</h2><ol>${drill.finds.map(([what, fix]) => `<li><b>${shown(what)}</b><p>${shown(fix)}</p></li>`).join('')}</ol>` : '');
 const items = [
-  ['▦', 'The box', svg.replace(css, paint({ ...DARK, page: '#1E1F1D' })).replace(parts.map(drawPart).join(''), () => parts.map((p, k) => (filled(p) ? `<a href="#s${k + 1}" aria-label="${shown(p.term)}">${drawPart(p, k)}</a>` : drawPart(p, k))).join('')) + `<div class="two"><div>${quoteBox('Where you started', drill.start, 'late')}</div>${drill.summary ? `<div>${quoteBox('Now', drill.summary, 'good')}</div>` : ''}</div>`, 'board'],
+  ['▦', 'Overview', home, 'board'],
   ...parts.map((p) => (filled(p) ? [p.knew ? '○' : '●', p.term, pane(p), p.knew ? 'given' : 'good'] : p === asking ? ['▶', '?', '<h2>?</h2><p>This one is being asked in the chat. Answer there and it opens here.</p>', 'ask'] : ['·', 'dark', '', 'shut'])),
-  ...(drill.finds?.length ? [['!', 'What turned up', `<h2>What turned up</h2><ol>${drill.finds.map(([what, fix]) => `<li><b>${shown(what)}</b><p>${shown(fix)}</p></li>`).join('')}</ol>`, 'more']] : []),
   ...(drill.request ? [['→', 'Next time, ask', `<h2>Next time, ask for it like this</h2>${quoteBox('Before', drill.request[0], 'late')}${quoteBox('After', drill.request[1], 'good')}<p class="dig"><button data-copy="${shown(drill.request[1])}">copy the new request</button></p>`, 'more']] : []),
   ...(drill.facts?.length ? [['✓', 'Checked', `<h2>Checked</h2><table>${cellsOf(drill.facts)}</table>`, 'more']] : []),
 ];
@@ -145,10 +155,10 @@ const pageCss = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;m
 header,footer{grid-column:1/-1;padding:12px 24px;background:#2C2E2B;display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}h1{font-size:15px;margin:0}header span{color:${ROOM.open}}footer{color:#A5A7A1;font-size:13px}kbd{font:inherit;color:#F2F2EF}
 nav{padding:20px 12px;border-right:1px solid #3A3D39}nav a,nav div{display:grid;grid-template-columns:2ch 1fr;gap:8px;padding:5px 12px;border-radius:6px;color:inherit;text-decoration:none;overflow-wrap:anywhere}nav a:hover{background:#2C2E2B}nav a[aria-current]{background:#F2F2EF;color:#1E1F1D}
 nav .more-first{margin-top:16px}.shut{color:#6F726B}nav a:not([aria-current]) :is(.good,.ask){color:${ROOM.open}}a:focus-visible,button:focus-visible{outline:2px solid #6CB6FF;outline-offset:2px}
-main{padding:28px 36px 48px;min-width:0}section{max-width:88ch}section[hidden]{display:none}section svg{width:100%;height:auto;max-width:1020px}#v0{max-width:none}h2{font-size:22px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;font-weight:400;color:#A5A7A1;margin:28px 0 8px}p{margin:8px 0;overflow-wrap:anywhere}.where{color:#A5A7A1;margin:2px 0 18px}
-blockquote{margin:0;padding:10px 16px;background:#2C2E2B;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}blockquote.late{color:#A5A7A1}blockquote.good{color:#FFC078}.two{display:flex;flex-wrap:wrap;gap:0 24px;max-width:1020px}.two>div{flex:1 1 320px}ol{padding-left:3ch;margin-top:20px}li{margin-bottom:22px;padding-left:1ch}li b{font-size:17px}li p{color:#C9CBC6}.why{font-size:18px;line-height:1.5}main a{color:inherit}main>section>h3:first-of-type{margin-top:24px}pre{margin:0;padding:10px 0;background:#151614;border-radius:6px;overflow-x:auto;font:inherit;font-size:14px}pre span{display:block;padding:0 16px;width:max-content;min-width:100%}pre i{display:inline-block;width:4ch;margin-right:2ch;text-align:right;font-style:normal;color:#8A8D86}pre .hit{background:#3A3420}
-.dig{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid #5E615C;border-radius:6px;padding:6px 12px;cursor:pointer}button:hover{background:#2C2E2B}table{border-collapse:collapse;margin-top:16px}td{padding:8px 16px 8px 0;border-top:1px solid #3A3D39;vertical-align:top;overflow-wrap:anywhere}td:nth-child(2){white-space:nowrap}svg a:hover rect{stroke:#F2F2EF;stroke-width:3}
-@media(max-width:720px){body{grid-template:auto auto 1fr auto/1fr}nav{border-right:0;border-bottom:1px solid #3A3D39;padding:12px}main{padding:20px}footer{display:none}td{display:block;border:0;padding:2px 0}tr{display:block;border-top:1px solid #3A3D39;padding:8px 0}}`;
+main{padding:28px 36px 48px;min-width:0}section{max-width:88ch}section[hidden]{display:none}#v0{max-width:980px}.big{font-size:26px;margin-bottom:24px}.next{margin-top:44px}.box{background:${ROOM.wall};border:1px solid #4A4D48;border-radius:10px;padding:10px;display:grid;gap:10px}.box>div{display:flex;gap:10px}.box a,.box i{flex:1 1 0;min-width:0;min-height:132px;border-radius:5px;padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:${ROOM.ink};background:${ROOM.dark};overflow-wrap:anywhere}.box span{font-size:14px;line-height:1.5}.box .open{background:radial-gradient(circle at 100% 0,#F2963A,#6B3F17 38%,#2B1C10)}.box .knew{background:radial-gradient(circle at 100% 0,#C9C2B4,#4C4840 38%,#24221F)}.box a:hover{filter:brightness(1.18)}.box b{padding-right:14px}.box .now{outline:2px solid ${ROOM.open};outline-offset:-2px;font:700 34px/1 ui-monospace,Menlo,monospace;color:${ROOM.open};align-items:center;justify-content:center}h2{font-size:22px;line-height:1.3;margin:0;overflow-wrap:anywhere}h3{font-size:13px;font-weight:400;color:#A5A7A1;margin:28px 0 8px}p{margin:8px 0;overflow-wrap:anywhere}.where{color:#A5A7A1;margin:2px 0 18px}
+blockquote{margin:0;padding:10px 16px;background:#2C2E2B;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}blockquote.late{color:#A5A7A1}blockquote.good{color:#FFC078}.two{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}.two>div{flex:1 1 320px}ol{padding-left:3ch;margin-top:20px}li{margin-bottom:22px;padding-left:1ch}li b{font-size:17px}li p{color:#C9CBC6}.why{font-size:18px;line-height:1.5}main a{color:inherit}main>section>h3:first-of-type{margin-top:24px}pre{margin:0;padding:10px 0;background:#151614;border-radius:6px;overflow-x:auto;font:inherit;font-size:14px}pre span{display:block;padding:0 16px;width:max-content;min-width:100%}pre i{display:inline-block;width:4ch;margin-right:2ch;text-align:right;font-style:normal;color:#8A8D86}pre .hit{background:#3A3420}
+.dig{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid #5E615C;border-radius:6px;padding:6px 12px;cursor:pointer}button:hover{background:#2C2E2B}table{border-collapse:collapse;margin-top:16px}td{padding:8px 16px 8px 0;border-top:1px solid #3A3D39;vertical-align:top;overflow-wrap:anywhere}td:nth-child(2){white-space:nowrap}
+@media(max-width:720px){.box>div{flex-direction:column}.box a,.box i{min-height:84px}body{grid-template:auto auto 1fr auto/1fr}nav{border-right:0;border-bottom:1px solid #3A3D39;padding:12px}main{padding:20px}footer{display:none}td{display:block;border:0;padding:2px 0}tr{display:block;border-top:1px solid #3A3D39;padding:8px 0}}`;
 const pageJs = `const links=[...document.querySelectorAll('nav a')],secs=[...document.querySelectorAll('section')];
 const show=()=>{const id=secs.some(s=>'#s'+s.id.slice(1)===location.hash)?location.hash:'#s0';secs.forEach(s=>s.hidden='#s'+s.id.slice(1)!==id);links.forEach(a=>a.getAttribute('href')===id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
 const go=(a)=>{if(a){history.replaceState(null,'',a.getAttribute('href'));show();a.focus();scrollTo(0,0)}};
@@ -158,8 +168,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;busy=Dat
 addEventListener('pointerdown',()=>busy=Date.now());
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const was=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy)}catch{const t=document.createElement('textarea');t.value=b.dataset.copy;document.body.append(t);t.select();document.execCommand('copy');t.remove()}b.textContent='copied, paste it in the chat';setTimeout(()=>b.textContent=was,2000)});`;
 const nav = items.map(([sign, name, , look], k) => { const mark = `<span class="${look}">${sign}</span><span>${shown(name)}</span>`; return look === 'shut' ? `<div class="shut">${mark}</div>` : `<a href="#s${k}"${look === 'more' && items[k - 1][3] !== 'more' ? ' class="more-first"' : ''}>${mark}</a>`; }).join('');
-save('board.html', `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>${pageCss}</style><header><h1>${shown(title)}</h1><span>${known.length} → ${lit} of ${parts.length}</span></header><nav aria-label="Parts">${nav}</nav><main>${items.map(([, , body, look], k) => (look === 'shut' ? '' : `<section id="v${k}">${body}</section>`)).join('')}</main><footer><span><kbd>↑ ↓</kbd> move</span><span>○ you knew</span><span>● opened here</span></footer><script>${pageJs}${asking ? "setInterval(()=>{if(Date.now()-busy>8000&&!String(getSelection()))location.reload()},3000)" : ''}</script></html>`);
-const dark = parts.length - lit;
+save('board.html', `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>${pageCss}</style><header><h1>${shown(title)}</h1></header><nav aria-label="Parts">${nav}</nav><main>${items.map(([, , body, look], k) => (look === 'shut' ? '' : `<section id="v${k}">${body}</section>`)).join('')}</main><footer><span><kbd>↑ ↓</kbd> move</span><span>○ you knew</span><span>● opened here</span></footer><script>${pageJs}${asking ? "setInterval(()=>{if(Date.now()-busy>8000&&!String(getSelection()))location.reload()},3000)" : ''}</script></html>`);
 const png = spawnSync('rsvg-convert', ['-z', '2', path.join(dir, 'board.svg'), '-o', path.join(dir, 'board.png')]).status === 0; // optional: without it the report links the SVG
 
 // ---- report
