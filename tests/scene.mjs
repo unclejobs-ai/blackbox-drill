@@ -3,7 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const BOARD = fileURLToPath(new URL('../skills/blackbox-drill/scripts/board.mjs', import.meta.url)), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drill-scene-'));
 fs.writeFileSync(path.join(dir, 'code.txt'), 'one\n');
 const layer = (id, more) => ({ id, job: `Does ${id}`, name: `Name ${id}`, kind: 'Term', ask: `Why ${id}?`, is: 'It is.', here: 'It does.', without: 'It breaks.', where: 'code.txt:1', ...more });
-fs.writeFileSync(path.join(dir, 'drill.json'), JSON.stringify({ title: 'Scene', root: '.', start: 'no idea', layers: [layer('a', { knew: 'because' }), layer('b'), layer('c'), layer('d')] }));
+fs.writeFileSync(path.join(dir, 'drill.json'), JSON.stringify({ title: 'Scene', what: 'It draws.', root: '.', start: 'no idea', layers: [layer('a', { knew: 'because' }), layer('b'), layer('c'), layer('d')] }));
 const part = (id, body = '<rect x="10" y="10" width="80" height="60"/>', at = '50 90') => `<g data-id="${id}" data-at="${at}">${body}</g>`, all = ['a', 'b', 'c', 'd'].map((id) => part(id)).join('');
 const svg = (body, box = '0 0 960 700') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`;
 const cases = [

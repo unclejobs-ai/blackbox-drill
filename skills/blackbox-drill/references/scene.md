@@ -2,6 +2,22 @@
 
 The picture is yours. No template, no list of layouts. Two drills on two different things should not look alike.
 
+## Show why it exists
+
+Before how it works, the picture has to show what it is good for, with nothing opened. Put that in the scenery, with real values:
+
+- the same start in two or three cases, and how each one ends
+- or the trouble without it beside the calm with it: the mail that went to a customer, and the one that did not
+
+If the picture only shows a path with stops on it, you have drawn the code and not the thing. Nobody who sees it can say why anyone made it. Black out only what is left to explain, between the cases and their results.
+
+## Hold it together
+
+- No part floats. Every one is touched by the story: something reaches it, and something leaves it or stays in it.
+- If you show cases, follow each of them to its own end. A part that serves all of them has to touch all of them.
+- Few and large. The biggest shape is the heart of the thing. Fill the canvas from edge to edge and keep the gaps even.
+- Line things up: shared left edges, shared centres, one direction to read in. Words that matter are 22 or larger, and a word belongs to the shape it touches.
+
 ## Find it
 
 Say in one sentence what happens in this thing, with real objects in it: "The app talks to a fake mailer, because the real one would write to customers." Draw that sentence. Ask what someone standing next to it would see:
@@ -49,7 +65,7 @@ Look at the black version and forget what you know. Write down what a stranger w
 - They name the start and the end but not what is odd about this thing: the odd part is missing. Draw it into the scenery, so that only the reason stays black.
 - They tell your story with holes in it: done.
 
-Do this at least once, and draw again if it fails.
+The first thing they say must be what it is good for. Do this at least once, and draw again if it fails.
 
 ## Look at it
 
