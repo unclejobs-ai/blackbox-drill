@@ -160,35 +160,24 @@ save('REPORT.md', `# ${title}\n\n![${title.replace(/[[\]\\]/g, '\\$&')}](${png ?
   + table('Checked', ['Claim', 'Verdict', 'Source'], drill.facts ?? [])
   + (drill.openers?.length ? `\n## Opening lines\n\n${drill.openers.map((o) => '- ' + o).join('\n')}\n` : ''));
 
-// ---- map for the chat: the same board in plain characters
-const BW = 19, BH = 5, GAP = 3, DOWN = 2; // 63 cells across, so it fits a narrow terminal
+// ---- map for the chat: one row a part on a rail, so nothing has to line up on the right
+const WIDE = 63; // cells, so it fits a narrow terminal
 const cells = (s) => letters(s).reduce((n, g) => { const c = g.codePointAt(0); return n + ((c >= 0x1100 && c < 0x1160) || (c >= 0x2e80 && c < 0xa4d0) || (c >= 0xac00 && c < 0xd7a4) || (c >= 0xf900 && c < 0xfb00) || (c >= 0xff00 && c < 0xff61) || c >= 0x1f000 ? 2 : 1); }, 0);
 const fitsIn = (max) => (t) => cells(t) <= max;
-const grid = Array.from({ length: (Math.max(...parts.map((p) => p.row)) + 1) * (BH + DOWN) - DOWN }, () => Array(3 * BW + 2 * GAP).fill(' '));
-const put = (x, y, s) => { for (const g of letters(s)) { grid[y][x] = g; if (cells(g) === 2) grid[y][x + 1] = ''; x += cells(g); } };
-const corner = (p) => [p.col * (BW + GAP), p.row * (BH + DOWN)];
-for (const p of parts) {
-  const [x, y] = corner(p), [tl, dash, tr, side, bl, br] = p === asking ? '┏━┓┃┗┛' : filled(p) ? '╭─╮│╰╯' : '╭╌╮╎╰╯';
-  put(x, y, tl + dash.repeat(BW - 2) + tr);
-  for (let i = 1; i < BH - 1; i++) { put(x, y + i, side); put(x + BW - 1, y + i, side); }
-  put(x, y + BH - 1, bl + dash.repeat(BW - 2) + br);
-  if (p === asking) put(x + 9, y + 2, '?');
-  if (!filled(p)) continue;
-  wrap(p.term, fitsIn(BW - 4), 2).forEach((l, i) => put(x + 2, y + 1 + i, l));
-  put(x + 2, y + 3, p.given ? '○ start' : p.missed ? '◩ missed once' : '■ first try');
-}
-for (const [from, to] of links) {
-  const a = byId(from), b = byId(to);
-  if (!filled(a) || (!filled(b) && b !== asking)) continue;
-  const [x, y] = corner(a), line = b === asking ? '╌╌' : '──';
-  if (turns(a, b)) { put(9, y + BH, '╭' + line[0].repeat(x - 1) + '╯'); put(9, y + BH + 1, '▼'); }
-  else if (b.col > a.col) put(x + BW - 1, y + 2, '├' + line + '►');
-  else if (b.col < a.col) put(x - GAP, y + 2, '◄' + line + '┤');
-  else if (b.row > a.row) { put(x + 9, y + BH, '│'); put(x + 9, y + BH + 1, '▼'); }
-  else { put(x + 9, y - 1, '│'); put(x + 9, y - 2, '▲'); }
-}
+const pad = (s, n) => s + ' '.repeat(Math.max(0, n - cells(s)));
+const names = Math.max(20, ...parts.filter(filled).map((p) => cells(p.term))), room = WIDE - names - 6;
+const rows = parts.flatMap((p, i) => {
+  if (p === asking) return ['▶  ?'];
+  if (!filled(p)) return ['·'];
+  const next = parts[i + 1], link = next && links.find(([from, to]) => from === p.id && to === next.id);
+  const verb = link && filled(next) ? wrap(link[2], fitsIn(WIDE - 5), 1)[0] : ''; // the verb to an open box would be a hint
+  const [one, ...more] = p.given ? wrap(p.meaning, fitsIn(room), 4) : wrap(`“${p.words}”`, fitsIn(room), 4, '…”');
+  const rail = !link ? ' ' : filled(next) ? '│' : next === asking ? '┆' : ' ';
+  // the verb gets its own line: web fonts draw Korean narrower than two cells, and that would push the quote out of line
+  return [`${p.given ? '○' : p.missed ? '◐' : '●'}  ${pad(p.term, names)}   ${one}`, ...more.map((line) => `${rail}  ${pad('', names)}   ${line}`), ...(next ? [`${rail}  ${verb && '↓ ' + verb}`] : [])];
+});
 const steps = asked.map((p) => (p.words ? '━━━━━' : '─────')).join(' ');
 if (verb === 'wrong' && !byId(id).words) console.log(`(not for the chat) Saved. "${id}" is still open and the map has not changed. Ask about "${id}" again, and save their next good answer with: right ${id}`);
-else console.log([wrap(title, fitsIn(3 * BW + 2 * GAP), 1)[0], `${steps}  ${Math.round((100 * said.length) / asked.length)}%  ${count}`, ...grid.map((r) => r.join('').trimEnd())].join('\n').replaceAll('```', "'''"));
+else console.log([wrap(title, fitsIn(WIDE), 1)[0], `${steps}  ${Math.round((100 * said.length) / asked.length)}%  ${count}`, '', ...rows.map((r) => r.trimEnd()), '', '   ● first try   ◐ missed once'].join('\n').replaceAll('```', "'''"));
 const missing = ['summary', 'request', 'facts'].filter((key) => !drill[key]);
 if (!asking && missing.length) console.error(`(not for the chat) every box is full; REPORT.md still needs ${missing.join(', ')}. The summary is theirs, the rest is yours to write`);

@@ -85,25 +85,23 @@ async function one(i) {
     if (report.split('\n').some((l) => l.startsWith('|') && ![3, 4, 5].includes(l.replace(/\\\\/g, '').replace(/\\\|/g, '').split('|').length - 1))) bad.push('a report table row is broken');
     if (level <= 2) for (const p of drill.parts.filter((q) => q.words)) if (!squash(report).includes(squash(p.words))) bad.push('a quote changed');
     const map = out.trimEnd().split('\n'), got = drill.parts.filter((p) => p.words).length, all = drill.parts.filter((p) => !p.given).length;
-    const grid = map.slice(2).map((l) => [...new Intl.Segmenter().segment(l)].flatMap(({ segment: g }) => (cells(g) === 2 ? [g, ''] : [g])));
     if (map.some((l) => cells(l) > 63)) bad.push('the map is too wide');
-    drill.parts.forEach((p, k) => { const row = Math.floor(k / 3), x = (p.col ?? k % 3) * 22, y = row * 7;
-      if (![0, 1, 2, 3, 4].every((j) => '╭│╰├┏┃┗╎┤'.includes(grid[y + j]?.[x] || ' ') && '╮│╯┤┓┃┛╎├'.includes(grid[y + j]?.[x + 18] || ' '))) bad.push('a box in the map is broken'); });
+    const open = drill.parts.find((p) => !p.given && !p.words), marks = drill.parts.map((p) => (p.given ? '○' : p.words ? (p.missed ? '◐' : '●') : p === open ? '▶' : '·')).join('');
+    if (map.slice(3).map((l) => l[0]).filter((c) => '○◐●▶·'.includes(c || ' ')).join('') !== marks) bad.push('a row in the map is wrong');
     if (map.some((l) => l.includes('```'))) bad.push('the map can close its own code block');
     if (!map[1].endsWith(`  ${Math.round((100 * got) / all)}%  ${got}/${all}`) || map[1].split('━━━━━').length - 1 !== got) bad.push('the bar is wrong');
-    if ((out.match(/■ first try|◩ missed once/g) ?? []).length !== got) bad.push('the map lost a box');
   }
   const open = !breaks && drill.parts.filter((p) => !p.given && !p.words);
   if (open?.length && !bad.length) {
     const { said, truth } = make(i).talk, now = () => JSON.parse(fs.readFileSync(dir + '/drill.json', 'utf8')).parts.find((p) => p.id === open[0].id);
     const miss = await run(dir, 'wrong', `${said}\n---\n${truth}\n`, open[0].id);
     if (miss.code !== 0 || now().missed !== tidy(said) || now().truth !== tidy(truth) || now().words) bad.push('wrong did not save the miss');
-    if (miss.out.includes('╭') || !miss.out.includes(`right ${open[0].id}`)) bad.push('wrong did not say the box is still open');
+    if (/^[○▶]/m.test(miss.out) || !miss.out.includes(`right ${open[0].id}`)) bad.push('wrong did not say the box is still open');
     await run(dir, 'wrong', 'later miss\n---\nlater truth\n', open[0].id);
     if (now().missed !== tidy(said)) bad.push('a later miss replaced the first one');
     const hit = await run(dir, 'right', said + '\n', open[0].id);
     if (hit.code !== 0 || now().words !== tidy(said)) bad.push('right did not save the words');
-    if ((hit.out.match(/◩ missed once/g) ?? []).length !== drill.parts.filter((p) => p.words && p.missed).length + 1) bad.push('the map did not fill the box');
+    if ((hit.out.match(/^◐/gm) ?? []).length !== drill.parts.filter((p) => p.words && p.missed).length + 1) bad.push('the map did not fill the box');
     if (open[1] && (await run(dir, 'right', ' \n', open[1].id)).code !== 1) bad.push('accepted an empty answer');
     if (open[1] && (await run(dir, 'right', 'it splits on\n---\n', open[1].id)).code !== 0) bad.push('refused an answer that ends in ---');
     const before = fs.readFileSync(dir + '/drill.json', 'utf8');

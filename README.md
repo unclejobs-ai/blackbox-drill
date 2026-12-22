@@ -68,6 +68,27 @@ This one is about a script that totals daily orders.
 >
 > **Agent:** That's **header-keyed parsing**. Moving a column changes nothing.
 
+After each answer you see where you are, right in the chat:
+
+```text
+How my daily report works
+━━━━━ ───── ───── ───── ─────  20%  1/5
+
+○  The command            Running daily_report.py on an orders
+│                         file
+│  ↓ opens
+◐  Header-keyed parsing   “It's looking up the column by its
+┆                         name, "shipping", not by its
+┆                         position”
+┆
+▶  ?
+·
+·
+·
+
+   ● first try   ◐ missed once
+```
+
 If you miss, you get a narrower question, not the answer. If you miss again, the agent explains and you say it back.
 
 ## What you keep
