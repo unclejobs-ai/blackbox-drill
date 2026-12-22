@@ -17,7 +17,7 @@ You ship with AI, and it works. Under it sit a framework, a protocol, a model se
 Blackbox Drill is an agent skill that shows it to you and helps you pay it off. It starts from the finished thing, works backwards through how it was made, and opens the black boxes with you one at a time.
 
 <p align="center">
-  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight layers, all black. One slides out with a question, a guess is typed, and the layer turns white and explains itself. Then it opens to show its four parts."></a>
+  <a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/drill-dark.gif"><img src="docs/drill.gif" width="860" alt="An app comes apart into eight layers, all black. One slides out with a question, a guess is typed, and the layer turns white and explains itself. Then it opens to show its four parts."></picture></a>
 </p>
 
 This is a real app. An AI built it from one paragraph: drop in PDFs, chat with them, see the page each answer came from. Eight things hold it up. [Open it](https://unclejobs-ai.github.io/blackbox-drill/) and see how many you can guess.
@@ -66,7 +66,7 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 Some boxes have more inside. Here the model does one of four jobs, and the rest is the harness, the code around it:
 
 <p align="center">
-  <img src="docs/inside.jpg" width="860" alt="Inside RAG: four blocks on a black board. Gather, Number and Set rules are done by the harness. Write, in blue, is done by the model.">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/inside-dark.jpg"><img src="docs/inside.jpg" width="860" alt="Inside RAG: four blocks on a black board. Gather, Number and Set rules are done by the harness. Write, in blue, is done by the model."></picture>
 </p>
 
 It works on more than apps:
