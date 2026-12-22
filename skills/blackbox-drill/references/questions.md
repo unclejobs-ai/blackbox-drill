@@ -1,17 +1,21 @@
 # Parts and questions
 
-## Where the parts are
+## Where the dark usually is
 
-Look for these first, then keep only the ones that exist in the user's files.
+What builders can explain is what they see. What they miss is mostly here. Keep only the ones that exist in this thing.
 
-| They built | Parts that usually matter |
+| They have | Look here first |
 | --- | --- |
-| Agent skill | what makes it start · what loads after that · files read only when needed · scripts it runs · rules that must hold even when it is not loaded |
-| Hook or guard | the moment it fires · what it is handed · how it decides · how it says no · what happens when it crashes |
-| Web page or app | what the browser gets first · where the data comes from · what a click changes · what is still there after a reload · who is allowed in |
-| API or automation | what starts it · what it accepts · the call it makes · where the key lives · what happens on failure or a second run |
-| Agent or prompt | what it always sees · what it looks up · the tools it can use · when it stops · who checks the result |
-| Data or spreadsheet | one row's meaning · how rows are matched · what is calculated · what is typed by hand · what breaks if two people edit |
+| Agent skill | what makes it start, and what makes it not start · what loads into every chat · rules that vanish when it is not loaded · scripts it runs without asking |
+| Hook or guard | what it never sees · how it decides · what happens when it crashes |
+| Web page or app | what a visitor can read in the source · who is allowed to read and write the data · what happens when the same thing is sent twice · what it says when it fails |
+| API or automation | where the key lives · what a second run does · what is lost when it stops halfway · what it costs when it is called a thousand times |
+| Agent or prompt | what it always sees · which tools it can use without asking · when it stops · who checks the result |
+| Data or spreadsheet | what one row means · how rows are matched · which rows are dropped without a word |
+| A repo they use or fork | the one idea it is built on · what it leaves to you · where you would change it · what the licence asks · what it does badly on purpose |
+| A product they use, sell or copy | what it really sells · where the data goes · what it depends on · where the money comes from · what is hard to copy |
+| An article or a paper | the claim everything rests on · what the evidence covers and what it does not · what the author has to gain · where it stops being true for them |
+| A concept | the problem it was made for · what it costs · the nearest thing it gets confused with · when not to use it |
 
 ## Seven ways to ask
 
@@ -42,10 +46,10 @@ Use Predict or Remove for a first question. Keep Bad input, Why both and Find it
 They said the guard "undoes" a bad push.
 
 - **First miss, narrower:** "At the moment your guard says no, has GitHub received anything yet?"
-- **Second miss, three lines and the real code:**
+- **Second miss or "I don't know", three lines and the real code:**
 
   > Your guard never undoes anything. The agent asks for permission before each command, and your script answers. A no means the command never starts.
   >
   > `"PreToolUse": [{ "command": "node guard.mjs" }]`
 
-  Then: "Say that back to me your way."
+  Then a new situation, not a repeat: "You type the same push yourself, without the agent. Does your guard answer?"
