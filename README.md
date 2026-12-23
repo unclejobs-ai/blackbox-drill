@@ -2,11 +2,17 @@
 
 **Your AI built it. Know how it works.**
 
-AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part.
+AI builds faster than anyone can learn. Every app you ship with it runs on parts you never had to learn, and each new one adds more. This skill reads what your coding agent built, draws it, and explains every part.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="The Blackbox Drill page: the headline, the install command, and four questions, with a line from the first one to a map of a login in ten numbered steps."></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/container/"><img src="docs/container/map-3d.svg" width="100%" alt="Five layers standing on each other, each as thick as it is heavy: Debian at the bottom, a user called node, Node.js as the thickest, Yarn, and a thin start script on top."></a>
 
-[See the examples](https://unclejobs-ai.github.io/blackbox-drill/): a login, what an agent reads before you type, a PDF app that an AI built from one paragraph, and the MIT licence.
+That is what one line, `FROM node:22-slim`, puts under your app. More examples, each made with the skill:
+
+- [How does my site know it’s me?](https://unclejobs-ai.github.io/blackbox-drill/login/)
+- [What is under my app in its container?](https://unclejobs-ai.github.io/blackbox-drill/container/)
+- [What did my agent read before I typed a word?](https://unclejobs-ai.github.io/blackbox-drill/context/)
+- [How does my PDF app find the answer?](https://unclejobs-ai.github.io/blackbox-drill/pdf/)
+- [Can I sell an app built on this code?](https://unclejobs-ai.github.io/blackbox-drill/licence/)
 
 ## Install
 
@@ -48,7 +54,7 @@ You ship with AI, and it works. Under it sit a framework, a protocol, a model se
 The article closes it with one map and a short walk through it:
 
 - **The whole thing on one map.** Real parts, real names, and what travels between them. Numbered steps say where to begin.
-- **One part at a time.** As you scroll, the map moves to the part you are reading about and the rest fades.
+- **One part at a time.** As you scroll, the map moves to the part you are reading about and the rest fades. On a phone, Play walks you through it.
 - **Down to the real line.** Press a part and go into it: what is inside, which file, the lines that decide with one real input and output, and the reason it works. Esc brings you back up. What you opened keeps its colour, the rest turns dark: that is your gap. Where the page ends, “Drill here” copies one sentence for your agent, and it adds the next depth.
 - **A few plain words** for each: what it does here, and what to check or watch out for. Then a link to the official page.
 - **The same map as files:** `map.drawio` to change, and `map.svg` and `map-3d.svg` to paste into your docs.

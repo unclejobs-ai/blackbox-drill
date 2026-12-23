@@ -17,7 +17,7 @@ They want to know. Never ask them to guess, never test them, never hide a name t
 
 Code, config, docs, the primary page of whatever it stands on. Run it if that is safe, and keep the output. [references/where-to-look.md](references/where-to-look.md) says what usually holds each kind of thing up.
 
-Use only what you saw. Never invent a number, a file, a line or an output, and never describe a part from its name. Do experiments in a folder of their own, not on the user's data. Before installing a package there, give that folder its own `package.json` (`npm init -y`), or npm installs into the project above it. Leave no server, container or setting behind.
+Use only what you saw. Never invent a number, a file, a line or an output, and never describe a part from its name. Do experiments in a folder of their own, not on the user's data. A tool you run also loads this computer's own settings, rules and keys: switch them off or point it at an empty home, or its output describes the user and not the thing. Nothing private goes into the article: replace home paths, names, addresses and tokens. Before installing a package there, give that folder its own `package.json` (`npm init -y`), or npm installs into the project above it. Leave no server, container or setting behind.
 
 ## 2. Choose the names
 
@@ -52,7 +52,7 @@ If the same two boxes need three lines between them, it is `turns`. If you are i
 - Follow one real example from start to end and number those edges with `step`: 1, 2, 3.
 - `label` says what travels along the line, with the real value where you saw one: the question, the file, `[2]`, `yes`. Under 20 letters. Not "sends" or "calls".
 - `kind` is the shape: `person`, `window` (something with a screen), `step` (code that does something), `choice` (a yes or no), `page` (a text or file handed on), `db` (where things are kept), `model` (an AI model or another engine).
-- `tone` is who it belongs to: `app` its own code, `data` what is stored, `ai` models, `out` things from outside, `plain`. The same tone means the same thing all over the map.
+- `tone` is who it belongs to: `app` its own code, `data` what is stored, `ai` models, `out` things from outside, `plain`. The same tone means the same thing all over the map. Where nothing belongs to anyone, as in a text, let it say what a part does.
 - `title`: the real name, under 18 letters. `lines`: one line, under 28 letters, in plain words.
 - `groups` are real borders: a computer, a program, a service. Two or three. An outer group comes before the one inside it.
 - 7 to 12 nodes, `dash: true` for a side path. Everything on the map is true, in every form: if you did not see it in the code or docs, do not draw it.
@@ -78,7 +78,7 @@ If the same two boxes need three lines between them, it is `turns`. If you are i
 ```
 
 - The first node is the whole. `in` puts a part inside another, listed before it. Keep the order they have in the real thing. No edges, no groups.
-- `size` only where you measured it. The parts must add up to what they are in, so name the rest too. The script draws to scale and says where it could not.
+- `size` only where you measured it. The parts must add up to what they are in, so name the rest too. If the source only gives 18.1k, write 18100 and say "about" in the text. The script draws to scale and says where it could not. A part without a size gets a small dashed box, so give the reason in its `lines`: "0 tokens", "not listed". What is still free goes in the `lines` of the whole.
 - `"layers": true` only if each part really rests on the one after it, 2 to 8 of them, top first. The page then opens in 3D, as a stack.
 
 ## 4. Write around it
@@ -93,15 +93,15 @@ If the same two boxes need three lines between them, it is `turns`. If you are i
   ],
   "end": "The whole map.",
   "summary": "The [[Postcode]] says where. …",
-  "source": "Two short sentences: what you read and ran, with the version, and what you could not check."
+  "source": "Two or three short sentences: what you read and ran, with the version, and what you could not check."
 }
 ```
 
 - **Write in English**, also when the user writes to you in another language, unless they ask for the article in that language. Then set `lang`.
 - `title`: what it does, under 40 letters. `lede`: at most three short sentences.
-- `chunks`: one per name, in the order of the steps. `focus`: the 2 to 4 nodes it is about, the main one first. The map moves there while they read.
+- `chunks`: one per name, in the order of the steps. `focus`: the 2 to 4 nodes it is about, the main one first. In Parts one is enough. The map moves there while they read.
 - `name`: the expert's word for it, the same word as on the map where it is on the map. `claim`: what it does here, under 35 letters.
-- `text`: two paragraphs, together at most 60 words. First what it is and does here. Then what they can do with that: what to check, what to type, what to watch out for.
+- `text`: two paragraphs, together at most 60 words. Quote only the words that matter and link the whole text. First what it is and does here. Then what they can do with that: what to check, what to type, what to watch out for.
 - At most two things in `code` letters per chunk, and only what they can type or see. Leave out options, exceptions and settings: the link has them.
 - One new word per chunk, its `name`. If another is truly needed, it gets its own chunk before this one. Otherwise say it in plain words. Someone who knows nothing must be able to read it once and tell a friend.
 - `links`: one or two. The official page, or the exact line of code.
@@ -114,11 +114,11 @@ The map is the cover. Under a box lie four more depths, and the reader goes down
 
 Say where the project is, seen from `article.json`, in `"code": "../.."`. The script then compares every path and every line with it. Add one depth after the other as in [Drill one depth](#drill-one-depth), from `part` to `reason`.
 
-Then run `node <this skill's folder>/scripts/article.mjs blackbox/<name>/article.json`. It makes `article.html`, one file that needs no network, `map.drawio`, the same map to open and change in draw.io, and `map.svg` and `map-3d.svg` for a README or a slide. The page has a Flat and 3D switch, and Play for Turns. 3D helps when what stands on what is the point; with more than 9 nodes, Flat reads better. If something is missing or wrong, it says what. Downloads and experiments go in `blackbox/<name>/sources/`.
+Then run `node <this skill's folder>/scripts/article.mjs blackbox/<name>/article.json`. It makes `article.html`, one file that needs no network, `map.drawio`, the same map to open and change in draw.io, and `map.svg` and `map-3d.svg` for a README or a slide. The page has a Flat and 3D switch, and Play: for Turns, and on a phone for every map, where it goes from part to part. 3D helps when what stands on what is the point, as in a stack of layers. With arrows, or more than 9 nodes, send people to Flat. If something is missing or wrong, it says what. Downloads and experiments go in `blackbox/<name>/sources/`.
 
 ## 6. Check, then hand it over
 
-- Look at the page in a browser at laptop size (about 1440 by 850), screen by screen, and once at phone width. Read the map from step 1 to the last: does it tell the story without the text? Does a line cross a node, or does a label sit on another one? Usually one node or edge too many is the reason: take it out.
+- Look at the page in a browser at laptop size (about 1440 by 850), screen by screen, and once at phone width with Play. Read the map from step 1 to the last: does it tell the story without the text? Does a line cross a node, or does a label sit on another one? Usually one node or edge too many is the reason: take it out.
 - Compare every line of the map, every number and every name with where it came from. Open every link: it must load and say what you claim.
 - Read the text aloud once and rewrite what nobody would say.
 

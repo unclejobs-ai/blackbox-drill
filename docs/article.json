@@ -26,7 +26,7 @@
    "claim": "Similar meaning, similar place",
    "text": [
     "A small AI gives each text 768 numbers. Texts that mean the same land close together.",
-    "So “deadline” finds “close March 15”, though they share no word. Measured here, that pair scores 0.50. The line about mint scores 0.09."
+    "So “deadline” finds “close March 15”, though they share no word. Measured here, that pair scores 0.50. An unrelated line about mint scores 0.09."
    ],
    "links": [
     {
