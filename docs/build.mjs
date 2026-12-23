@@ -33,17 +33,20 @@ for (const { folder, from } of EXAMPLES) {
   fs.writeFileSync(page, dress(read(page), '../'));
 }
 
+// Stands first where the window is too narrow to show the sign-in drawing whole, and takes its place
+const NARROW = { folder: 'pain/only-me', from: 'pain/only-me/article.json', front: 'Why can nobody else open it?', name: 'only-me', href: 'pain/only-me/article.html' };
 // The front page is one screen: the title, the command, and real drawings with no ground behind them. A stack of parts is drawn
 // narrow (the map's own phone layout), so that its words stay readable beside the others. --w is the drawing's own width
-const drawing = ({ folder, from, front }) => {
+const drawing = ({ folder, from, front, name = folder, href = folder + '/' }) => {
   const { map } = JSON.parse(read(path.join(here, from))), made = map.form === 'parts' ? flatFile(parts(map, true)) : read(path.join(here, folder, 'map.svg'));
   const svg = made.replace(/<rect [^>]*fill="#F3F5F7"\/>/, ''), w = svg.match(/ width="([\d.]+)"/)[1], h = svg.match(/ height="([\d.]+)"/)[1], alt = svg.match(/<title>(.*?)<\/title>/)[1];
-  return `<a class="drawing ${folder}" href="${folder}/" style="--w:${w}"><h2>${front}</h2><div><img src="data:image/svg+xml,${encodeURIComponent(svg)}" width="${w}" height="${h}" alt="${alt}"></div></a>`;
+  return `<a class="drawing ${name}" href="${href}" style="--w:${w}"><h2>${front}</h2><div><img src="data:image/svg+xml,${encodeURIComponent(svg)}" width="${w}" height="${h}" alt="${alt}"></div></a>`;
 };
 fs.writeFileSync(path.join(here, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackbox Drill: know how the thing your AI built works</title><meta name="description" content="AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part.">${icon}<meta property="og:title" content="Your AI built it. Know how it works."><meta property="og:description" content="Blackbox Drill reads what your coding agent built, draws it, and explains every part."><meta property="og:image" content="${site}cover.png"><meta property="og:url" content="${site}"><meta name="twitter:card" content="summary_large_image"><script>/* the PDF article used to live here */if(/^#(c\\d+|end)$/.test(location.hash))location.replace('pdf/'+location.hash)</script><style>${articleCss}${siteCss}${frontCss}</style><main>
 <header><b>Blackbox Drill</b><a href="${REPO}">GitHub</a></header>
 <div class="say"><h1><span>Your AI built it.</span> <b>Know how it works.</b></h1>
 ${install('get')}</div>
+${drawing(NARROW)}
 ${EXAMPLES.filter((e) => e.front).map(drawing).join('\n')}
 </main>${copyScript}</html>`);
 console.log(EXAMPLES.map((e) => e.folder + '/').join(' ') + ' and the front page');
