@@ -45,6 +45,15 @@ good(turn((m) => { m.alt = m.nodes[1].title = m.edges[0].label = m.edges[0].when
 good(part((m) => { m.layers = true; m.nodes.splice(4); m.nodes[0].title = m.nodes[1].title = m.unit = evil; }), () => files().forEach((s) => assert(!s.includes('<img') && !s.includes('<script'))));
 bad(part((m) => { m.layers = true; }), 'map.layers');
 { const a = base(); a.map.nodes[2].title = a.map.edges[1].label = '</script><b>'; const r = run(a), page = fs.readFileSync(path.join(dir, 'article.html'), 'utf8'); assert(r.ok, r.err); assert.equal(page.split('</script>').length, 2, 'nothing in the map can end the script'); n++; }
+// Phone: every still is wide enough for words of 12 px, and Parts is drawn narrow enough to be seen whole
+const stillsAt = (h) => [...h.matchAll(/<div class="pan"><svg class="crop" viewBox="([^"]*)" style="min-width:(\d+)px"/g)].map((x) => [+x[1].split(' ')[2], +x[2]]);
+for (const f of [() => {}, turn(), part()]) good(f, (h) => { const s = stillsAt(h); assert.equal(s.length, 4); for (const [w, px] of s) assert(px / w * 14 >= 12, 'words under 12 px'); });
+good(part(), (h) => { for (const [, px] of stillsAt(h)) assert(px <= 375, 'wider than a phone'); });
+// The scene the page moves: turned and flat never need each other, and the narrow one is sound too
+const { parts } = await import('../skills/blackbox-drill/scripts/parts.mjs'), { sceneOf, code } = await import('../skills/blackbox-drill/scripts/scene.mjs');
+for (const layers of [false, true]) { const m = { ...whole, layers, nodes: whole.nodes.slice(0, layers ? 4 : 6) }, s = sceneOf(m, parts(m), parts(m, true)); assert(s.slim.solids.length === (layers ? 3 : 4)); for (const q of [s, s.slim]) { const b = board(q); for (const f of b.dyn) for (const t of [0, .4, 1]) assert(!/NaN|undefined/.test(JSON.stringify(f(b.at(t))))); assert(b.box(b.at(1)).every(Number.isFinite)); } n++; }
+{ const M = turns(JSON.parse(JSON.stringify(say))), q = solid(M.raw).labels[0]; assert(Math.abs(14 / q.k * q.k - 14) < 1e-9 && q.k > 0 && q.k <= 1, 'words start at the size they have on the flat map'); n++; }
+assert.doesNotThrow(() => new Function(code())); n++;
 // The three examples in the guide are maps the script accepts as they stand
 const guide = [...fs.readFileSync(path.join(path.dirname(tool), '../SKILL.md'), 'utf8').matchAll(/\`{3}json\n("map":.*?)\n\`{3}/gs)].map((x) => JSON.parse('{' + x[1] + '}').map); assert.deepEqual(guide.map((m) => m.form ?? 'flow'), ['flow', 'turns', 'parts']);
 for (const m of guide) good((a) => { a.map = m; for (const c of a.chunks) c.focus = [m.nodes[1].id]; });

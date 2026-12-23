@@ -3,10 +3,10 @@ import { esc, width, TONE, PANEL, shape, cell, STYLE, drawing, around, css as sh
 const EDGE = { window: [18, 0, 0], page: [8, 0, 0], db: [22, 0, 11], model: [12, 12, 0], step: [0, 0, 0] }, GAP = 8; // EDGE: what the shape itself takes at the top, right and bottom
 // `slim` is the same map drawn narrow, for a phone
 export function parts(m, slim) {
-  const [SIDE, AIR, IN, TALL, WIDE] = slim ? [12, 14, 9, 480, 360] : [18, 28, 14, 680, 600];
+  const [SIDE, AIR, IN, PAD, TALL, WIDE] = slim ? [13, 14, 9, 16, 610, 360] : [18, 28, 14, 22, 680, 600];
   const N = m.nodes.map((n) => ({ kind: 'step', tone: 'plain', ...n })), root = N.find((n) => n.in === undefined), kids = (n) => N.filter((k) => k.in === n.id), num = (n) => (n.size === undefined ? '' : n.size.toLocaleString('en-US') + (n === root && m.unit ? ' ' + m.unit : '')), at = {};
   const words = (n) => Math.max(width(n.title, 18, 1.04), ...(n.lines ?? []).map((l) => width(l, 14))), text = (n) => 23 + (n.lines ?? []).length * 19, edge = (n) => EDGE[n.kind];
-  const least = (n) => text(n) + 22 + edge(n)[0] + edge(n)[2], side = (n) => Math.max(words(n), width(num(n), 16)) + SIDE * 2;
+  const least = (n) => text(n) + PAD + edge(n)[0] + edge(n)[2], side = (n) => Math.max(words(n), width(num(n), 16)) + SIDE * 2;
   const wide = (n) => { const k = kids(n); if (!k.length) return words(n) + (num(n) ? width(num(n), 16) + AIR : 0) + SIDE * 2 + edge(n)[1]; const w = Math.max(...k.map(wide)); return n === root ? w + IN * 2 + edge(n)[1] : side(n) + w + 10 + edge(n)[1]; };
   // Height of a part at s pixels per unit: true to scale, but never too low to read
   const high = (n, s) => { const k = kids(n); return k.length ? Math.max(least(n), k.reduce((h, c) => h + high(c, s), 0) + GAP * (k.length - 1) + (n === root ? 0 : 16) + edge(n)[0] + edge(n)[2]) : Math.max(least(n), (n.size ?? 0) * s); };
