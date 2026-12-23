@@ -1,0 +1,42 @@
+This is a minimal, zero-dependency Node.js web server that demonstrates **cookie-based session authentication** using only built-in modules (`node:http`, `node:sqlite`, `node:crypto`).
+
+### 1. Database Setup & Seed User
+```js
+const db = new DatabaseSync('site.db');
+db.exec(`create table if not exists users ...; create table if not exists sessions ...`);
+```
+- Opens (or creates) a local SQLite database file named `site.db` with two tables:
+  - **`users`**: stores each user's `id`, unique `name`, random `salt`, and password `hash`.
+  - **`sessions`**: maps active session tokens (`id`) to a `user_id` and creation timestamp (`made`).
+- **`hashOf(password, salt)`** derives a 32-byte key with `scryptSync` (a slow, memory-hard password hashing function) and converts it to hex.
+- On first run (when `users` is empty), it seeds one account: username **`mina`**, password **`blue-kettle-9`**, storing only a random 8-byte salt and the resulting hash—never the plaintext password.
+
+### 2. Request Helpers
+- **`body(req)`**: buffers the incoming request stream into a string and parses it as form-encoded data (`name=...&password=...`) via `URLSearchParams`.
+- **`cookie(req)`**: extracts the `sid` cookie value from the `Cookie` request header with a regex.
+- **`whoIs(req)`**: reads `sid` from the cookie and joins `sessions` with `users` to find which user owns that session. If there is no cookie or no matching row in SQLite, it returns `undefined`.
+
+### 3. HTTP Server & Routes (`127.0.0.1:4173`)
+
+#### `POST /login` — Authenticate and create a session
+1. Parses `name` and `password` from the form body and queries `users` using a parameterized SQL statement (`?`, preventing SQL injection).
+2. Recomputes `hashOf(password, user.salt)` and compares it to `user.hash` with `timingSafeEqual` (constant-time comparison to avoid timing side-channel leaks).
+3. If the user isn't found or the hash doesn't match, responds with **`401 Wrong name or password`**.
+4. On success, generates a random 16-byte (32-hex-char) session ID (`sid`), saves it in `sessions`, and replies with **`303 See Other`** redirecting to `/` along with a `Set-Cookie` header:
+   - `HttpOnly`: blocks client-side JS (`document.cookie`) from reading the token.
+   - `SameSite=Lax`: restricts cross-site sending to help mitigate CSRF.
+   - `Path=/`: sends the cookie on all paths of this host.
+
+#### Any other request (e.g., `GET /`) — Protected endpoint
+1. Calls `whoIs(req)` to validate the `sid` cookie against the database.
+2. If unauthenticated, responds with **`401 Who are you?`**.
+3. If valid, responds with **`200 Hello, <name>`**.
+
+### End-to-End Flow
+1. `GET /` (no cookie) → `401 Who are you?`
+2. `POST /login` with `name=mina&password=blue-kettle-9` → verifies scrypt hash, inserts session row, returns `303` + `Set-Cookie: sid=...`
+3. Browser/client follows redirect to `GET /` with `Cookie: sid=...` → DB lookup matches `mina` → `200 Hello, mina`
+
+### Notable Limitations (Demo-Only Shortcuts)
+- **Error handling**: if `password` is missing from a `POST /login` body, `form.get('password')` is `null` and `scryptSync` throws an unhandled rejection.
+- **Hardening**: there is no `Secure` cookie flag (fine on local HTTP, required over HTTPS), no session expiration or `/logout`, no request body size limit, and `console.log` prints sensitive values (`sid`, `salt`, `hash`) so you can watch the auth flow happen.

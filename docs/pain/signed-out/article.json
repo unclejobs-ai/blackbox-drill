@@ -1,0 +1,45 @@
+{
+  "title": "Why it asks who you are",
+  "lede": "You signed in. The next page says “Who are you?”. Two places have to agree, and you can check each one.",
+  "code": "..",
+  "map": {
+    "alt": "On your next click the browser sends a ticket, the site looks it up in its list, and answers with your name or with Who are you",
+    "nodes": [
+      { "id": "browser", "kind": "window", "title": "Your browser", "lines": ["holds a ticket"], "tone": "plain" },
+      { "id": "site", "kind": "step", "title": "Your site", "lines": ["your code"], "tone": "app" },
+      { "id": "list", "kind": "db", "title": "Ticket list", "lines": ["kept in a file"], "tone": "data" },
+      { "id": "yes", "kind": "page", "title": "“Hello, mina”", "tone": "plain" },
+      { "id": "no", "kind": "page", "title": "“Who are you?”", "tone": "out" }
+    ],
+    "edges": [
+      { "from": "browser", "to": "site", "label": "ticket?", "step": 1 },
+      { "from": "site", "to": "list", "label": "whose is it?", "step": 2 },
+      { "from": "list", "to": "yes", "label": "mina’s", "step": 3 },
+      { "from": "list", "to": "no", "label": "nobody’s" },
+      { "from": "site", "to": "no", "label": "no ticket", "dash": true }
+    ]
+  },
+  "chunks": [
+    { "name": "Cookie", "claim": "Your browser holds a ticket", "focus": ["browser", "site"],
+      "text": ["When you sign in, the site hands your browser a ticket: a long random code. Your browser shows it again on every click.", "No ticket, no name. Tell your AI: “Show me whether the browser sends the `sid` cookie.”"],
+      "links": [{ "label": "Cookies, on MDN", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies" }] },
+    { "name": "Session", "claim": "The site keeps a list of tickets", "focus": ["list", "site"],
+      "text": ["The site writes each ticket down next to a name. A ticket it cannot find there is worth nothing.", "If the list is a file and the file is replaced, everybody is signed out. Tell your AI: “Check the ticket is still in `site.db`.”"],
+      "links": [{ "label": "Session management, by OWASP", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" }] }
+  ],
+  "end": "The whole map.",
+  "summary": "Your browser shows the [[Cookie]]; the site looks for it in its [[Session]] list.",
+  "source": "Read from a small login app and run with Node 26.15.1: with the ticket it answered “Hello, mina”; without it, and again after the database file was deleted, “Who are you?”. A real browser was not used; curl played it.",
+  "drill": {
+    "site": {
+      "function": { "name": "whoIs()", "claim": "Three lines decide your name", "text": ["The site takes the ticket out of what your browser sent. With none it stops. With one it looks for it in the list."], "file": "app.mjs", "in": "a click that carries a ticket",
+        "lines": [
+          { "n": 20, "says": "read the ticket", "code": "const sid = cookie(req);" },
+          { "n": 21, "says": "no ticket: you are nobody", "code": "if (!sid) return;", "mark": "return" },
+          { "n": 22, "says": "look the ticket up in the list", "code": "const user = db.prepare('select users.name from sessions join users on users.id = user_id where sessions.id = ?').get(sid);" }
+        ],
+        "out": [["mina"]],
+        "links": [{ "label": "The file, line 19", "url": "https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/pain/app.mjs#L19" }] }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "title": "Can you sell an app built on MIT code?",
+  "lede": "Your agent pulled in code marked MIT, and you want to charge for the app. The license’s words say yes, and ask one thing. This is not legal advice.",
+  "map": {
+    "form": "parts",
+    "alt": "The MIT license opened into its parts, by number of words",
+    "unit": "words",
+    "nodes": [
+      {
+        "id": "mit",
+        "kind": "page",
+        "title": "MIT License",
+        "lines": [
+          "the whole text"
+        ],
+        "size": 166
+      },
+      {
+        "id": "copy",
+        "title": "Copyright line",
+        "lines": [
+          "year and holder’s name"
+        ],
+        "tone": "data",
+        "size": 4,
+        "in": "mit"
+      },
+      {
+        "id": "perm",
+        "title": "Permission",
+        "lines": [
+          "use, copy, change, sell"
+        ],
+        "tone": "ai",
+        "size": 66,
+        "in": "mit"
+      },
+      {
+        "id": "cond",
+        "title": "Condition",
+        "lines": [
+          "the one thing it asks"
+        ],
+        "tone": "app",
+        "size": 20,
+        "in": "mit"
+      },
+      {
+        "id": "warr",
+        "title": "Warranty",
+        "lines": [
+          "none: provided “AS IS”"
+        ],
+        "tone": "out",
+        "size": 30,
+        "in": "mit"
+      },
+      {
+        "id": "liab",
+        "title": "Liability",
+        "lines": [
+          "no claims on the authors"
+        ],
+        "tone": "out",
+        "size": 46,
+        "in": "mit"
+      }
+    ]
+  },
+  "chunks": [
+    {
+      "name": "Permission",
+      "claim": "Yes, selling is allowed",
+      "focus": [
+        "perm"
+      ],
+      "text": [
+        "“Permission is hereby granted, free of charge” to “use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies.”",
+        "So you can change the code, merge it into your app and sell copies. It is “subject to the following conditions.”"
+      ],
+      "links": [
+        {
+          "label": "The MIT License at OSI",
+          "url": "https://opensource.org/license/mit"
+        }
+      ]
+    },
+    {
+      "name": "Condition",
+      "claim": "Ship the notices with the code",
+      "focus": [
+        "cond",
+        "copy",
+        "perm"
+      ],
+      "text": [
+        "“The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.”",
+        "So if your app carries the code, or a big piece, include the copyright line and permission text. Ask your agent to show you where."
+      ],
+      "links": [
+        {
+          "label": "Read the condition",
+          "url": "https://opensource.org/license/mit"
+        }
+      ]
+    },
+    {
+      "name": "Warranty",
+      "claim": "No promise that it works",
+      "focus": [
+        "warr"
+      ],
+      "text": [
+        "“THE SOFTWARE IS PROVIDED ‘AS IS’, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.”",
+        "You may be selling it, but nobody promises that it works for you, or that it is free of other people’s rights. Test what you ship."
+      ],
+      "links": [
+        {
+          "label": "Read the “AS IS” words",
+          "url": "https://opensource.org/license/mit"
+        }
+      ]
+    },
+    {
+      "name": "Liability",
+      "claim": "The authors are not liable",
+      "focus": [
+        "liab"
+      ],
+      "text": [
+        "“IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.”",
+        "That covers claims arising from the software or its use. If this code causes trouble in your app, you cannot hold them to it."
+      ],
+      "links": [
+        {
+          "label": "Read the full text",
+          "url": "https://opensource.org/license/mit"
+        }
+      ]
+    }
+  ],
+  "end": "The whole license.",
+  "summary": "Yes: [[Permission]] lets you sell. The one [[Condition]] is that the notices go with copies. There is no [[Warranty]], and the authors take no [[Liability]].",
+  "source": "Read from the MIT License text published by the Open Source Initiative; sizes are word counts of that text. It does not say where in an app the notices go, and no other code or license in your app was checked."
+}

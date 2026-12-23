@@ -1,0 +1,37 @@
+{
+  "title": "Why only you can open it",
+  "lede": "It works on your computer. On anyone else’s it does not open at all. One line says why.",
+  "code": "..",
+  "map": {
+    "alt": "The browser on your computer reaches the site at 127.0.0.1; a friend's phone on the same network cannot connect",
+    "groups": [{ "id": "mine", "title": "Your computer" }],
+    "nodes": [
+      { "id": "browser", "kind": "window", "title": "Your browser", "tone": "plain", "in": "mine" },
+      { "id": "friend", "kind": "person", "title": "A friend", "lines": ["on a phone"], "tone": "out" },
+      { "id": "site", "kind": "step", "title": "Your site", "lines": ["this computer only"], "tone": "app", "in": "mine" }
+    ],
+    "edges": [
+      { "from": "browser", "to": "site", "label": "opens", "step": 1 },
+      { "from": "friend", "to": "site", "label": "can’t get in", "dash": true, "refused": true }
+    ]
+  },
+  "chunks": [
+    { "name": "127.0.0.1", "claim": "An address that means “me”", "focus": ["browser", "site"],
+      "text": ["Every computer calls itself `127.0.0.1`. This site was told to answer at that address only, so only your own computer gets in.", "Ask your AI: “Where does my site listen, and what does my host need?”"],
+      "links": [{ "label": "The line, in the file", "url": "https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/pain/app.mjs#L44" }] },
+    { "name": "0.0.0.0", "claim": "An address that means “anyone”", "focus": ["friend", "site"],
+      "text": ["A host on the internet has to let others in. Render, for one, asks a site to listen on `0.0.0.0`, on a port it names.", "Check this before you go live, and check where `site.db` lives: if the host throws the file away, your users go with it."],
+      "links": [{ "label": "What Render asks", "url": "https://render.com/docs/web-services#port-binding" }] }
+  ],
+  "end": "The whole map.",
+  "summary": "Your site listens on [[127.0.0.1]]; a host needs something like [[0.0.0.0]].",
+  "source": "Read from a small login app and run with Node 26.15.1: on the computer itself it answered; asked at the same computer’s network address, the connection was refused. No phone and no host were used.",
+  "drill": {
+    "site": {
+      "function": { "name": "listen()", "claim": "This line shuts the door", "text": ["The second value says who may knock. It is this computer only."], "file": "app.mjs", "in": "your site starting",
+        "lines": [{ "n": 44, "says": "only this computer may come in", "code": "}).listen(4173, '127.0.0.1', () => log('ready'));", "mark": "127.0.0.1" }],
+        "out": [["open to you, closed to others"]],
+        "links": [{ "label": "The line, in the file", "url": "https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/pain/app.mjs#L44" }] }
+    }
+  }
+}

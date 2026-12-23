@@ -1,0 +1,45 @@
+{
+  "title": "What your site keeps",
+  "lede": "A customer asks how you keep their password. Here is what this site writes down, and what it does not.",
+  "code": "..",
+  "map": {
+    "alt": "The password you type is scrambled with a random extra and compared with the saved scramble",
+    "nodes": [
+      { "id": "you", "kind": "person", "title": "You", "lines": ["type a password"], "tone": "plain" },
+      { "id": "scramble", "kind": "step", "title": "Scramble it", "lines": ["your code"], "tone": "app" },
+      { "id": "db", "kind": "db", "title": "Saved users", "lines": ["name and scramble"], "tone": "data" },
+      { "id": "same", "kind": "choice", "title": "Same?", "tone": "app" },
+      { "id": "yes", "kind": "page", "title": "Signed in", "tone": "plain" },
+      { "id": "no", "kind": "page", "title": "Refused", "tone": "out" }
+    ],
+    "edges": [
+      { "from": "you", "to": "scramble", "label": "password", "step": 1 },
+      { "from": "db", "to": "same", "label": "saved one", "step": 3 },
+      { "from": "scramble", "to": "same", "label": "new one", "step": 2 },
+      { "from": "same", "to": "yes", "label": "yes", "step": 4 },
+      { "from": "same", "to": "no", "label": "no" }
+    ]
+  },
+  "chunks": [
+    { "name": "Hash", "claim": "A scramble that goes one way", "focus": ["scramble", "same"],
+      "text": ["The site scrambles what you type and compares it with the scramble it saved before. It cannot turn a scramble back into a password.", "You can tell a customer: “We keep a `scrypt` hash, not your password.” Check your own user list before you say it."],
+      "links": [{ "label": "Password storage, by OWASP", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" }] },
+    { "name": "Salt", "claim": "A random extra for each person", "focus": ["db", "scramble"],
+      "text": ["Before scrambling, the site adds a random extra, saved next to the name. Two people with one password get two different scrambles.", "Before going live, look at line 12: the test user’s password is written in the code. Ask your AI to take that user out."],
+      "links": [{ "label": "The line, in the file", "url": "https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/pain/app.mjs#L12" }] }
+  ],
+  "end": "The whole map.",
+  "summary": "The site keeps a [[Hash]] made with a [[Salt]], never the password itself.",
+  "source": "Read from a small login app, run with Node 26.15.1, and its database opened: the users table holds a name, a salt and a scramble. One test password stands in the code, line 12. Whether the whole app is safe was not checked.",
+  "drill": {
+    "scramble": {
+      "function": { "name": "hashOf()", "claim": "One line makes the scramble", "text": ["The same password and the same extra always give the same scramble. That is all the site needs to compare."], "file": "app.mjs", "in": "a password",
+        "lines": [
+          { "n": 9, "says": "scramble the password", "code": "const hashOf = (password, salt) => scryptSync(password, salt, 32).toString('hex');", "mark": "scryptSync" },
+          { "n": 33, "says": "compare the two scrambles", "code": "const same = user && timingSafeEqual(Buffer.from(hashOf(form.get('password'), user.salt)), Buffer.from(user.hash));" }
+        ],
+        "out": [["177562d3… (a scramble)"]],
+        "links": [{ "label": "The line, in the file", "url": "https://github.com/unclejobs-ai/blackbox-drill/blob/main/docs/pain/app.mjs#L9" }] }
+    }
+  }
+}
