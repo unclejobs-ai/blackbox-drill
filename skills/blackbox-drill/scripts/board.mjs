@@ -13,7 +13,7 @@ export const board = (scene) => {
     if (kind === 'choice') { const c = [[x + w, y + h / 2], [x + w / 2, y], [x, y + h / 2], [x + w / 2, y + h]], mix = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; q = c.flatMap((p, i) => { const a = mix(p, c[(i + 3) % 4], .13), z = mix(p, c[(i + 1) % 4], .13); return [0, .33, .67, 1].map((t) => mix(mix(a, p, t), mix(p, z, t), t)); }); }
     memo.set(o, q); return q; };
   // Where a thing starts, how tall it is and how far it slid out, in this pose. What is being read stands taller, or slides out of its stack
-  const low = (o, p) => o.z + (o.apart ?? 0) * p.t, tall = (o, p) => (stack ? o.flat + (o.rise - o.flat) * p.t : o.rise * (1 + .8 * (lift[o.id] ?? 0))), out = (o, p) => (stack ? -46 * (lift[o.id] ?? 0) * p.t : 0);
+  const low = (o, p) => o.z + (o.apart ?? 0) * p.t, tall = (o, p) => (stack ? o.flat + (o.rise - o.flat) * p.t : o.rise + 13 * (lift[o.id] ?? 0)), out = (o, p) => (stack ? -46 * (lift[o.id] ?? 0) * p.t : 0);
   const flat = (p, z, x = 0) => `matrix(${[p.C * p.X, -p.S * p.s * p.X, p.S, p.C * p.s, ...spot(p, x, 0, z)].map((v) => +v.toFixed(5)).join(' ')})`;
   let pose = at(1);
   const el = (tag, look, f, inner = '') => { const i = dyn.push(f) - 1; return `<${tag} data-p="${i}" ${look} ${Object.entries(f(pose)).map(([k, v]) => `${k}="${v}"`).join(' ')}>${inner}</${tag}>`; };
@@ -24,13 +24,13 @@ export const board = (scene) => {
     for (let q; (q = run.find(([a]) => a === chain.at(-1))) && chain.length <= k;) chain.push(q[1]);
     const z = low(o, p), line = (h) => chain.map(([x, y]) => spot(p, x + x0, y, h).map(n).join(' ')); if (bands) return { d: 'M' + line(z + Math.max(0, tall(o, p) - bands)).join('L') }; return { d: `M${line(z + tall(o, p)).join('L')}L${line(z).reverse().join('L')}z` }; };
   // Words never lie down: they stand facing the reader, on the spot they belong to
-  const up = (q, z) => el('g', '', (p) => ({ transform: `translate(${spot(p, q.x, q.y, z(p)).map(n).join(' ')})` }), q.svg);
+  const up = (q, z) => el('g', '', (p) => ({ transform: `translate(${spot(p, q.x + (q.dx ?? 0) * (1 - p.t), q.y + (q.dy ?? 0) * (1 - p.t), z(p)).map(n).join(' ')})` }), q.svg);
   const body = (o, cls) => `<g class="${cls}${o.cls ?? ''}" data-id="${o.id}">${el('path', `class="left ${o.tone}"`, wall(o, true))}${el('path', `class="front ${o.tone}"`, wall(o, false))}${o.bands ? el('path', `class="band ${o.tone}"`, wall(o, false, o.bands)) : ''}${el('g', '', (p) => ({ transform: flat(p, low(o, p) + tall(o, p), out(o, p)) }), o.face)}${(o.names ?? []).map((q) => up(q, (p) => low(o, p) + tall(o, p) * (q.high ?? 1))).join('')}${o.tag ? tag(o) : ''}</g>`;
   // The name of a layer stands upright beside it, on a thin leader
   const tag = (o) => { const [x, y] = o.corner, end = (p) => { const q = spot(p, x + out(o, p), y, low(o, p) + tall(o, p) / 2); return [q, [scene.stack.x, q[1]]]; };
     return el('path', 'class="lead"', (p) => { const [a, b] = end(p); return { d: `M${n(a[0] + 8)} ${n(a[1])}H${n(b[0] - 10)}`, opacity: n(p.t) }; }) + el('g', '', (p) => ({ transform: `translate(${end(p)[1].map(n).join(' ')})`, opacity: n(p.t) }), o.tag); };
   const lying = (o) => el('g', '', (p) => ({ transform: flat(p, o.z) }), o.svg);
-  const climb = (o) => el('path', `class="line climb" data-e="${o.i}"`, (p) => ({ d: `M${spot(p, o.x, o.y, o.a).map(n).join(' ')}L${spot(p, o.x, o.y, o.b).map(n).join(' ')}` }));
+  const climb = (o) => el('path', `class="${o.cls}"${o.i === undefined ? '' : ` data-e="${o.i}"`}`, (p) => ({ d: `M${spot(p, ...o.a).map(n).join(' ')}L${spot(p, ...o.b).map(n).join(' ')}` }));
   const standing = (o) => `<g class="node" data-id="${o.id}">${up(o, () => o.z)}</g>`;
   const floor = scene.floors.map((f) => (f.plate ? body(f.plate, 'plate') : '') + lying(f) + f.climbs.map(climb).join('') + f.signs.map((q) => up(q, () => f.z)).join('')).join('');
   const things = scene.solids.slice().sort((a, b) => a.far - b.far).map((o) => (o.out ? body(o, 'node') : standing(o))).join('');

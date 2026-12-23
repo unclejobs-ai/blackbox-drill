@@ -11,7 +11,7 @@ export function turns(m) {
   const brink = (a, b) => { const p = group(a), q = group(b); return b - a !== 1 || p === q || (p && q) ? [0, 0] : p ? [reach[a] + 18, 0] : [0, half[b] + 18]; };
   const x = [half[0]]; for (let c = 1; c <= last; c++) { x[c] = x[c - 1] + reach[c - 1] + half[c] + (group(c) === group(c - 1) ? 32 : 68); M.forEach((e, i) => { const [a, b] = [col(e.from), col(e.to)].sort((p, q) => p - q); if (a === b ? a === c - 1 : b === c) x[c] = Math.max(x[c], x[a] + chip[i] + (a === b ? 56 + brink(c - 1, c)[1] : brink(a, b).some(Boolean) ? 32 + brink(a, b)[0] + brink(a, b)[1] : 44)); }); }
   // Rows: every message under the one before it, and under whatever already stands on the columns it crosses
-  const top = m.groups?.length ? 46 : 0, headH = Math.max(...P.map((p) => p.height)), at = {}, free = P.map(() => top + headH + 14), rows = [], rules = []; let y = 0;
+  const top = m.groups?.length ? 56 : 0, headH = Math.max(...P.map((p) => p.height)), at = {}, free = P.map(() => top + headH + 14), rows = [], rules = []; let y = 0;
   P.forEach((p, c) => { at[p.id] = { x: x[c] - p.width / 2, y: top + headH - p.height, w: p.width, h: p.height }; });
   M.forEach((e, i) => { const a = col(e.from), b = col(e.to), self = a === b, lo = Math.min(a, b), hi = self ? Math.min(a + 1, last) : Math.max(a, b);
     if (e.when) { const u = Math.max(y, ...free) + (i ? 20 : 8); rules.push({ y: u, words: e.when }); free.fill(u + 16); y = 0; }

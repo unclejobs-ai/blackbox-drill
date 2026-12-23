@@ -1,4 +1,4 @@
-// node article.mjs <folder>/article.json  ->  article.html and map.drawio beside it (no network)
+// node article.mjs <folder>/article.json  ->  article.html, map.drawio, map.svg and map-3d.svg beside it (no network)
 import fs from 'node:fs'; import path from 'node:path'; import { flow } from './map.mjs'; import { turns } from './turns.mjs'; import { parts } from './parts.mjs'; import { flatFile, solid, css3d, solidFile } from './solid.mjs';
 const stop = (m) => { console.error('article.json: ' + m); process.exit(1); };
 if (!process.argv[2]) stop('give the path: node article.mjs <folder>/article.json');
