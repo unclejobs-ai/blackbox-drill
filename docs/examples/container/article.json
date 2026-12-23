@@ -1,0 +1,14 @@
+{ "title": "What your app’s container stands on", "lede": "One line in a file, FROM node:22-slim, and your app runs anywhere. That line brings five layers with it. Here they are, as thick as they are heavy.",
+  "map": { "form": "parts", "layers": true, "unit": "bytes", "alt": "The five layers of the node:22-slim image, by size",
+    "nodes": [ { "id": "image", "title": "node:22-slim", "size": 79907192 },
+      { "id": "start", "title": "Start script", "lines": ["docker-entrypoint.sh"], "size": 447, "tone": "app", "in": "image" },
+      { "id": "yarn", "title": "Yarn", "lines": ["version 1.22.22"], "size": 1713002, "tone": "out", "in": "image" },
+      { "id": "node", "title": "Node.js", "lines": ["version 22.24.0"], "size": 50036320, "tone": "ai", "in": "image" },
+      { "id": "user", "title": "A user called node", "lines": ["so it need not run as root"], "size": 3308, "tone": "data", "in": "image" },
+      { "id": "debian", "title": "Debian", "lines": ["bookworm, a small Linux"], "size": 28154115, "tone": "plain", "in": "image" } ] },
+  "chunks": [
+    { "name": "Layer", "claim": "A pile of changed files", "focus": ["debian"], "text": ["An image is not one file. Each layer holds only the files that were added or changed on top of the layer below.", "Debian lies at the bottom: a small Linux, about a third of the weight."], "links": [{ "label": "Image layers, in the Docker docs", "url": "https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/" }] },
+    { "name": "Runtime", "claim": "The program that runs your code", "focus": ["node"], "text": ["Your app is text. Node.js reads it and does what it says. It is the heaviest layer here.", "When security news names a Node version, this is the layer you replace: change the number after `FROM node:` and build again."], "links": [{ "label": "The node image", "url": "https://hub.docker.com/_/node" }] },
+    { "name": "Root", "claim": "The user who may do anything", "focus": ["user"], "text": ["Inside a container, programs run as root unless you say otherwise. This tiny layer adds a user with fewer rights.", "It is there, but not switched on. Ask your AI to add `USER node` to your Dockerfile."], "links": [{ "label": "Best practices for the node image", "url": "https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md" }] } ],
+  "end": "The whole stack.", "summary": "Every [[Layer]] adds files to the one below. The heaviest is the [[Runtime]], and a very thin one lets you stop running as [[Root]].",
+  "source": "Read from Docker Hub on 23 December 2026: the arm64 manifest and history of node:22-slim. Sizes are compressed, as they are downloaded. The image was not run." }
