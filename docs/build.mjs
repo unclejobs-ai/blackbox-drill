@@ -5,7 +5,7 @@ const EXAMPLES = [
   { folder: 'login', from: 'examples/login/article.json', question: 'How does my site know it’s me?' },
   { folder: 'context', from: 'examples/context/article.json', question: 'What did my agent read before I typed a word?' },
   { folder: 'pdf', from: 'article.json', question: 'How does my PDF app find the answer?' },
-  { folder: 'licence', from: 'examples/licence/article.json', question: 'What does this licence ask of me?' },
+  { folder: 'licence', from: 'examples/licence/article.json', question: 'Can I sell an app built on this code?' },
 ];
 const REPO = 'https://github.com/unclejobs-ai/blackbox-drill', here = import.meta.dirname, scripts = path.join(here, '../skills/blackbox-drill/scripts'), read = (f) => fs.readFileSync(f, 'utf8');
 const articleCss = read(path.join(scripts, 'article.css')), siteCss = read(path.join(here, 'site.css')), frontCss = read(path.join(here, 'front.css'));
@@ -38,13 +38,14 @@ const reads = shown.map((e) => `<a id="read-${e.folder}" href="${e.folder}/" ari
 const FOLDERS = [['Claude Code', '.claude/skills/', '~/.claude/skills/', '<code>/blackbox-drill</code>'], ['Codex', '.agents/skills/', '~/.agents/skills/', '<code>$blackbox-drill</code>'], ['Antigravity', '.agents/skills/', '~/.gemini/config/skills/', 'say “blackbox drill”'], ['Cursor', '.agents/skills/', '~/.agents/skills/', 'say “blackbox drill”']];
 const byHand = FOLDERS.map(([agent, project, everywhere, call]) => `<tr><th scope="row">${agent}</th><td data-label="One project"><code>${project}</code></td><td data-label="Everywhere"><code>${everywhere}</code></td><td data-label="Call it by name">${call}</td></tr>`).join('');
 
-fs.writeFileSync(path.join(here, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Blackbox Drill: know how the thing your AI built works</title><meta name="description" content="A skill for your coding agent. It reads the real thing, draws it, and explains every part in plain words."><script>/* the PDF article used to live here */if(/^#(c\\d+|end)$/.test(location.hash))location.replace('pdf/'+location.hash)</script><style>${articleCss}${siteCss}${frontCss}${shown.map((e) => e.css).join('')}${many ? choice : ''}</style><main>
+fs.writeFileSync(path.join(here, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Blackbox Drill: know how the thing your AI built works</title><meta name="description" content="AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part."><script>/* the PDF article used to live here */if(/^#(c\\d+|end)$/.test(location.hash))location.replace('pdf/'+location.hash)</script><style>${articleCss}${siteCss}${frontCss}${shown.map((e) => e.css).join('')}${many ? choice : ''}</style><main>
 <div class="first"><div class="say"><p class="top"><b>Blackbox Drill</b><a href="${REPO}">GitHub</a></p>
 <h1><span>Your AI built it.</span> <span>Know how it works.</span></h1>
-<p class="lede">A skill for your coding agent. It reads the real thing, draws it, and explains every part in plain words.</p>
+<p class="lede">AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part.</p>
 ${install('get')}
 <fieldset class="ask"><legend>Bring an app, a repo or a link. For example:</legend>${questions}<p class="read">${reads}</p></fieldset></div>
 <div class="board">${shown.map((e) => e.picture).join('')}</div></div>
+<div class="row"><h2>Why it exists</h2><p>Every app you build with AI runs on parts you never had to learn, and each new one adds more. Blackbox Drill turns them back into things you know.</p></div>
 <div class="row"><h2>What you get</h2><dl><dt>The whole thing on one map</dt><dd>Real parts, real names, and what travels between them.</dd><dt>Each part in a few plain words</dt><dd>What it does here, what to check, and a link to the official page.</dd><dt>A page that is yours</dt><dd>One HTML file that works offline, and the same map to change in draw.io.</dd></dl></div>
 <div class="row"><h2>How you ask</h2><div><p class="prompt">“An AI built this and I don’t know how it works. Blackbox.”</p><p>Say it in your project, or with a link. Your agent needs several minutes, longer when there is something to run.</p></div></div>
 <div class="row hand"><h2>Install by hand</h2><div><p>Copy <a href="${REPO}/tree/main/skills/blackbox-drill">the skill’s folder</a> into the one your agent reads. You need Node.js&nbsp;18 or&nbsp;later.</p><table><thead><tr><th scope="col">Agent</th><th scope="col">One project</th><th scope="col">Everywhere</th><th scope="col">Call it by name</th></tr></thead><tbody>${byHand}</tbody></table></div></div>

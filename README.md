@@ -2,7 +2,7 @@
 
 **Your AI built it. Know how it works.**
 
-A skill for your coding agent. It reads the real thing, draws it, and explains every part in plain words.
+AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part.
 
 <a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="The Blackbox Drill page: the headline, the install command, and one example, a map of an app with seven numbered steps."></a>
 
