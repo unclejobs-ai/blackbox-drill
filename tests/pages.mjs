@@ -1,11 +1,10 @@
-// node tests/pages.mjs: the built pages in a real browser (agent-browser). No page is wider than a phone, and no word on a map is under 12 px
+// node tests/pages.mjs: the built pages in a real browser (agent-browser). No page is wider than a phone, no word on a map is under 12 px, and the front page is one screen
 import { execFileSync } from 'node:child_process'; import path from 'node:path'; import assert from 'node:assert';
 const docs = path.resolve(import.meta.dirname, '../docs'), ARTICLES = ['login', 'container', 'context', 'pdf', 'licence'];
 const browser = (...args) => execFileSync('agent-browser', ['--session', 'blackbox-pages', '--allow-file-access', ...args], { encoding: 'utf8' });
 const ask = (js) => { const out = JSON.parse(browser('eval', `JSON.stringify((() => { ${js} })())`)); return JSON.parse(out); };
 const open = (page, hash = '') => { browser('open', 'about:blank'); browser('open', `file://${path.join(docs, page, 'index.html')}${hash}`); browser('wait', '600'); };
 const press = (label) => { ask(`const b = [...document.querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(label)} && b.getClientRects().length); b?.click(); return !!b;`); browser('wait', '400'); };
-const pick = (q) => { ask(`document.getElementById('q-' + ${JSON.stringify(q)})?.click(); return 1;`); browser('wait', '400'); };
 const wide = () => ask('return [document.documentElement.scrollWidth, innerWidth];');
 // The smallest word on any map that can be seen now: its size in the drawing, times how large the drawing is shown
 const smallest = () => ask(`let low = [99, ''];
@@ -18,14 +17,20 @@ const walk = (where) => { const n = ask(`return document.querySelectorAll('.stor
   for (let i = 0; i < n; i++) { ask(`const s = document.querySelectorAll('.story section')[${i}]; if (s.getClientRects().length) (s.querySelector('.crop')?.getClientRects().length && innerWidth < 821 ? s.querySelector('.pan') : s).scrollIntoView({ behavior: 'instant', block: 'center' }); return 1;`); browser('wait', '150'); const at = smallest(); if (at[0] < low[0]) low = at; }
   report(where, low); };
 const sideways = (where) => { const [w, win] = wide(); if (w !== win) fails.push(`${where}: ${w} px wide in a window of ${win}`); };
-const each = (name, f) => { if (name !== '') return f(''); for (const q of ['login', 'container', 'context', 'pdf']) { pick(q); f(' ' + q); } };
+// The front page's drawings are pictures: a word is its size in the drawing (14 px second lines, 18 px names) times how large the picture is shown
+const front = (w, h) => { browser('set', 'viewport', `${w}`, `${h}`); open(''); sideways(`/ at ${w}`);
+  const [tall, scales] = ask(`return [document.documentElement.scrollHeight, [...document.querySelectorAll('.drawing img')].map((i) => i.getBoundingClientRect().width / i.naturalWidth)];`), least = w < 1150 ? 12 : 10.5;
+  if (scales.length !== 3) fails.push(`/ at ${w}: ${scales.length} drawings`); if (w >= 1150 && tall > h) fails.push(`/ at ${w}: ${tall} px tall in a window of ${h}`);
+  for (const s of scales) if (14 * s < least - .01 || 18 * s < 12 - .01) fails.push(`/ at ${w}: a drawing shows its second lines at ${(14 * s).toFixed(2)} px`);
+  console.log(`/ at ${w}: smallest drawing word ${(14 * Math.min(...scales)).toFixed(2)} px`); };
 try {
   browser('set', 'media', 'light', 'reduced-motion');
-  for (const size of [[375, 812], [390, 844]]) { browser('set', 'viewport', ...size.map(String)); for (const page of ['', ...ARTICLES]) { open(page); sideways(`/${page} at ${size[0]}`); }
+  for (const size of [[375, 812], [390, 844]]) { browser('set', 'viewport', ...size.map(String)); for (const page of ARTICLES) { open(page); sideways(`/${page} at ${size[0]}`); }
     for (const depth of ['part', 'place', 'function', 'reason']) { open('pdf', '#/search/' + depth); sideways(`/pdf ${depth} at ${size[0]}`); } }
   // In a phone's bar the way up and the actions never lie on each other, whatever has been settled
   for (const size of [[375, 812], [390, 844]]) { browser('set', 'viewport', ...size.map(String)); open('pdf'); ask(`localStorage.setItem('blackbox: ' + document.title, JSON.stringify({ open: {}, got: { pdfjs: 1 } })); return 1;`);
     for (const depth of ['part', 'place', 'function', 'reason']) { open('pdf', '#/search/' + depth); const [end, start] = ask(`return [document.querySelector('.dr-gauge [aria-current]').parentNode.getBoundingClientRect().right, document.querySelector('.dr-level.dr-now .dr-acts button, .dr-level.dr-now .dr-acts a').getBoundingClientRect().left];`); if (end > start) fails.push(`/pdf ${depth} at ${size[0]}: the bar's two sides overlap by ${end - start} px`); } ask('localStorage.clear(); return 1;'); }
-  for (const [w, h] of [[1440, 932], [375, 812]]) { browser('set', 'viewport', `${w}`, `${h}`); for (const page of ['', ...ARTICLES]) { open(page); each(page, (q) => { for (const look of ['Flat', '3D']) { press(look); const at = `/${page}${q} ${look} at ${w}`; walk(at); if (w === 375) { ask('scrollTo(0, 0); return 1;'); press('Whole map'); words(at + ', whole map'); sideways(at + ', whole map'); press('Whole map'); } } }); } }
+  for (const [w, h] of [[1440, 932], [1920, 1080], [375, 812], [390, 844]]) front(w, h);
+  for (const [w, h] of [[1440, 932], [375, 812]]) { browser('set', 'viewport', `${w}`, `${h}`); for (const page of ARTICLES) { open(page); for (const look of ['Flat', '3D']) { press(look); const at = `/${page} ${look} at ${w}`; walk(at); if (w === 375) { ask('scrollTo(0, 0); return 1;'); press('Whole map'); words(at + ', whole map'); sideways(at + ', whole map'); press('Whole map'); } } } }
 } finally { browser('close'); }
 assert.deepEqual(fails, []); console.log('pages checked');
