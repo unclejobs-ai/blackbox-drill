@@ -1,20 +1,22 @@
 // Parts: one thing opened into what it is made of. A part inside a part stands inside it; where sizes were measured, heights are to scale.
 import { esc, width, TONE, PANEL, shape, cell, STYLE, drawing, around, css as shared } from './map.mjs';
-const EDGE = { window: [18, 0, 0], page: [8, 0, 0], db: [22, 0, 11], model: [12, 12, 0], step: [0, 0, 0] }, GAP = 8, SIDE = 18, TALL = 680; // EDGE: what the shape itself takes at the top, right and bottom
-export function parts(m) {
+const EDGE = { window: [18, 0, 0], page: [8, 0, 0], db: [22, 0, 11], model: [12, 12, 0], step: [0, 0, 0] }, GAP = 8; // EDGE: what the shape itself takes at the top, right and bottom
+// `slim` is the same map drawn narrow, for a phone
+export function parts(m, slim) {
+  const [SIDE, AIR, IN, TALL, WIDE] = slim ? [12, 14, 9, 480, 360] : [18, 28, 14, 680, 600];
   const N = m.nodes.map((n) => ({ kind: 'step', tone: 'plain', ...n })), root = N.find((n) => n.in === undefined), kids = (n) => N.filter((k) => k.in === n.id), num = (n) => (n.size === undefined ? '' : n.size.toLocaleString('en-US') + (n === root && m.unit ? ' ' + m.unit : '')), at = {};
   const words = (n) => Math.max(width(n.title, 18, 1.04), ...(n.lines ?? []).map((l) => width(l, 14))), text = (n) => 23 + (n.lines ?? []).length * 19, edge = (n) => EDGE[n.kind];
   const least = (n) => text(n) + 22 + edge(n)[0] + edge(n)[2], side = (n) => Math.max(words(n), width(num(n), 16)) + SIDE * 2;
-  const wide = (n) => { const k = kids(n); if (!k.length) return words(n) + (num(n) ? width(num(n), 16) + 28 : 0) + SIDE * 2 + edge(n)[1]; const w = Math.max(...k.map(wide)); return n === root ? w + 28 + edge(n)[1] : side(n) + w + 10 + edge(n)[1]; };
+  const wide = (n) => { const k = kids(n); if (!k.length) return words(n) + (num(n) ? width(num(n), 16) + AIR : 0) + SIDE * 2 + edge(n)[1]; const w = Math.max(...k.map(wide)); return n === root ? w + IN * 2 + edge(n)[1] : side(n) + w + 10 + edge(n)[1]; };
   // Height of a part at s pixels per unit: true to scale, but never too low to read
   const high = (n, s) => { const k = kids(n); return k.length ? Math.max(least(n), k.reduce((h, c) => h + high(c, s), 0) + GAP * (k.length - 1) + (n === root ? 0 : 16) + edge(n)[0] + edge(n)[2]) : Math.max(least(n), (n.size ?? 0) * s); };
   let s = 0; if (N.some((n) => n !== root && n.size)) { let lo = 0, hi = TALL / Math.min(...N.filter((n) => n.size).map((n) => n.size)); for (let i = 0; i < 60; i++) { s = (lo + hi) / 2; if (high(root, s) > TALL) hi = s; else lo = s; } }
   const pads = (n) => { const k = kids(n).length; return k ? GAP * (k - 1) + 16 + edge(n)[0] + edge(n)[2] : 0; };
   const off = (n) => s > 0 && n !== root && (n.size === undefined || at[n.id].h - pads(n) > n.size * s * 1.15 + 1);
-  const put = (n, x, y, w, h) => { at[n.id] = { x, y, w, h }; const k = kids(n); if (!k.length) return; const [t, e] = edge(n), inset = n === root ? 14 : side(n), kx = x + inset; let ky = y + t + (n === root ? 50 + (n.lines ?? []).length * 19 : 8); for (const c of k) { const ch = high(c, s); put(c, kx, ky, x + w - e - (n === root ? 14 : 10) - kx, ch); ky += ch + GAP; } };
-  const W = Math.ceil(Math.max(600, wide(root))), H = Math.ceil(high(root, s) + 64 + (root.lines ?? []).length * 19); put(root, 0, 0, W, H);
+  const put = (n, x, y, w, h) => { at[n.id] = { x, y, w, h }; const k = kids(n); if (!k.length) return; const [t, e] = edge(n), inset = n === root ? IN : side(n), kx = x + inset; let ky = y + t + (n === root ? 50 + (n.lines ?? []).length * 19 : 8); for (const c of k) { const ch = high(c, s); put(c, kx, ky, x + w - e - (n === root ? IN : 10) - kx, ch); ky += ch + GAP; } };
+  const W = Math.ceil(Math.max(WIDE, wide(root))), H = Math.ceil(high(root, s) + 64 + (root.lines ?? []).length * 19); put(root, 0, 0, W, H);
   const loose = N.some(off), note = s > 0 ? `Taller means more ${m.unit}.${loose ? ' Dashed boxes are not to scale.' : ''}` : '';
-  const row = (n, open) => { const b = at[n.id], [t, e, u] = edge(n), head = n === root, y = open ? b.y + t + 32 : b.y + t + (b.h - t - u - text(n)) / 2 + 17; return { x: b.x + SIDE, y, end: head || !open ? b.x + b.w - e - SIDE - (head ? 14 : 0) : null }; };
+  const row = (n, open) => { const b = at[n.id], [t, e, u] = edge(n), head = n === root, y = open ? b.y + t + 32 : b.y + t + (b.h - t - u - text(n)) / 2 + 17; return { x: b.x + SIDE, y, end: head || !open ? b.x + b.w - e - SIDE - (head ? IN : 0) : null }; };
   const draw = (n) => { const b = at[n.id], [f, c] = TONE[n.tone], open = kids(n).length > 0, q = row(n, open), ls = n.lines ?? []; return `<g class="node${open ? ' open' : ''}" data-id="${esc(n.id)}"><g${open && n !== root ? ' fill-opacity=".5"' : ''}${off(n) ? ' stroke-dasharray="5 4"' : ''}>${open && n.kind === 'step' ? `<rect fill="${f}" stroke="${c}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${PANEL}"/>` : shape(n, b.x, b.y, b.w, b.h, f, c)}</g><text class="t" x="${q.x}" y="${q.y}">${esc(n.title)}</text>${ls.map((l, i) => `<text class="s" x="${q.x}" y="${q.y + 21 + i * 19}">${esc(l)}</text>`).join('')}${num(n) ? (q.end === null ? `<text class="v" x="${q.x}" y="${q.y + 24 + ls.length * 19}">${num(n)}</text>` : `<text class="v end" x="${q.end}" y="${q.y}">${esc(num(n))}</text>`) : ''}</g>`; };
   const open = (n) => kids(n).length > 0, inside = (id) => [id, ...N.filter((n) => n.in === id).flatMap((n) => inside(n.id))];
   const css = shared + `.node text{text-anchor:start}.v{font-size:16px;font-weight:600;fill:#15181C;font-variant-numeric:tabular-nums}.node .end{text-anchor:end}.dim .open:not(.on){opacity:.45}`;
