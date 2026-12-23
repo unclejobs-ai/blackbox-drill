@@ -4,7 +4,7 @@
   const board = document.querySelector('.board'), ask = document.querySelector('.ask'), css = getComputedStyle(document.documentElement), ms = (n) => parseFloat(css.getPropertyValue(n));
   const FAST = ms('--fast'), BASE = ms('--base'), SLOW = ms('--slow'), easing = css.getPropertyValue('--ease').trim(), still = matchMedia('(prefers-reduced-motion:reduce)');
   const all = (root, s) => [...root.querySelectorAll(s)], shown = () => all(board, '.pic').find((p) => getComputedStyle(p).display !== 'none');
-  let running = [], leaving = null, now = shown(), chosen = ask.querySelector(':checked')?.closest('.q');
+  let running = [], leaving = null, now = shown(), chosen = ask.querySelector(':checked')?.closest('.pill');
   const play = (el, frames, duration, delay = 0, more) => { const a = el.animate(frames, { duration, delay, easing, fill: 'backwards', ...more }); running.push(a); return a; };
   const settle = () => { running.forEach((a) => a.cancel()); running = []; leaving?.classList.remove('leaving'); leaving = null; };
 
@@ -40,7 +40,7 @@
   }
 
   ask.addEventListener('change', () => {
-    const old = now, before = chosen; now = shown(); chosen = ask.querySelector(':checked').closest('.q');
+    const old = now, before = chosen; now = shown(); chosen = ask.querySelector(':checked').closest('.pill');
     if (still.matches) settle();
     else {
       old.classList.add('leaving'); const from = morph(old, now), a = before.getBoundingClientRect(), b = chosen.getBoundingClientRect();
