@@ -1,0 +1,43 @@
+{
+  "title": "How your site knows it’s you",
+  "lede": "You sign in once. Every click after that, the site still greets you by name. Here is what your browser and the site say to each other.",
+  "map": {
+    "form": "turns",
+    "alt": "What the browser, the site and its database say to each other when you sign in, and on the next click",
+    "groups": [{ "id": "server", "title": "The server" }],
+    "nodes": [
+      { "id": "browser", "kind": "window", "title": "Your browser", "tone": "plain" },
+      { "id": "site", "kind": "step", "title": "Your site", "lines": ["app.mjs"], "tone": "app", "in": "server" },
+      { "id": "db", "kind": "db", "title": "site.db", "tone": "data", "in": "server" }
+    ],
+    "edges": [
+      { "when": "You sign in", "from": "browser", "to": "site", "label": "mina, blue-kettle-9" },
+      { "from": "site", "to": "db", "label": "who is mina?" },
+      { "from": "db", "to": "site", "label": "hash cdc2b950…" },
+      { "from": "site", "to": "site", "label": "same hash: yes" },
+      { "from": "site", "to": "db", "label": "new session", "keeps": { "id": "row", "title": "Session", "lines": ["e968aac0… is mina"], "kind": "page", "tone": "data" } },
+      { "from": "site", "to": "browser", "label": "sid=e968aac0…", "keeps": { "id": "cookie", "title": "Cookie", "lines": ["sid=e968aac0…"], "kind": "page", "tone": "data" } },
+      { "when": "Your next click", "from": "browser", "to": "site", "label": "sid=e968aac0…" },
+      { "from": "site", "to": "db", "label": "who is e968aac0…?" },
+      { "from": "db", "to": "site", "label": "mina" },
+      { "from": "site", "to": "browser", "label": "Hello, mina" }
+    ]
+  },
+  "chunks": [
+    { "name": "Password hash", "claim": "The site never stores your password", "focus": [3, 4],
+      "text": ["A hash is a scramble that only goes one way. The site scrambles what you typed and compares it with the scramble it saved when you joined.", "Look in your own user table. If you can read a password there, tell your AI: “Store a `scrypt` hash instead.”"],
+      "links": [{ "label": "Password storage, by OWASP", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" }] },
+    { "name": "Session", "claim": "The site writes down who you are", "focus": [5, "row"],
+      "text": ["The password was right, so the site makes up a long random code and saves it next to your name. That row is the session.", "Delete the row and you are signed out, on whatever device used that code. That is how “sign out everywhere” can work."],
+      "links": [{ "label": "Session management, by OWASP", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" }] },
+    { "name": "Cookie", "claim": "Your browser keeps the code", "focus": [6, "cookie"],
+      "text": ["A cookie is a short note a site leaves in your browser. This one holds only the code, not your name or password.", "Whoever has the code is you. So ask for `HttpOnly`: scripts on the page then cannot read the cookie."],
+      "links": [{ "label": "Cookies, on MDN", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies" }] },
+    { "name": "Request", "claim": "Every click starts from zero", "focus": [7, 8, 9],
+      "text": ["Each click sends the site a new request, and the site remembers nothing from the one before. So your browser adds the cookie every time, and the site looks up the code.", "Without the cookie, the same click got “Who are you?” and the number `401`. See that in your app? Check the cookie first."],
+      "links": [{ "label": "What HTTP is, on MDN", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" }] }
+  ],
+  "end": "The whole map.",
+  "summary": "The [[Password hash]] proves it is you, once. The site writes a [[Session]], your browser keeps its code in a [[Cookie]], and every [[Request]] shows it again.",
+  "source": "Read from a small login built for this: Node 26.15.1 with its own SQLite, nothing installed. The program curl played the browser. All values are from that run, and long codes are cut short."
+}
