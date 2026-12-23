@@ -11,7 +11,7 @@ export function turns(m) {
   const brink = (a, b) => { const p = group(a), q = group(b); return b - a !== 1 || p === q || (p && q) ? [0, 0] : p ? [reach[a] + 18, 0] : [0, half[b] + 18]; };
   const x = [half[0]]; for (let c = 1; c <= last; c++) { x[c] = x[c - 1] + reach[c - 1] + half[c] + (group(c) === group(c - 1) ? 32 : 68); M.forEach((e, i) => { const [a, b] = [col(e.from), col(e.to)].sort((p, q) => p - q); if (a === b ? a === c - 1 : b === c) x[c] = Math.max(x[c], x[a] + chip[i] + (a === b ? 56 + brink(c - 1, c)[1] : brink(a, b).some(Boolean) ? 32 + brink(a, b)[0] + brink(a, b)[1] : 44)); }); }
   // Rows: every message under the one before it, and under whatever already stands on the columns it crosses
-  const top = m.groups?.length ? 46 : 0, headH = Math.max(...P.map((p) => p.height)), at = {}, free = P.map(() => top + headH + 14), rows = [], rules = []; let y = 0;
+  const top = m.groups?.length ? 56 : 0, headH = Math.max(...P.map((p) => p.height)), at = {}, free = P.map(() => top + headH + 14), rows = [], rules = []; let y = 0;
   P.forEach((p, c) => { at[p.id] = { x: x[c] - p.width / 2, y: top + headH - p.height, w: p.width, h: p.height }; });
   M.forEach((e, i) => { const a = col(e.from), b = col(e.to), self = a === b, lo = Math.min(a, b), hi = self ? Math.min(a + 1, last) : Math.max(a, b);
     if (e.when) { const u = Math.max(y, ...free) + (i ? 20 : 8); rules.push({ y: u, words: e.when }); free.fill(u + 16); y = 0; }
@@ -47,5 +47,5 @@ export function turns(m) {
     + P.map((p, c) => nodeCell('n' + c, p, at[p.id])).join('') + keep.flatMap((k, i) => (k ? [nodeCell('k' + i, k, at[k.id])] : [])).join(''));
   return { w: Math.ceil(w), h: Math.ceil(m.groups?.length ? bottom + 6 : bottom), css, drawio, view, lit, raw: { at, w, h: bottom, alt: m.alt, groups: m.groups, nodes: [...P, ...keep.filter(Boolean)], notes: rules.map((u) => ({ x: 16, y: u.y, words: u.words })),
     lines: [...P.map((p, c) => ({ rule: 'life', points: [{ x: x[c], y: top + headH + 4 }, { x: x[c], y: bottom }] })), ...rules.map((u) => ({ rule: 'rule', points: [{ x: 28 + width(u.words, 19, 1.05), y: u.y }, { x: w - 16, y: u.y }] })), ...rows.map((q, i) => ({ i, dash: M[i].dash, points: q.self ? [[0, 0], [30, 0], [30, 24], [0, 24]].map(([a, b]) => ({ x: x[q.a] + a, y: q.y + b })) : [{ x: x[q.a], y: q.y }, { x: x[q.b], y: q.y }] }))],
-    labels: rows.map((q, i) => ({ i, x: q.self ? x[q.a] + 40 : middle(q) - chip[i] / 2, y: q.self ? q.y + 1 : q.y - 25, w: chip[i], step: i + 1, words: M[i].label, under: q.self ? 0 : 1 })) }, body: `${under}${lives}${whens}${lines}${labels}${kept}${titles}${heads}` };
+    labels: rows.map((q, i) => ({ i, x: q.self ? x[q.a] + 40 : middle(q) - chip[i] / 2, y: q.self ? q.y + 1 : q.y - 25, w: chip[i], step: i + 1, words: M[i].label, ...(q.self ? {} : { on: q.y, shift: keep[i] ? (brink(Math.min(q.a, q.b), Math.max(q.a, q.b)).some(Boolean) ? 6 : 26) * Math.sign(q.a - q.b) : 0 }) })) }, body: `${under}${lives}${whens}${lines}${labels}${kept}${titles}${heads}` };
 }

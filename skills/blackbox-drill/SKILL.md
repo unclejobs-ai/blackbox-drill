@@ -77,6 +77,7 @@ If the same two boxes need three lines between them, it is `turns`. If you are i
 
 - The first node is the whole. `in` puts a part inside another, listed before it. Keep the order they have in the real thing. No edges, no groups.
 - `size` only where you measured it. The parts must add up to what they are in, so name the rest too. The script draws to scale and says where it could not.
+- `"layers": true` only if each part really rests on the one after it, 2 to 8 of them, top first. The page then opens in 3D, as a stack.
 
 ## 4. Write around it
 
@@ -105,7 +106,7 @@ If the same two boxes need three lines between them, it is `turns`. If you are i
 - `summary`: two or three sentences that use every name, as `[[name]]`. By now they can read it.
 - Marks in text: `` `code` ``, `**strong**`. The way a friend who knows it would talk. Short sentences.
 
-Then run `node <this skill's folder>/scripts/article.mjs blackbox/<name>/article.json`. It makes `article.html`, one file that needs no network, and `map.drawio`, the same map to open and change in draw.io. If something is missing or wrong, it says what. Downloads and experiments go in `blackbox/<name>/sources/`.
+Then run `node <this skill's folder>/scripts/article.mjs blackbox/<name>/article.json`. It makes `article.html`, one file that needs no network, `map.drawio`, the same map to open and change in draw.io, and `map.svg` and `map-3d.svg` for a README or a slide. The page has a Flat and 3D switch, and Play for Turns. 3D helps when what stands on what is the point; with more than 9 nodes, Flat reads better. If something is missing or wrong, it says what. Downloads and experiments go in `blackbox/<name>/sources/`.
 
 ## 5. Check, then hand it over
 

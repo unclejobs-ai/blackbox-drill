@@ -35,6 +35,16 @@ good(part(), (h) => { const m = live(h), tall = (id) => +m.match(new RegExp(`dat
 good(part((m) => { for (const k of m.nodes) delete k.size; }), (h) => assert(!h.includes('to scale')));
 good(part((m) => { m.unit = m.nodes[1].title = evil; }), (h) => { assert(!h.includes('<img')); assert(!xml().includes('<img')); });
 bad(part((m) => { m.nodes[2].size = 300; }), 'add up to'); bad(part((m) => { delete m.unit; }), 'map.unit'); bad(part((m) => { m.nodes[1].size = '600'; }), 'above 0'); bad(part((m) => { m.nodes[1].in = 'p2'; }), 'first'); bad(part((m) => { delete m.nodes[1].in; }), 'exactly one'); bad(part((m) => { m.nodes[1].kind = 'person'; }), 'kind'); bad(part((m) => { m.edges = []; }), 'no edges');
+// 3D: the same map from above and tipped back, one scene for the page and the file
+const { board } = await import('../skills/blackbox-drill/scripts/board.mjs'), { solid } = await import('../skills/blackbox-drill/scripts/solid.mjs'), { turns } = await import('../skills/blackbox-drill/scripts/turns.mjs');
+{ const M = turns(JSON.parse(JSON.stringify(say))), scene = solid(M.raw), b = board(scene), flat = b.at(0), tipped = b.at(1); assert.deepEqual(b.spot(flat, 30, 40, 9), [30, 40], 'from above, the plan is the flat map'); assert(b.spot(tipped, 0, 0, 20)[1] < b.spot(tipped, 0, 0, 0)[1], 'height goes up'); assert.equal(Object.keys(scene.ways).length, 5); assert.equal(scene.solids.length, 4);
+  for (const f of b.dyn) for (const p of [flat, tipped, b.at(.4)]) assert(!/NaN|undefined/.test(JSON.stringify(f(p)))); n++; }
+const files = () => ['map.svg', 'map-3d.svg'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8'));
+for (const f of [(a) => {}, turn(), part(), part((m) => { m.layers = true; m.nodes.splice(4); })]) good(f, () => files().forEach((s) => { assert(s.startsWith('<svg xmlns=') && s.includes('<title>x</title>') && s.includes('fill="#F3F5F7"')); assert(!/undefined|NaN|<script/.test(s)); }));
+good(turn((m) => { m.alt = m.nodes[1].title = m.edges[0].label = m.edges[0].when = m.groups[0].title = evil; }), () => files().forEach((s) => assert(!s.includes('<img') && !s.includes('<script'))));
+good(part((m) => { m.layers = true; m.nodes.splice(4); m.nodes[0].title = m.nodes[1].title = m.unit = evil; }), () => files().forEach((s) => assert(!s.includes('<img') && !s.includes('<script'))));
+bad(part((m) => { m.layers = true; }), 'map.layers');
+{ const a = base(); a.map.nodes[2].title = a.map.edges[1].label = '</script><b>'; const r = run(a), page = fs.readFileSync(path.join(dir, 'article.html'), 'utf8'); assert(r.ok, r.err); assert.equal(page.split('</script>').length, 2, 'nothing in the map can end the script'); n++; }
 // The three examples in the guide are maps the script accepts as they stand
 const guide = [...fs.readFileSync(path.join(path.dirname(tool), '../SKILL.md'), 'utf8').matchAll(/\`{3}json\n("map":.*?)\n\`{3}/gs)].map((x) => JSON.parse('{' + x[1] + '}').map); assert.deepEqual(guide.map((m) => m.form ?? 'flow'), ['flow', 'turns', 'parts']);
 for (const m of guide) good((a) => { a.map = m; for (const c of a.chunks) c.focus = [m.nodes[1].id]; });
