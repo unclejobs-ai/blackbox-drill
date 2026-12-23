@@ -1,4 +1,4 @@
 interface:
   display_name: "Blackbox Drill"
-  short_description: "Find out what you do not know about something you built, use or read"
-  default_prompt: "Take this apart with me. I have no idea how it works."
+  short_description: "Get a clear article on how something you built or use works"
+  default_prompt: "I don't know how this works. Write me the blackbox article."

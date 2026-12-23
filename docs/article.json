@@ -1,0 +1,282 @@
+{
+ "title": "How does my “Ask my PDFs” app actually answer?",
+ "lede": "An AI that has never seen your PDF cannot know what is in it. This app finds the right pages on your Mac, hands them to an AI that also runs on your Mac, and turns its answer into page buttons you can click.",
+ "hero": {
+  "type": "fan",
+  "alt": "One handbook gives different answers and pages for different questions",
+  "from": "4 pages",
+  "note": "the sample handbook",
+  "to": [
+   {
+    "when": "How much is a plot, and by when?",
+    "out": "$35 or $60, March 15 · p.2"
+   },
+   {
+    "when": "When should I water?",
+    "out": "before 10 a.m. or after 6 p.m. · p.3"
+   }
+  ]
+ },
+ "chunks": [
+  {
+   "name": "Chunking",
+   "claim": "Your PDF is cut into small pieces",
+   "text": [
+    "The app pulls the selectable text out of each page and cuts it into pieces of at most 900 characters. This is chunking. A piece never crosses a page, so every piece has exactly one page number.",
+    "The sample pages are short, so each became one piece. A scanned page is only a picture, so there is nothing to cut. If the app misses something, first check that you can select that text in the PDF. The cutting is in `lib/chunk.mjs`."
+   ],
+   "figure": {
+    "type": "pairs",
+    "alt": "The four pieces made from the sample handbook",
+    "head": [
+     "Piece starts with",
+     "Characters",
+     "Page"
+    ],
+    "rows": [
+     [
+      "Harbor Street Community Garden",
+      "375",
+      "1"
+     ],
+     [
+      "Membership and fees",
+      "560",
+      "2"
+     ],
+     [
+      "Watering and tools",
+      "511",
+      "3"
+     ],
+     [
+      "Harvest and closing the season",
+      "437",
+      "4"
+     ]
+    ]
+   },
+   "links": [
+    {
+     "label": "Chunking strategies (Pinecone guide)",
+     "url": "https://www.pinecone.io/learn/chunking-strategies/",
+     "why": "Why pieces are cut, and other ways to cut them."
+    },
+    {
+     "label": "PDF.js",
+     "url": "https://mozilla.github.io/pdf.js/",
+     "why": "The library that reads and draws your PDFs."
+    }
+   ]
+  },
+  {
+   "name": "Embedding",
+   "claim": "Meaning, turned into numbers",
+   "text": [
+    "A small AI turns each piece into a list of 768 numbers, called an embedding. Your question gets its own list. Texts that mean similar things get lists that point in similar directions.",
+    "That is why “tidy up before winter” lands on page 4, which talks about clearing plants and covering soil. The scores are for comparing pages with each other. They are not percentages of being right."
+   ],
+   "figure": {
+    "type": "bars",
+    "alt": "How close each page is in meaning to the question about tidying up",
+    "items": [
+     {
+      "label": "page 1",
+      "value": 0.228,
+      "how": "welcome and contents"
+     },
+     {
+      "label": "page 2",
+      "value": 0.272,
+      "how": "fees"
+     },
+     {
+      "label": "page 3",
+      "value": 0.299,
+      "how": "watering and tools"
+     },
+     {
+      "label": "page 4",
+      "value": 0.459,
+      "how": "closest to “When must I tidy up before winter?”"
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "EmbeddingGemma",
+     "url": "https://ai.google.dev/gemma/docs/embeddinggemma",
+     "why": "The small AI this app uses to make the numbers."
+    },
+    {
+     "label": "How to phrase text for it",
+     "url": "https://ai.google.dev/gemma/docs/embeddinggemma/model_card",
+     "why": "Shows the task: search result | query: opening used in lib/search.mjs."
+    }
+   ]
+  },
+  {
+   "name": "Hybrid search",
+   "claim": "Match words and meaning together",
+   "text": [
+    "The app searches twice: once for your exact words and once by meaning. It then merges the two ranked lists, so a piece that does well in both rises. That is hybrid search.",
+    "Asking “How much does a plot cost?” by words alone finds only page 1, which says “what it costs”. The fees are on page 2, which never says “plot” or “cost”. Meaning brings page 2 in. If the meaning half is switched off, only word matching is left."
+   ],
+   "figure": {
+    "type": "swap",
+    "alt": "Words alone find page 1; words plus meaning find page 1 then page 2 and more",
+    "before": {
+     "label": "Exact words only finds",
+     "lines": [
+      "page 1"
+     ]
+    },
+    "after": {
+     "label": "Words + meaning finds, best first",
+     "lines": [
+      "1 2 4 3"
+     ]
+    }
+   },
+   "links": [
+    {
+     "label": "SQLite FTS5",
+     "url": "https://www.sqlite.org/fts5.html",
+     "why": "The word search built into the database file that holds your pieces."
+    },
+    {
+     "label": "Reciprocal rank fusion (paper)",
+     "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+     "why": "The merging rule used at line 27 of lib/search.mjs."
+    }
+   ]
+  },
+  {
+   "name": "RAG",
+   "claim": "Hand the AI the pages, then ask",
+   "text": [
+    "The AI that writes answers was not trained on your files. So the app pastes numbered passages in front of your question and tells it to answer only from them. This is RAG. It writes `[2]`, and the app turns that into a `p.2` button.",
+    "A small library, up to 20,000 characters, skips the search and sends **everything**. The sample is that small. So its yellow highlight marks what was sent, not the exact sentence used.",
+    "The citation number is the AI’s choice. Click through before you rely on an answer."
+   ],
+   "figure": {
+    "type": "file",
+    "alt": "The instructions and message the app sends",
+    "name": "lib/answer.mjs (lines 6, 8, 43)",
+    "lines": [
+     "- After every claim, cite the source it came from as [n]",
+     "- If the sources do not contain the answer, say that you",
+     "  couldn't find it in the PDFs. Do not use outside knowledge.",
+     "…",
+     "content: `Sources:\\n\\n${context}\\n\\nQuestion: ${question}`"
+    ],
+    "hot": [
+     4
+    ]
+   },
+   "links": [
+    {
+     "label": "The RAG paper",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "why": "Where the name comes from. This app uses a much simpler form of the idea."
+    }
+   ]
+  },
+  {
+   "name": "Ollama",
+   "claim": "The program that runs the AI here",
+   "text": [
+    "Ollama is a program that runs AI on your own computer. The app starts a private copy and sends it the passages. The answer comes back a few letters at a time, so you watch it being typed.",
+    "Your copy is **not ready to chat**. The README says the AI files are already in `.local/models`, but that folder is not there. `npm run setup` would download about 17 GB, so I did not run it."
+   ],
+   "figure": {
+    "type": "nest",
+    "alt": "Ollama sits on your Mac and runs two AI files",
+    "items": [
+     {
+      "name": "your Mac",
+      "note": "the app is at 127.0.0.1:3210"
+     },
+     {
+      "name": "Ollama",
+      "note": "private copy at 127.0.0.1:11535"
+     },
+     {
+      "name": "gemma4:26b",
+      "note": "writes the answers · missing from this folder",
+      "hot": true
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "Ollama chat API",
+     "url": "https://docs.ollama.com/api/chat",
+     "why": "The request made in lib/ollama.mjs."
+    },
+    {
+     "label": "gemma4:26b",
+     "url": "https://ollama.com/library/gemma4:26b",
+     "why": "The writing AI and its download size."
+    }
+   ]
+  },
+  {
+   "name": "MCP",
+   "claim": "Your coding agent can search too",
+   "text": [
+    "MCP is a shared way to plug tools into AI apps. This project offers three: list the PDFs, search them, and read one page. Claude Code finds them through the `.mcp.json` file when you open it in this folder.",
+    "Try asking it: “Search my PDFs for the fees and cite the page.” Whatever it reads is sent to the AI your agent uses, which may be in the cloud. The web app’s own chat stays on your Mac."
+   ],
+   "figure": {
+    "type": "terminal",
+    "alt": "The three tools and a search result with the meaning search switched off",
+    "lines": [
+     {
+      "out": "tools: list_pdfs, search_pdfs, read_pdf_page"
+     },
+     {
+      "in": "search_pdfs  “How much does a plot cost?”"
+     },
+     {
+      "hot": "(Keyword matches only: start the app with `npm start` for semantic search.)"
+     },
+     {
+      "out": "--- garden-handbook.pdf, page 1"
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "What is MCP?",
+     "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+     "why": "The standard itself."
+    },
+    {
+     "label": "MCP in Claude Code",
+     "url": "https://code.claude.com/docs/en/mcp",
+     "why": "How .mcp.json is picked up and approved."
+    }
+   ]
+  }
+ ],
+ "summary": "Your PDF goes through [[Chunking]], each piece gets an [[Embedding]], and [[Hybrid search]] picks pieces for your question (or takes them all if the library is small). That is the finding half of [[RAG]]; [[Ollama]] runs the AI that writes the answer, and [[MCP]] lets your coding agent use the same search.",
+ "more": [
+  {
+   "label": "Ollama embeddings",
+   "url": "https://docs.ollama.com/capabilities/embeddings",
+   "why": "Make embeddings yourself with one request."
+  },
+  {
+   "label": "Ollama FAQ",
+   "url": "https://docs.ollama.com/faq",
+   "why": "Where AI files are kept and how to change settings."
+  },
+  {
+   "label": "SQLite FTS5 trigram",
+   "url": "https://www.sqlite.org/fts5.html#the_trigram_tokenizer",
+   "why": "Why matching works on runs of three letters."
+  }
+ ],
+ "source": "Read the app’s code (Next.js 16.5.3, PDF.js 6.5.438, MCP SDK 1.32.3). Ran its 6 tests (all passed), and indexed, searched and tried the search tools on the sample in a separate folder, using an embeddinggemma already in your own Ollama. The writing AI is not installed, so no chat was run: the answers at the top come from the project’s `screenshot.png`."
+}
