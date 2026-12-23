@@ -2,11 +2,11 @@
 
 **Your AI built it. Know how it works.**
 
-An agent skill that reads the real thing, draws one clean map of it, and walks you through it in plain words. When you finish reading, nothing in it is a black box.
+A skill for your coding agent. It reads the real thing, draws it, and explains every part in plain words.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="How your PDF app finds the answer, beside a map of the app with seven numbered steps."></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="The Blackbox Drill page: the headline, the install command, and one example, a map of an app with seven numbered steps."></a>
 
-[Open this example](https://unclejobs-ai.github.io/blackbox-drill/). It explains an app that an AI built from one paragraph.
+[Read this example](https://unclejobs-ai.github.io/blackbox-drill/pdf/). It explains an app that an AI built from one paragraph.
 
 ## Install
 
@@ -52,7 +52,7 @@ The article closes it with one map and a short walk through it:
 - **A few plain words** for each: what it does here, and what to check or watch out for. Then a link to the official page.
 - **A draw.io file** of the same map, to change or paste into your docs.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/#c3"><img src="docs/screen.png" width="100%" alt="The screen about RAG: the map has moved to the prompt, the search and the model, and the rest has faded."></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/pdf/#c3"><img src="docs/screen.png" width="100%" alt="The screen about RAG: the map has moved to the prompt, the search and the model, and the rest has faded."></a>
 
 It is one HTML file at `blackbox/<name>/article.html` that works offline, with `map.drawio` beside it. It can name files and values from your project, so look before you share it.
 
@@ -75,7 +75,7 @@ The agent reads the code and docs first, and runs the thing when that is safe. I
 node tests/article.mjs
 ```
 
-It checks that sound articles render, that broken ones are refused with a reason, and that hostile text stays text. `node docs/build.mjs` rebuilds the example page.
+It checks that sound articles render, that broken ones are refused with a reason, and that hostile text stays text. `node docs/build.mjs` rebuilds the front page and every example. To add one, put its `article.json` where the list at the top of that file says.
 
 ## Thanks
 
