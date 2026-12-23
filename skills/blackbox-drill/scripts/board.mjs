@@ -2,7 +2,7 @@
 // Runs in the page and in Node. Everything that lies down shares a matrix with its height, so a pose is a few matrices and the walls.
 // A stack is seen from the front at t = 0, the way Parts draws it flat, and comes apart as it tips.
 export const board = (scene) => {
-  const stack = !!scene.stack, TURN = (stack ? 40 : scene.turn ?? 8) * Math.PI / 180, TIP = (stack ? 30 : 36) * Math.PI / 180, dyn = [], lift = {}, memo = new Map();
+  const stack = !!scene.stack, TURN = (stack ? 40 : scene.turn ?? 7) * Math.PI / 180, TIP = (stack ? 30 : 36) * Math.PI / 180, dyn = [], lift = {}, memo = new Map();
   const at = (t) => { const a = TURN * t, e = stack ? TIP * t : Math.PI / 2 - TIP * t; return { t, X: stack ? 1 + (scene.stack.wide - 1) * (1 - t) : 1, C: Math.cos(a), S: Math.sin(a), s: Math.sin(e), c: t || stack ? Math.cos(e) : 0 }; };
   const n = (v) => +v.toFixed(2), spot = (p, x, y, z) => { x = (x + (stack ? scene.stack.at * (1 - p.t) / p.X : 0)) * p.X; return [x * p.C + y * p.S, (y * p.C - x * p.S) * p.s - z * p.c]; };
   // Outlines as points, against the clock from the top right

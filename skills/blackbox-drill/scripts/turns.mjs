@@ -24,8 +24,8 @@ export function turns(m) {
   const left = Math.min(0, ...(m.groups ?? []).map((g) => at[g.id].x)), end = Math.max(right, ...(m.groups ?? []).map((g) => at[g.id].x + at[g.id].w)); for (const b of Object.values(at)) b.x -= left; x.forEach((_, c) => { x[c] = r(x[c] - left); });
   const w = end - left, span = rows.map((q, i) => (q.self ? { x: x[q.a], y: q.y - 6, w: 46 + chip[i], h: 36 } : { x: Math.min(x[q.a], x[q.b]), y: q.y - 25, w: Math.abs(x[q.a] - x[q.b]), h: 30 }));
   const { under, titles } = frames(m.groups, at), ends = (e) => (e.dash ? ' dash' : '');
-  // A lifeline makes way for the words of a new moment
-  const life = P.map((p, c) => { const cuts = rules.filter((u) => x[c] > 6 && x[c] < 26 + width(u.words, 15, 1.05)).flatMap((u) => [u.y - 13, u.y + 11]), v = [top + headH + 4, ...cuts, bottom]; return Array.from({ length: v.length / 2 }, (_, i) => [v[2 * i], v[2 * i + 1]]).filter(([a, b]) => b > a); });
+  // A lifeline makes way for the words of a new moment and for what a party keeps
+  const life = P.map((p, c) => { const cuts = rules.filter((u) => x[c] > 6 && x[c] < 26 + width(u.words, 15, 1.05)).map((u) => [u.y - 13, u.y + 11]).concat(keep.flatMap((k, i) => (k && col(M[i].to) === c ? [[at[k.id].y, at[k.id].y + k.height]] : []))).sort((a, b) => a[0] - b[0]).flat(), v = [top + headH + 4, ...cuts, bottom]; return Array.from({ length: v.length / 2 }, (_, i) => [v[2 * i], v[2 * i + 1]]).filter(([a, b]) => b > a); });
   const lives = P.map((p, c) => `<g class="group"><path class="life" d="${life[c].map(([a, b]) => `M${x[c]} ${a}V${b}`).join('')}"/></g>`).join('');
   const lines = rows.map((q, i) => { const s = x[q.a], t = x[q.b], d = t > s ? 1 : -1; return `<g class="edge${ends(M[i])}" data-e="${i}">${q.self ? `<path class="line" d="M${s} ${q.y}h18q${TURN} 0 ${TURN} ${TURN}q0 ${TURN} ${-TURN} ${TURN}h-11"/>${tip(s, q.y + 24, -1)}` : `<path class="line" d="M${s} ${q.y}H${t - d * 7}"/>${tip(t, q.y, d)}`}</g>`; }).join('');
   const middle = (q) => { const a = Math.min(q.a, q.b), b = Math.max(q.a, q.b), [l, g] = brink(a, b); return (x[a] + l + x[b] - g) / 2; };

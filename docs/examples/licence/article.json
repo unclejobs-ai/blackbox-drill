@@ -59,7 +59,7 @@
         "id": "liab",
         "title": "Liability",
         "lines": [
-          "authors are not liable"
+          "no claims on the authors"
         ],
         "tone": "out",
         "size": 46,
@@ -123,13 +123,13 @@
     },
     {
       "name": "Liability",
-      "claim": "Trouble is not on the authors",
+      "claim": "The authors are not liable",
       "focus": [
         "liab"
       ],
       "text": [
         "“IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.”",
-        "That covers claims arising from the software or its use. If this code causes trouble in your app, these words leave its authors out."
+        "That covers claims arising from the software or its use. If this code causes trouble in your app, you cannot hold them to it."
       ],
       "links": [
         {

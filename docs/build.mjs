@@ -46,12 +46,12 @@ fs.writeFileSync(path.join(here, 'index.html'), `<!doctype html><html lang="en">
 ${install('get')}
 <fieldset class="ask"><legend>Bring an app, a repo or a link. For example:</legend>${questions}</fieldset></div>
 <div class="board"><div class="switch"></div>${shown.map((e) => e.picture).join('')}</div></div>
-<p class="why">Every app you build with AI runs on parts you never had to learn, and each new one adds more. Blackbox Drill turns them back into things you know.</p>
+<p class="why">Every app you build with AI runs on parts you never had to learn, and each new one adds more. Blackbox Drill turns them into things you know.</p>
 <div class="scene"><figure class="ask-it"><div class="term"><i aria-hidden="true"></i><pre><span>$</span> npx skills add <b>unclejobs-ai/blackbox-drill</b>
 <span>$</span> claude
 <span>&gt;</span> An AI built this and I don’t know
   how it works. Blackbox.</pre></div><figcaption>Say it in your project, or with a link. It takes your agent several minutes, longer when there is something to run.${more.map((e) => ` It reads documents too: <a href="${e.folder}/">${e.question}</a>`).join('')}</figcaption></figure>
-<figure class="get-it"><a href="container/"><picture><source media="(max-width:820px)" srcset="page-phone.webp" width="750" height="1624"><img src="page.webp" width="1440" height="932" loading="lazy" alt="The finished article: What your app’s container stands on, beside its five layers, each as thick as it is heavy."></picture></a><figcaption>You get one HTML file that works offline, and the same map to edit in draw.io.</figcaption></figure></div>
+<figure class="get-it"><a href="container/"><picture><source media="(max-width:820px)" srcset="page-phone.webp" width="750" height="1908"><img src="page.webp" width="1440" height="932" loading="lazy" alt="The finished article: What your app’s container stands on, beside its five layers, each as thick as it is heavy."></picture></a><figcaption>You get one HTML file that works offline, and the same map to edit in draw.io.</figcaption></figure></div>
 <div class="part"><div class="part-map">${first.still}</div><div class="words">${first.words}<p class="more"><a href="${first.folder}/#${first.part}">Read “${first.question}”</a></p></div></div>
 <details class="hand"><summary>Install by hand</summary><p>Copy <a href="${REPO}/tree/main/skills/blackbox-drill">the skill’s folder</a> into the folder your agent reads. You need Node.js&nbsp;18 or&nbsp;later.</p><table><thead><tr><th scope="col">Agent</th><th scope="col">One project</th><th scope="col">Everywhere</th><th scope="col">Call it by name</th></tr></thead><tbody>${byHand}</tbody></table></details>
 </main>${copyScript}<script>${code()}const scenes=${data(Object.fromEntries(shown.map((e) => [e.folder, e.scene])))};</script>${script('front.js')}</html>`);

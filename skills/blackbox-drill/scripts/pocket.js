@@ -3,7 +3,7 @@
   let whole = false, held = false, read = 12 / 14; const box = () => svg.viewBox.baseVal; // 14 is the smallest type on a flat map
   const clip = (v, room, size) => Math.min(Math.max(0, v), Math.max(0, size - room)), slide = (left, top, behavior) => pan.scrollTo({ left, top, behavior });
   // In Turns the names of the parties stay in sight
-  const heads = svg.querySelector('.heads'), edge = () => { const more = svg.clientWidth - pan.clientWidth - pan.scrollLeft; pan.style.setProperty('--left', Math.min(18, pan.scrollLeft) + 'px'); pan.style.setProperty('--right', Math.max(0, Math.min(18, more)) + 'px'); };
+  const heads = svg.querySelector('.heads'), edge = () => { const more = svg.clientWidth - pan.clientWidth - pan.scrollLeft; pan.style.setProperty('--left', Math.min(18, pan.scrollLeft) + 'px'); pan.style.setProperty('--right', Math.max(0, Math.min(18, more)) + 'px'); pan.style.setProperty('--down', Math.max(0, Math.min(24, svg.clientHeight - pan.clientHeight - pan.scrollTop)) + 'px'); };
   pan.addEventListener('scroll', () => { edge(); if (!heads || !pan.classList.contains('window')) return; const d = Math.max(0, pan.scrollTop * box().width / svg.clientWidth + box().y + 10 - heads.dataset.y); heads.setAttribute('transform', `translate(0 ${d.toFixed(2)})`); heads.style.setProperty('--behind', Math.min(1, d / 40)); }, { passive: true });
   for (const e of ['pointerdown', 'wheel']) pan.addEventListener(e, () => { held = true; }, { passive: true });
   let wide = box().width; const roomy = () => wide * read <= pan.clientWidth + 1;

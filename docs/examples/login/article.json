@@ -39,5 +39,5 @@
   ],
   "end": "The whole map.",
   "summary": "The [[Password hash]] proves it is you, once. The site writes a [[Session]], your browser keeps its code in a [[Cookie]], and every [[Request]] shows it again.",
-  "source": "Read from a small login built for this: Node 26.15.1 with its own SQLite, nothing installed. The program curl played the browser. All values are from that run, and long codes are cut short."
+  "source": "Read from a small login app built for this: Node 26.15.1 with its own SQLite, nothing installed. The program curl played the browser. All values are from that run, and long codes are cut short."
 }

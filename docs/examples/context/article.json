@@ -6,7 +6,7 @@
     "alt": "What Claude Code had read at the start of a session, by size in tokens",
     "unit": "tokens",
     "nodes": [
-      { "id": "start", "kind": "window", "title": "Read at start", "lines": ["948.9k of 1m still free"], "size": 18100 },
+      { "id": "start", "kind": "window", "title": "Read at start", "lines": ["948.9k of 1M still free"], "size": 18100 },
       { "id": "sys", "title": "System prompt", "lines": ["Claude Code’s instructions"], "tone": "app", "size": 3100, "in": "start" },
       { "id": "tools", "title": "System tools", "lines": ["built in: read, edit, run"], "tone": "app", "size": 11100, "in": "start" },
       { "id": "md", "kind": "page", "title": "CLAUDE.md", "lines": ["the project’s rules"], "tone": "data", "size": 113, "in": "start" },
@@ -19,13 +19,13 @@
   },
   "chunks": [
     { "name": "Context window", "claim": "The room everything must fit in", "focus": ["start"],
-      "text": ["It is all the model can see at once, counted in tokens: small pieces of text. Here it holds 1m, and 948.9k is still free.", "Another 33k is set aside for summing up long sessions. Type `/context` to see your own."],
+      "text": ["It is all the model can see at once, counted in tokens: small pieces of text. Here it holds 1M, and 948.9k is still free.", "Another 33k is set aside for summing up long sessions. Type `/context` to see your own."],
       "links": [{ "label": "Explore the context window", "url": "https://code.claude.com/docs/en/context-window" }] },
     { "name": "System prompt", "claim": "Claude Code’s own instructions", "focus": ["sys"],
       "text": ["These come with the tool, not with your project. Here they take 3.1k tokens.", "You did not write them. Your `CLAUDE.md` comes after, as a separate message, so change that to steer your project."],
       "links": [{ "label": "What loads before you type", "url": "https://code.claude.com/docs/en/context-window" }] },
     { "name": "System tools", "claim": "How it can touch your project", "focus": ["tools"],
-      "text": ["These describe built-in abilities, such as `Read` and `Bash`. At 11.1k tokens, they are the biggest part here.", "Another 13.6k of them is marked deferred: held back, and not in the total. You can ask your agent which tools it has."],
+      "text": ["These describe built-in abilities, such as `Read` and `Bash`. At 11.1k tokens, they are the biggest part here.", "Another 13.6k tokens are marked deferred: held back, and not in the total. You can ask your agent which tools it has."],
       "links": [{ "label": "Tools reference", "url": "https://code.claude.com/docs/en/tools-reference" }] },
     { "name": "CLAUDE.md", "claim": "Your project’s standing rules", "focus": ["md"],
       "text": ["A plain file you write, read at the start of every session. The one in this sample has four rules and costs 113 tokens.", "Put facts there that should always hold. Type `/memory` to open it and see what loaded."],
@@ -37,7 +37,7 @@
       "text": ["The sample’s pantry server offers two tools. `/context` shows 0 tokens for each, because their full descriptions wait until needed.", "Their names are still read at the start. Type `/mcp` to see your servers."],
       "links": [{ "label": "MCP tool search", "url": "https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search" }] }
   ],
-  "end": "The whole start.",
+  "end": "The whole window.",
   "summary": "Your [[Context window]] starts with the [[System prompt]], [[System tools]] and your [[CLAUDE.md]], plus a list of [[Skills]]. An [[MCP]] server’s full tool descriptions wait outside until needed.",
   "source": "Read from one `/context` call in Claude Code 2.1.357 (claude-opus-5-6), in a sample project with personal settings and instructions left out, plus the linked docs. Sizes are its rounded estimates; 16 built-in skills is our sum of its list, and what Messages holds is not listed."
 }
