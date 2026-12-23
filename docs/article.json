@@ -1,210 +1,104 @@
 {
- "title": "How does my “Ask my PDFs” app actually answer?",
- "lede": "An AI that has never seen your PDF cannot know what is in it. This app finds the right pages on your Mac, hands them to an AI that also runs on your Mac, and turns its answer into page buttons you can click.",
+ "title": "How does my app answer from my PDFs, with page numbers?",
+ "lede": "A language model on its own has never read your garden handbook. This app pulls the text out of your PDF, hands it to a model running on your Mac along with your question, and turns the model's source numbers into page buttons.",
  "hero": {
-  "type": "fan",
-  "alt": "One handbook gives different answers and pages for different questions",
-  "from": "4 pages",
-  "note": "the sample handbook",
-  "to": [
+  "type": "scene",
+  "alt": "A question about plot cost, an answer with p.2 buttons, and page 2 of the handbook highlighted",
+  "caption": "Your screenshot. We follow the first question all the way through.",
+  "cols": [
+   1
+  ],
+  "things": [
    {
-    "when": "How much is a plot, and by when?",
-    "out": "$35 or $60, March 15 · p.2"
-   },
-   {
-    "when": "When should I water?",
-    "out": "before 10 a.m. or after 6 p.m. · p.3"
+    "id": "s",
+    "kind": "shot",
+    "alt": "The app: two answers with page buttons, and the handbook page beside them",
+    "at": [
+     1,
+     1
+    ],
+    "src": "screenshot.png",
+    "crop": [
+     280,
+     0,
+     1160,
+     580
+    ]
    }
   ]
  },
  "chunks": [
   {
-   "name": "Chunking",
-   "claim": "Your PDF is cut into small pieces",
-   "text": [
-    "The app pulls the selectable text out of each page and cuts it into pieces of at most 900 characters. This is chunking. A piece never crosses a page, so every piece has exactly one page number.",
-    "The sample pages are short, so each became one piece. A scanned page is only a picture, so there is nothing to cut. If the app misses something, first check that you can select that text in the PDF. The cutting is in `lib/chunk.mjs`."
-   ],
-   "figure": {
-    "type": "pairs",
-    "alt": "The four pieces made from the sample handbook",
-    "head": [
-     "Piece starts with",
-     "Characters",
-     "Page"
-    ],
-    "rows": [
-     [
-      "Harbor Street Community Garden",
-      "375",
-      "1"
-     ],
-     [
-      "Membership and fees",
-      "560",
-      "2"
-     ],
-     [
-      "Watering and tools",
-      "511",
-      "3"
-     ],
-     [
-      "Harvest and closing the season",
-      "437",
-      "4"
-     ]
-    ]
-   },
-   "links": [
-    {
-     "label": "Chunking strategies (Pinecone guide)",
-     "url": "https://www.pinecone.io/learn/chunking-strategies/",
-     "why": "Why pieces are cut, and other ways to cut them."
-    },
-    {
-     "label": "PDF.js",
-     "url": "https://mozilla.github.io/pdf.js/",
-     "why": "The library that reads and draws your PDFs."
-    }
-   ]
-  },
-  {
-   "name": "Embedding",
-   "claim": "Meaning, turned into numbers",
-   "text": [
-    "A small AI turns each piece into a list of 768 numbers, called an embedding. Your question gets its own list. Texts that mean similar things get lists that point in similar directions.",
-    "That is why “tidy up before winter” lands on page 4, which talks about clearing plants and covering soil. The scores are for comparing pages with each other. They are not percentages of being right."
-   ],
-   "figure": {
-    "type": "bars",
-    "alt": "How close each page is in meaning to the question about tidying up",
-    "items": [
-     {
-      "label": "page 1",
-      "value": 0.228,
-      "how": "welcome and contents"
-     },
-     {
-      "label": "page 2",
-      "value": 0.272,
-      "how": "fees"
-     },
-     {
-      "label": "page 3",
-      "value": 0.299,
-      "how": "watering and tools"
-     },
-     {
-      "label": "page 4",
-      "value": 0.459,
-      "how": "closest to “When must I tidy up before winter?”"
-     }
-    ]
-   },
-   "links": [
-    {
-     "label": "EmbeddingGemma",
-     "url": "https://ai.google.dev/gemma/docs/embeddinggemma",
-     "why": "The small AI this app uses to make the numbers."
-    },
-    {
-     "label": "How to phrase text for it",
-     "url": "https://ai.google.dev/gemma/docs/embeddinggemma/model_card",
-     "why": "Shows the task: search result | query: opening used in lib/search.mjs."
-    }
-   ]
-  },
-  {
-   "name": "Hybrid search",
-   "claim": "Match words and meaning together",
-   "text": [
-    "The app searches twice: once for your exact words and once by meaning. It then merges the two ranked lists, so a piece that does well in both rises. That is hybrid search.",
-    "Asking “How much does a plot cost?” by words alone finds only page 1, which says “what it costs”. The fees are on page 2, which never says “plot” or “cost”. Meaning brings page 2 in. If the meaning half is switched off, only word matching is left."
-   ],
-   "figure": {
-    "type": "swap",
-    "alt": "Words alone find page 1; words plus meaning find page 1 then page 2 and more",
-    "before": {
-     "label": "Exact words only finds",
-     "lines": [
-      "page 1"
-     ]
-    },
-    "after": {
-     "label": "Words + meaning finds, best first",
-     "lines": [
-      "1 2 4 3"
-     ]
-    }
-   },
-   "links": [
-    {
-     "label": "SQLite FTS5",
-     "url": "https://www.sqlite.org/fts5.html",
-     "why": "The word search built into the database file that holds your pieces."
-    },
-    {
-     "label": "Reciprocal rank fusion (paper)",
-     "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
-     "why": "The merging rule used at line 27 of lib/search.mjs."
-    }
-   ]
-  },
-  {
-   "name": "RAG",
-   "claim": "Hand the AI the pages, then ask",
-   "text": [
-    "The AI that writes answers was not trained on your files. So the app pastes numbered passages in front of your question and tells it to answer only from them. This is RAG. It writes `[2]`, and the app turns that into a `p.2` button.",
-    "A small library, up to 20,000 characters, skips the search and sends **everything**. The sample is that small. So its yellow highlight marks what was sent, not the exact sentence used.",
-    "The citation number is the AI’s choice. Click through before you rely on an answer."
-   ],
-   "figure": {
-    "type": "file",
-    "alt": "The instructions and message the app sends",
-    "name": "lib/answer.mjs (lines 6, 8, 43)",
-    "lines": [
-     "- After every claim, cite the source it came from as [n]",
-     "- If the sources do not contain the answer, say that you",
-     "  couldn't find it in the PDFs. Do not use outside knowledge.",
-     "…",
-     "content: `Sources:\\n\\n${context}\\n\\nQuestion: ${question}`"
-    ],
-    "hot": [
-     4
-    ]
-   },
-   "links": [
-    {
-     "label": "The RAG paper",
-     "url": "https://arxiv.org/abs/2005.11401",
-     "why": "Where the name comes from. This app uses a much simpler form of the idea."
-    }
-   ]
-  },
-  {
    "name": "Ollama",
-   "claim": "The program that runs the AI here",
+   "claim": "What runs the AI on your Mac",
    "text": [
-    "Ollama is a program that runs AI on your own computer. The app starts a private copy and sends it the passages. The answer comes back a few letters at a time, so you watch it being typed.",
-    "Your copy is **not ready to chat**. The README says the AI files are already in `.local/models`, but that folder is not there. `npm run setup` would download about 17 GB, so I did not run it."
+    "Ollama is a free program that runs language models on your own computer. Your app starts a private copy of it and talks to it at `127.0.0.1:11535`, an address that only reaches your Mac. The model it asks for is `gemma4:26b`.",
+    "The answer comes back in small pieces, which is why you see it being written. **Check this now:** the README says the models are in `.local/models`, but that folder is not in this copy. `npm run setup` would download them (the README says about 17 GB)."
    ],
    "figure": {
-    "type": "nest",
-    "alt": "Ollama sits on your Mac and runs two AI files",
-    "items": [
+    "type": "scene",
+    "alt": "The browser asks the app, the app asks Ollama, all on one Mac",
+    "cols": [
+     1,
+     1,
+     1
+    ],
+    "things": [
      {
-      "name": "your Mac",
-      "note": "the app is at 127.0.0.1:3210"
+      "id": "q",
+      "kind": "say",
+      "at": [
+       1,
+       1
+      ],
+      "label": "You type",
+      "text": "How much does a plot cost…?"
      },
      {
-      "name": "Ollama",
-      "note": "private copy at 127.0.0.1:11535"
+      "id": "app",
+      "kind": "box",
+      "at": [
+       2,
+       1
+      ],
+      "title": "Your app",
+      "lines": [
+       "port 3210"
+      ]
      },
      {
-      "name": "gemma4:26b",
-      "note": "writes the answers · missing from this folder",
+      "id": "o",
+      "kind": "box",
+      "at": [
+       3,
+       1
+      ],
+      "title": "==Ollama==",
+      "lines": [
+       "gemma4:26b · 11535"
+      ],
+      "focus": true
+     }
+    ],
+    "links": [
+     {
+      "from": "q",
+      "to": "app"
+     },
+     {
+      "from": "app",
+      "to": "o",
       "hot": true
+     }
+    ],
+    "zones": [
+     {
+      "label": "Your Mac",
+      "around": [
+       "q",
+       "app",
+       "o"
+      ]
      }
     ]
    },
@@ -212,37 +106,381 @@
     {
      "label": "Ollama chat API",
      "url": "https://docs.ollama.com/api/chat",
-     "why": "The request made in lib/ollama.mjs."
+     "why": "The exact request your app sends, in `lib/ollama.mjs` lines 24 to 28."
+    }
+   ]
+  },
+  {
+   "name": "pdf.js",
+   "claim": "How a PDF turns into text",
+   "text": [
+    "A PDF is mainly a layout for drawing a page. pdf.js, a library from Mozilla, reads out the words one page at a time, so the app always knows which page a sentence came from. It also draws the page you see on the right (`lib/pdf.mjs`, `PageViewer.js`).",
+    "The yellow marks show **all the text the app had saved for that passage**, not the sentence that answered you. Here a passage is the whole page. A scanned PDF is only pictures, so there are no words to read and the app refuses it."
+   ],
+   "figure": {
+    "type": "scene",
+    "alt": "Page 2 of the handbook becomes plain text labelled page 2",
+    "cols": [
+     1,
+     1
+    ],
+    "things": [
+     {
+      "id": "p",
+      "kind": "shot",
+      "alt": "The app: two answers with page buttons, and the handbook page beside them",
+      "at": [
+       1,
+       1
+      ],
+      "label": "The PDF page",
+      "src": "screenshot.png",
+      "crop": [
+       975,
+       110,
+       410,
+       320
+      ]
+     },
+     {
+      "id": "t",
+      "kind": "code",
+      "at": [
+       2,
+       1
+      ],
+      "label": "Saved as text, page 2",
+      "lines": [
+       "Membership and fees",
+       "…",
+       "close on March 15. Beds are assigned",
+       "…",
+       "Half bed (4 × 4 ft) $35",
+       "Full bed (4 × 8 ft) $60"
+      ],
+      "hot": [
+       2,
+       4,
+       5
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "p",
+      "to": "t",
+      "label": "pdf.js"
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "PDF.js",
+     "url": "https://mozilla.github.io/pdf.js/",
+     "why": "The official page of the library that reads and draws your PDFs."
+    }
+   ]
+  },
+  {
+   "name": "RAG",
+   "claim": "Why it can answer, and say p.2",
+   "text": [
+    "RAG means: fetch text first, then have the model answer from it. The model learns nothing from your PDF. Each time you ask, the app pastes pages into the message, numbers them `[1]`, `[2]`…, and tells the model to use only those and cite the number.",
+    "The app then turns `[2]` into the `p.2` button. It removes numbers that don't exist, but **it does not check that the page really says it**, so click through when it matters. Your handbook is small (1,883 characters), so all four pages are sent and nothing is searched; searching starts above 20,000."
+   ],
+   "figure": {
+    "type": "scene",
+    "alt": "All four pages and the question go to the model; its number 2 becomes the button p.2",
+    "cols": [
+     1.4,
+     1
+    ],
+    "things": [
+     {
+      "id": "m",
+      "kind": "code",
+      "at": [
+       1,
+       1,
+       1,
+       2
+      ],
+      "label": "What the app really sends",
+      "lines": [
+       "Sources:",
+       "[1] garden-handbook.pdf, page 1 …",
+       "[2] garden-handbook.pdf, page 2",
+       "…close on March 15. …",
+       "[3] garden-handbook.pdf, page 3 …",
+       "[4] garden-handbook.pdf, page 4 …",
+       "Question: How much does a plot cost, …"
+      ],
+      "hot": [
+       2,
+       3
+      ]
+     },
+     {
+      "id": "o",
+      "kind": "box",
+      "at": [
+       2,
+       1
+      ],
+      "title": "Model",
+      "lines": [
+       "told to cite as [n]"
+      ]
+     },
+     {
+      "id": "a",
+      "kind": "say",
+      "at": [
+       2,
+       2
+      ],
+      "label": "On your screen",
+      "text": "…is March 15 ==p.2=="
+     }
+    ],
+    "links": [
+     {
+      "from": "m",
+      "to": "o"
+     },
+     {
+      "from": "o",
+      "to": "a",
+      "label": "[2]",
+      "hot": true
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "The RAG paper",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "why": "Where the name Retrieval-Augmented Generation comes from. Your app's version is much simpler: see `lib/answer.mjs` lines 4 to 45."
+    }
+   ]
+  },
+  {
+   "name": "embedding",
+   "claim": "Finding text by meaning",
+   "text": [
+    "An embedding is a list of numbers that stands for the meaning of a text. Texts that mean similar things get similar numbers. A second small model, `embeddinggemma`, makes one for every passage when you add a PDF.",
+    "For a big library, your question gets numbers too, and the closest passages are picked. That way \"deadline\" can find \"applications close\". With your handbook alone, these numbers are saved but not used by the chat."
+   ],
+   "figure": {
+    "type": "scene",
+    "alt": "A question with the word deadline is matched by meaning to a sentence that says close",
+    "cols": [
+     1,
+     0.9,
+     1
+    ],
+    "things": [
+     {
+      "id": "q",
+      "kind": "say",
+      "at": [
+       1,
+       1
+      ],
+      "label": "Your words",
+      "text": "when is the ==deadline== to apply?"
+     },
+     {
+      "id": "e",
+      "kind": "box",
+      "at": [
+       2,
+       1
+      ],
+      "title": "embeddinggemma",
+      "lines": [
+       "text → numbers"
+      ],
+      "focus": true
+     },
+     {
+      "id": "r",
+      "kind": "list",
+      "at": [
+       3,
+       1
+      ],
+      "label": "Closest meaning (illustration)",
+      "rows": [
+       "Applications… ==close on March 15==",
+       "Mint, bamboo and horseradish…"
+      ],
+      "hot": [
+       0
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "q",
+      "to": "e"
+     },
+     {
+      "from": "e",
+      "to": "r.0",
+      "hot": true
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "Ollama: embeddings",
+     "url": "https://docs.ollama.com/capabilities/embeddings",
+     "why": "What the numbers are and how they are compared. Yours are compared in `lib/search.mjs` lines 16 to 39."
     },
     {
-     "label": "gemma4:26b",
-     "url": "https://ollama.com/library/gemma4:26b",
-     "why": "The writing AI and its download size."
+     "label": "EmbeddingGemma",
+     "url": "https://ai.google.dev/gemma/docs/embeddinggemma",
+     "why": "Google's page for the model your app uses."
+    }
+   ]
+  },
+  {
+   "name": "FTS5",
+   "claim": "Finding the exact words",
+   "text": [
+    "FTS5 is the word search built into SQLite, the database that keeps your library in one file, `data/library.db`. It matches letters, so it is good for names and codes, and blind to meaning. Page 2 is found for your question only because it says \"apply\": it has neither \"cost\" nor \"deadline\".",
+    "Your app merges this list with the meaning list, and passages high on either one win. If Ollama is off, search quietly uses words only."
+   ],
+   "figure": {
+    "type": "scene",
+    "alt": "Five words from the question are searched; pages 1 and 2 match",
+    "cols": [
+     1.2,
+     1
+    ],
+    "things": [
+     {
+      "id": "w",
+      "kind": "code",
+      "at": [
+       1,
+       1
+      ],
+      "label": "Words kept from your question",
+      "lines": [
+       "\"much\" OR \"plot\" OR \"cost\"",
+       "OR \"deadline\" OR \"apply\""
+      ],
+      "hot": [
+       1
+      ]
+     },
+     {
+      "id": "r",
+      "kind": "list",
+      "at": [
+       2,
+       1
+      ],
+      "label": "Real result, words only",
+      "rows": [
+       "page 1: “what it costs”",
+       "page 2: “may ==apply==”"
+      ],
+      "hot": [
+       1
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "w",
+      "to": "r.1",
+      "hot": true
+     }
+    ]
+   },
+   "links": [
+    {
+     "label": "SQLite FTS5",
+     "url": "https://sqlite.org/fts5.html",
+     "why": "Official docs. Section 4.3.4 covers the three-letter matching your app picked (`lib/db.mjs` line 24)."
     }
    ]
   },
   {
    "name": "MCP",
-   "claim": "Your coding agent can search too",
+   "claim": "Letting your coding agent look in",
    "text": [
-    "MCP is a shared way to plug tools into AI apps. This project offers three: list the PDFs, search them, and read one page. Claude Code finds them through the `.mcp.json` file when you open it in this folder.",
-    "Try asking it: “Search my PDFs for the fees and cite the page.” Whatever it reads is sent to the AI your agent uses, which may be in the cloud. The web app’s own chat stays on your Mac."
+    "MCP is a shared way to plug tools into AI apps. `mcp/server.mjs` offers three: list the PDFs, search them, read a page. In Claude Code, open this folder and approve `ask-my-pdfs`, then ask about your handbook.",
+    "This path does not use your local chat model. **Whatever your agent reads goes to the model that agent uses, which may be in the cloud.** Keep that in mind for private PDFs."
    ],
    "figure": {
-    "type": "terminal",
-    "alt": "The three tools and a search result with the meaning search switched off",
-    "lines": [
+    "type": "scene",
+    "alt": "A coding agent calls search_pdfs and gets page 2 back",
+    "cols": [
+     1,
+     1,
+     1.2
+    ],
+    "things": [
      {
-      "out": "tools: list_pdfs, search_pdfs, read_pdf_page"
+      "id": "ag",
+      "kind": "box",
+      "at": [
+       1,
+       1
+      ],
+      "title": "Coding agent",
+      "lines": [
+       "maybe a cloud model"
+      ]
      },
      {
-      "in": "search_pdfs  “How much does a plot cost?”"
+      "id": "s",
+      "kind": "list",
+      "at": [
+       2,
+       1
+      ],
+      "label": "MCP tools",
+      "rows": [
+       "list_pdfs",
+       "search_pdfs",
+       "read_pdf_page"
+      ],
+      "hot": [
+       1
+      ]
      },
      {
-      "hot": "(Keyword matches only: start the app with `npm start` for semantic search.)"
+      "id": "out",
+      "kind": "code",
+      "at": [
+       3,
+       1
+      ],
+      "label": "What it got back",
+      "lines": [
+       "--- garden-handbook.pdf, page 2",
+       "…",
+       "close on March 15. Beds are …"
+      ],
+      "hot": [
+       0
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "ag",
+      "to": "s.1",
+      "hot": true
      },
      {
-      "out": "--- garden-handbook.pdf, page 1"
+      "from": "s",
+      "to": "out"
      }
     ]
    },
@@ -250,33 +488,23 @@
     {
      "label": "What is MCP?",
      "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
-     "why": "The standard itself."
-    },
-    {
-     "label": "MCP in Claude Code",
-     "url": "https://code.claude.com/docs/en/mcp",
-     "why": "How .mcp.json is picked up and approved."
+     "why": "The official introduction. Your setup for it is the small file `.mcp.json`."
     }
    ]
   }
  ],
- "summary": "Your PDF goes through [[Chunking]], each piece gets an [[Embedding]], and [[Hybrid search]] picks pieces for your question (or takes them all if the library is small). That is the finding half of [[RAG]]; [[Ollama]] runs the AI that writes the answer, and [[MCP]] lets your coding agent use the same search.",
+ "summary": "[[pdf.js]] reads your pages, and [[RAG]] hands them to a model that [[Ollama]] runs on your Mac, which is how you get `p.2`. When there is too much to hand over, [[embedding]] and [[FTS5]] pick the passages, and [[MCP]] lets a coding agent search the same library.",
  "more": [
   {
-   "label": "Ollama embeddings",
+   "label": "PDF.js examples",
+   "url": "https://mozilla.github.io/pdf.js/examples/",
+   "why": "Draw a PDF page yourself in a few lines."
+  },
+  {
+   "label": "Ollama: embeddings",
    "url": "https://docs.ollama.com/capabilities/embeddings",
-   "why": "Make embeddings yourself with one request."
-  },
-  {
-   "label": "Ollama FAQ",
-   "url": "https://docs.ollama.com/faq",
-   "why": "Where AI files are kept and how to change settings."
-  },
-  {
-   "label": "SQLite FTS5 trigram",
-   "url": "https://www.sqlite.org/fts5.html#the_trigram_tokenizer",
-   "why": "Why matching works on runs of three letters."
+   "why": "Try search by meaning on your own text."
   }
  ],
- "source": "Read the app’s code (Next.js 16.5.3, PDF.js 6.5.438, MCP SDK 1.32.3). Ran its 6 tests (all passed), and indexed, searched and tried the search tools on the sample in a separate folder, using an embeddinggemma already in your own Ollama. The writing AI is not installed, so no chat was run: the answers at the top come from the project’s `screenshot.png`."
+ "source": "I read this app's code (Next.js 16.5.3, pdf.js 6.5.438, MCP SDK 1.32.3) and ran its 6 tests, the text extraction, the word search, the MCP server, and the chat code against a stand-in that only recorded the request. No model was run or downloaded, so the answers come from your screenshot, and search by meaning was read in the code but not tried."
 }

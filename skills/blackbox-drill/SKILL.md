@@ -1,6 +1,6 @@
 ---
 name: blackbox-drill
-description: "Write a clear, good-looking article that explains how a thing works, so that nothing in it is a black box for the user any more. One coloured panel per idea: its real name, plain words, the real thing shown, and links to the official page and the exact code. For people who ship with AI and end up with tools, libraries, protocols, models, skills and terms they cannot explain. Works on something AI built for them, a repo, a tool, a product, an article or a concept. Use whenever they say they do not know how something works, that an AI made it, ask what it is made of, send a link they do not understand, or say blackbox. Not for quick factual questions or for fixing the thing."
+description: "Write a clear, good-looking article that explains how a thing works, so that nothing in it is a black box for the user any more. One picture per idea, drawn from the real thing, with its real name, plain words, and links to the official page and the exact code. For people who ship with AI and end up with tools, libraries, protocols, models, skills and terms they cannot explain. Works on something AI built for them, a repo, a tool, a product, an article or a concept. Use whenever they say they do not know how something works, that an AI made it, ask what it is made of, send a link they do not understand, or say blackbox. Not for quick factual questions or for fixing the thing."
 license: MIT
 compatibility: Needs Node.js 18 or later.
 ---
@@ -31,7 +31,7 @@ It makes `article.html` beside it: one file, no network needed. If something is 
 
 - `title`: a question or a statement they would really say.
 - `lede`: 2 or 3 sentences. The trouble without this thing, then what it does.
-- `hero`: one figure that shows what it is good for, with real values.
+- `hero`: the figure that shows the thing at work. If it has a screen, a real screenshot, cropped to the part that matters. If not, one real use of it with its real result.
 - `chunks`: each has `name`, `claim`, `text`, `figure`, `links`.
 - `summary`: one or two sentences that use every name, written as `[[name]]`. By now they can read it.
 - `more`: 2 or 3 links for reading on.
@@ -44,28 +44,52 @@ A chunk stands on its own:
 - `claim`: what it explains, in everyday words, about 30 letters.
 - `text`: 2 or 3 short paragraphs of 2 or 3 sentences. What it is, how it works here, and what they can do with that: what to check, what to type, where they have met it already.
 - One new word per chunk, its `name`. If a second one is truly needed, it gets its own chunk before this one. Otherwise say it in plain words or leave it to the link. Abbreviations, option names, function names and formulas count as new words. Someone who knows nothing must be able to read the chunk once and tell a friend what it said.
-- `figure`: the thing itself, not a diagram of it. It adds something the text does not say.
-- `links`: 1 or 2, each `{label, url, why}`. The official page first, then the exact line of code or section. `why` says what they find there. For code that is only on their machine, name the file and line in `text` or in a `file` figure.
+- `figure`: comes first on the page, large, so it has to carry the idea alone. See below.
+- `links`: 1 or 2, each `{label, url, why}`. The official page first, then the exact line of code or section. `why` says what they find there. For code that is only on their machine, name the file and line in `text` or in a `code` thing.
 
 Marks in text: `` `code` ``, `**strong**`, `[label](https://…)`. Write in the user's language, the way a friend who knows it would talk. Short sentences, no invented comparisons.
 
 ### Figures
 
-Every one has `type` and `alt`. Pick the one the idea asks for. Two of the same type never follow each other.
+People look at the picture before they read. Draw what happens to one real example, with its real words and values: the page that gets cut, the question that comes in, the line that decides. Use the same example in every figure. A row of boxes with names in them explains nothing, and neither does a table.
 
-- `fan`, one input and different results: `from`, `note`, `to: [{when, out}]`. `from` and `out` under 20 letters.
-- `swap`, before and after: `before: {label, lines}`, `after: {label, lines}`. The after is set very large: a few letters, and clear on its own.
-- `terminal`, what they type and see: `lines: [{at, in} | {out} | {hot}]`. `at` is the folder, `hot` the line that matters.
-- `file`, a real excerpt: `name`, `lines`, `hot: [line numbers from 0]`.
-- `pairs`, a small table: `head`, `rows`.
-- `bars`, amounts compared: `items: [{label, value, show, how}]`.
-- `nest`, things inside things: `items: [{name, note, hot}]`, outermost first.
-- `line`, a value over time: `points: [[x, y], …]`, `marks: [{at: index, label}]`, `x`, `y` (axis names). At most 2 marks, each true of that very point.
+Say who sees or does what, and mark one path through it. Everything else stays grey. Yellow means "follow this": use it once or twice per figure, for the same thing on both sides of an arrow.
+
+Every figure has `type`, `alt` and, if it needs one, a short `caption`.
+
+**`scene`**: things on a grid, with arrows. The script draws the arrows and fits the screen.
+
+```json
+{ "type": "scene", "alt": "The letter gets a stamp and goes into the right bag", "cols": [1.2, 0.8, 1],
+  "things": [
+    { "id": "in", "kind": "page", "at": [1, 1], "label": "What you drop in", "title": "Letter", "lines": ["To: Mina Park", "12 Hill Road, 04524 Seoul"], "hot": [1] },
+    { "id": "read", "kind": "box", "at": [2, 1], "title": "Sorter", "lines": ["reads only the code"], "focus": true },
+    { "id": "bags", "kind": "list", "at": [3, 1], "label": "Bags", "rows": ["03 Jongno", "04 Jung-gu", "05 Gwangjin"], "hot": [1] } ],
+  "links": [ { "from": "in", "to": "read" }, { "from": "read", "to": "bags.1", "hot": true } ] }
+```
+
+- `at`: `[column, row]`, or `[column, row, columns wide, rows high]`. `cols`: how wide each column is, compared with the others. Two to four columns, one to three rows, at most seven things. `label`: a small line above the thing.
+- `page`: a sheet of paper with real text on it. `title`, `lines` (3 to 6 short ones), `hot: [line numbers from 0]`, `behind: true` for a stack. The line `---` is a cut.
+- `say`: a speech bubble, for what a person or an AI writes. `text`.
+- `list`: rows of which one matters. `rows` (2 to 5), `hot`. An arrow can point at one row: `bags.1`.
+- `code`: a real excerpt or terminal output. `lines` (up to 8, each under 50 letters), `hot`.
+- `box`: a program, a person or a place. `title`, `lines` (one short one), `focus: true` for the one this chunk is about, `off: true` for something that is missing or not used.
+- `shot`: a real screenshot, saved next to the article. `src`, `alt`, `crop: [x, y, width, height]` in pixels. Cut at an empty spot, never through a line of text.
+- `links`: `from`, `to`, `label` (one or two words), `hot`, `no: true` for a way that is blocked. Arrows go right or down and never cross a thing.
+- `zones`: `[{label, around: [ids]}]` draws a dashed line around things that share a place, such as one computer.
+- Inside any text, `==words==` marks them yellow.
+
+**`scale`**: where a few things fall between two ends. `low`, `high`, `items: [{label, note, value, show, focus}]`, at most 5.
+
+**`plot`**: a value over time. `points: [[x, y], …]`, `x`, `y` (axis names), `marks: [{at: index, label}]`, at most 2, each true of that very point.
+
+At least two different kinds of thing in a scene, and no two figures in a row built the same way.
 
 ## 4. Check, then hand it over
 
 - Open every link. It must load and say what you claim.
 - Compare every number and quoted line with where it came from.
-- Look at the page, as a screenshot if you can. Read it aloud once and rewrite what nobody would say.
+- Take a screenshot of the page and look at every figure at full size. Is it clear without the text? Does an arrow cross something, is a word cut, is one side empty? Then fix it and look again.
+- Read the text aloud once and rewrite what nobody would say.
 
 Reply with one sentence about what they will know after reading, and the path to `article.html`. Say what you could not check. If they ask about something in it, answer, and put the answer into the article so it holds next time.

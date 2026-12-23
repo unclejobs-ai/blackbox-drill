@@ -4,7 +4,7 @@
 
 An agent skill that reads the real thing and writes you an article about it. When you finish reading, nothing in it is a black box.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/article-dark.png"><img src="docs/article-light.png" width="860" alt="The article “How does my Ask my PDFs app actually answer?”, with its first panel, Chunking: plain text on the left and a table of the four real pieces on the right."></picture></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/article-dark.png"><img src="docs/article-light.png" width="860" alt="The article “How does my app answer from my PDFs, with page numbers?” The app’s own screenshot shows an answer with a p.2 button and page 2 beside it."></picture></a>
 
 [Read this article](https://unclejobs-ai.github.io/blackbox-drill/). An AI built the app from one paragraph. An agent with this skill wrote the article about it.
 
@@ -45,11 +45,11 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 
 You ship with AI, and it works. Under it sit a framework, a protocol, a model server, a dozen words you nod at. Addy Osmani calls the gap [comprehension debt](https://addyosmani.com/blog/comprehension-debt/): how much exists in your system, minus how much of it anyone understands.
 
-The article closes it one idea at a time. Each idea has its own panel:
+The article closes it one idea at a time. Each idea starts with a picture:
 
 - **Its real name**, so you can search for it and use it in a prompt.
-- **What it does here**, in plain words, with one new word per panel.
-- **The real thing**: the lines from the file, what the terminal printed, the numbers side by side.
+- **A picture of what happens**, drawn from the real thing: your page, your question, the line that decides. One yellow path to follow.
+- **What it does here**, in plain words, one new word at a time.
 - **Links** to the official page and, when the code is public, the exact lines.
 
 It ends with a sentence that uses every name. By then you can read it.
