@@ -23,6 +23,9 @@ try {
   browser('set', 'media', 'light', 'reduced-motion');
   for (const size of [[375, 812], [390, 844]]) { browser('set', 'viewport', ...size.map(String)); for (const page of ['', ...ARTICLES]) { open(page); sideways(`/${page} at ${size[0]}`); }
     for (const depth of ['part', 'place', 'function', 'reason']) { open('pdf', '#/search/' + depth); sideways(`/pdf ${depth} at ${size[0]}`); } }
+  // In a phone's bar the way up and the actions never lie on each other, whatever has been settled
+  for (const size of [[375, 812], [390, 844]]) { browser('set', 'viewport', ...size.map(String)); open('pdf'); ask(`localStorage.setItem('blackbox: ' + document.title, JSON.stringify({ open: {}, got: { pdfjs: 1 } })); return 1;`);
+    for (const depth of ['part', 'place', 'function', 'reason']) { open('pdf', '#/search/' + depth); const [end, start] = ask(`return [document.querySelector('.dr-gauge [aria-current]').parentNode.getBoundingClientRect().right, document.querySelector('.dr-level.dr-now .dr-acts button, .dr-level.dr-now .dr-acts a').getBoundingClientRect().left];`); if (end > start) fails.push(`/pdf ${depth} at ${size[0]}: the bar's two sides overlap by ${end - start} px`); } ask('localStorage.clear(); return 1;'); }
   for (const [w, h] of [[1440, 932], [375, 812]]) { browser('set', 'viewport', `${w}`, `${h}`); for (const page of ['', ...ARTICLES]) { open(page); each(page, (q) => { for (const look of ['Flat', '3D']) { press(look); const at = `/${page}${q} ${look} at ${w}`; walk(at); if (w === 375) { ask('scrollTo(0, 0); return 1;'); press('Whole map'); words(at + ', whole map'); sideways(at + ', whole map'); press('Whole map'); } } }); } }
 } finally { browser('close'); }
 assert.deepEqual(fails, []); console.log('pages checked');
