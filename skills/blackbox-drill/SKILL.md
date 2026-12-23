@@ -48,7 +48,7 @@ A sitting is 10 to 15 minutes. They can stop at any box and come back. If they o
 - `what`: at most 120 letters, at the top of the page and in your first message. The trouble someone has without this thing, then what it does about it: "A real mail would go out on every test. This sends a pretend one." Someone who has never heard of it must say "ah, that" after reading it. Never "a testing utility".
 - `look`: optional, a png, jpg or webp of the thing under `root`. If it has a screen, take a screenshot and save it in the drill folder: it becomes the top layer. Its top left corner shows best. If it has no screen, such as a library or a command, make a small square picture of real use with its real output. An empty top layer tells them nothing.
 - `start`: everything they have said about how it was made, word for word. Leave out the request for a drill.
-- `layers`: from what is closest to the screen down to what everything rests on.
+- `layers`: in the order the story happens, the same order the picture is read in. The first one is where it starts. Only a thing that has no story goes from what they see down to what it rests on.
 - `job`: what they see this part do, at most 34 letters, in words a child knows: "Answers without the internet". This is all a black layer shows. Never an expert word, and never how it works, because that is the answer. Say it the way people talk in their language: read it aloud, and if nobody would say it to a friend, say it again.
 - `name`: shown once the box opens. What an expert calls it, at most 22 letters, so they can search for it and use it in a prompt. If the part has a name of its own here, that is the name and the general word is the kind: `MyGo`, Framework. `Splash`, Model server. `kind`: what sort of thing it is, in a word or two.
 - `ask`: the question, at most 130 letters. Start from something they have seen the thing do, and ask what must be behind it: "The answer comes without a cloud service. So who is answering?" Never "What is vLLM?", never "name the three parts", and never about a file they have not seen. Do not put the name of the layer in it.
@@ -69,7 +69,7 @@ If a save is refused, make the same change to `drill.json` with your file tool a
 ## 2. Ask
 
 - One question, then stop. Nothing after the question mark: no hint, no options, no reason you are asking.
-- Go from the top down, unless they pick a layer. Each answer should make the next one easier to guess.
+- Go in the order of the layers, unless they pick one. Each answer should make the next one easier to guess.
 - Start from what they have seen or done with this thing, and ask what must be behind it. They do not need the word. "Some program on my Mac must be running the model" is a full answer about a model server.
 - A black box has no name yet. Do not say the expert name, on the map or in a sentence, until they have described the thing or you explain it. The name is what they get for the answer. Check that the question does not contain the answer.
 - Never send them away to look something up. If it can be run, run it yourself after they have guessed.

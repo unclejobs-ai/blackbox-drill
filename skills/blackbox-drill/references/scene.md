@@ -14,7 +14,7 @@ If the picture only shows a path with stops on it, you have drawn the code and n
 ## Hold it together
 
 - No part floats. Every one is touched by the story: something reaches it, and something leaves it or stays in it.
-- If you show cases, follow each of them to its own end. A part that serves all of them has to touch all of them.
+- If you show cases, follow each of them to its own end. A part that serves all of them has to touch all of them. A reader must be able to put a finger on one start and arrive at its own ending. Lines that merge into one and split again lose that: keep them apart, or follow one case in full and show the others only as a start and an ending.
 - Few and large. The biggest shape is the heart of the thing. Fill the canvas from edge to edge and keep the gaps even.
 - Line things up: shared left edges, shared centres, one direction to read in. Words that matter are 22 or larger, and a word belongs to the shape it touches.
 

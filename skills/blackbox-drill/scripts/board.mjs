@@ -155,7 +155,8 @@ save('board.svg', scene
 const png = spawnSync('rsvg-convert', ['-z', '2', path.join(dir, 'board.svg'), '-o', path.join(dir, 'board.png')]).status === 0; // optional: without it the report links the SVG
 
 // ---- the page: pull a layer out, guess, open it. Guesses made on the page stay in that browser
-const data = layers.map((p) => ({ name: p.name, kind: p.kind, job: p.job, ask: p.ask, is: p.is, here: p.here, without: p.without, where: p.where, quote: p.quote, open: isOpen(p), said: p.knew ?? '', trail: (p.trail ?? []).map(({ q, a, is, truth }) => ({ q, a, is, truth })), ...(p.parts && { inside: p.inside, parts: p.parts.map(({ name, by, does, code, where }) => ({ name, by, does, code, where })) }) }));
+const plain = (t) => t.replace(/`/g, ''); // the page shows text, not Markdown
+const data = layers.map((p) => ({ name: p.name, kind: p.kind, job: plain(p.job), ask: plain(p.ask), is: plain(p.is), here: plain(p.here), without: plain(p.without), where: p.where, quote: p.quote, open: isOpen(p), said: p.knew ?? '', trail: (p.trail ?? []).map(({ q, a, is, truth }) => ({ q, a, is, truth })), ...(p.parts && { inside: p.inside, parts: p.parts.map(({ name, by, does, code, where }) => ({ name, by, does, code, where })) }) }));
 const css = `:root{color-scheme:light dark;--bg:#E6EAEE;--ink:#0B0E12;--soft:#56606B;--field:#fff;--edge:#8C98A4;--code:#D6DEE6;--blue:#1F4FE0;--press:#0B0E12;--on:#fff;--rim:#3A424D}@media(prefers-color-scheme:dark){:root{--bg:#2D343C;--ink:#F4F6F8;--soft:#B4BEC9;--field:#1E2329;--edge:#75818D;--code:#1E2329;--blue:#9DBBFF;--press:#F4F6F8;--on:#0B0E12;--rim:#5B6673}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:${sans};-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;${/[\uac00-\ud7a3]/.test(title + layers[0].ask) ? 'word-break:keep-all' : ''}}
 main{width:min(1360px,100% - 48px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:40px;align-items:start}
@@ -197,7 +198,7 @@ $$('.part').forEach(e=>{const i=+e.parentNode.dataset.in,k=+e.dataset.p,n=L[i].p
 $('#back').onclick=()=>pick(on);addEventListener('keydown',(e)=>{if(e.key==='Escape'&&part>=0)pick(on)});addEventListener('hashchange',()=>{read();draw()});
 read();draw();requestAnimationFrame(()=>setTimeout(()=>svg.classList.remove('together'),350));`;
 const put = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-const slots = { DATA: data, KO: korean, SCENE: !!scene, WHAT: drill.what, NAME: title, START: drill.start, RETOLD: drill.retold ?? '' }; // one pass, so the same words inside someone's code stay as they are
+const slots = { DATA: data, KO: korean, SCENE: !!scene, WHAT: plain(drill.what), NAME: title, START: drill.start, RETOLD: drill.retold ?? '' }; // one pass, so the same words inside someone's code stay as they are
 save('board.html', `<!doctype html><html lang="${say2('en', 'ko')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>${esc(title)}, taken apart</title><style>${css}</style><main><svg class="${scene ? '' : 'together'}" viewBox="0 0 960 ${VIEW.toFixed(0)}" role="group" aria-label="The layers of ${esc(title)}"><g id="stack">${stack}</g>${layers.map((p, i) => (p.parts && !scene ? insideOf(p, i) : '')).join('')}</svg><div class="side"><div class="head"><button id="back" hidden></button><h1></h1><p id="n"></p></div><div id="p" aria-live="polite"></div></div></main><script>${js.replace(/\b(DATA|KO|SCENE|WHAT|NAME|START|RETOLD)\b/g, (word) => put(slots[word]))}</script></html>`);
 
 // ---- report
