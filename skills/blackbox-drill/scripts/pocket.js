@@ -8,8 +8,8 @@
   for (const e of ['pointerdown', 'wheel']) pan.addEventListener(e, () => { held = true; }, { passive: true });
   let wide = box().width; const roomy = () => wide * read <= pan.clientWidth + 1;
   // How wide the map is now, and the size of its smallest type
-  const fit = (w = wide, type = 14) => { wide = w; read = 12 / type; svg.style.minWidth = whole ? '' : Math.floor(w * read) + 'px'; pan.classList.toggle('window', !whole && !roomy()); edge(); };
-  return { fit, roomy, whole: (on) => { whole = on; fit(wide, 12 / read); },
+  const fit = (w = wide, type = 14) => { wide = w; read = 12.2 / type; svg.style.minWidth = whole ? '' : Math.floor(w * read) + 'px'; pan.classList.toggle('window', !whole && !roomy()); edge(); };
+  return { fit, roomy, whole: (on) => { whole = on; fit(wide, 12.2 / read); },
     // Bring a part of the map to the middle. What is larger than the window starts at its top left
     to: ([x, y, w, h], soft) => { held = false; const b = box(), k = svg.clientWidth / b.width, W = pan.clientWidth, H = pan.clientHeight, at = (v, size, room) => (size * k > room ? v * k : (v + size / 2) * k - room / 2); slide(clip(at(x - b.x, w, W), W, svg.clientWidth), clip(at(y - b.y, h, H), H, svg.clientHeight), soft && !still.matches ? 'smooth' : 'instant'); },
     // A travelling value stays in sight, unless a finger holds the map
