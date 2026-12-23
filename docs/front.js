@@ -25,7 +25,7 @@
   const look = (n) => { const s = n.querySelector('path,rect,circle'); return s.tagName + s.getAttribute('fill') + n.querySelectorAll('circle').length; };
   const box = (n) => ({ n, r: n.getBoundingClientRect(), name: n.querySelector('.t').textContent, look: look(n) });
   const morph = (old, pic) => {
-    const olds = all(old, '.node').map(box), news = all(pic, '.node').map(box), k = pic.getScreenCTM().a, from = new Map();
+    const olds = all(old, '.node').map(box), news = all(pic, '.node').map(box), k = pic.querySelector('.flat').getScreenCTM().a, from = new Map();
     for (const key of ['name', 'look']) for (const b of news) {
       const i = from.has(b.n) ? -1 : olds.findIndex((o) => o[key] === b[key]); if (i < 0) continue; const [a] = olds.splice(i, 1);
       from.set(b.n, `translate(${(a.r.x + a.r.width / 2 - b.r.x - b.r.width / 2) / k}px,${(a.r.y + a.r.height / 2 - b.r.y - b.r.height / 2) / k}px) scale(${a.r.height / b.r.height})`);
@@ -38,6 +38,9 @@
     const EVENTS = ['keydown', 'wheel', 'touchmove', 'pointerdown'], skip = () => { settle(); EVENTS.forEach((e) => removeEventListener(e, skip)); };
     EVENTS.forEach((e) => addEventListener(e, skip, { passive: true }));
   }
+
+  // Key 3 turns the picture between Flat and 3D
+  addEventListener('keydown', (e) => { if (e.key === '3' && !e.metaKey && !e.ctrlKey && !e.altKey) board.querySelector('.view input:not(:checked)').click(); });
 
   ask.addEventListener('change', () => {
     const old = now, before = chosen; now = shown(); chosen = ask.querySelector(':checked').closest('.pill');

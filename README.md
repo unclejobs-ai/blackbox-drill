@@ -4,9 +4,9 @@
 
 AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="The Blackbox Drill page: the headline, the install command, and one example, a map of an app with seven numbered steps."></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="The Blackbox Drill page: the headline, the install command, and four questions, with a line from the first one to a map of a login in ten numbered steps."></a>
 
-[Read this example](https://unclejobs-ai.github.io/blackbox-drill/pdf/). It explains an app that an AI built from one paragraph.
+[See the examples](https://unclejobs-ai.github.io/blackbox-drill/): a login, what an agent reads before you type, a PDF app that an AI built from one paragraph, and the MIT licence.
 
 ## Install
 
@@ -50,11 +50,11 @@ The article closes it with one map and a short walk through it:
 - **The whole thing on one map.** Real parts, real names, and what travels between them. Numbered steps say where to begin.
 - **One part at a time.** As you scroll, the map moves to the part you are reading about and the rest fades.
 - **A few plain words** for each: what it does here, and what to check or watch out for. Then a link to the official page.
-- **A draw.io file** of the same map, to change or paste into your docs.
+- **The same map as files:** `map.drawio` to change, and `map.svg` and `map-3d.svg` to paste into your docs.
 
 <a href="https://unclejobs-ai.github.io/blackbox-drill/pdf/#c3"><img src="docs/screen.png" width="100%" alt="The screen about RAG: the map has moved to the prompt, the search and the model, and the rest has faded."></a>
 
-It is one HTML file at `blackbox/<name>/article.html` that works offline, with `map.drawio` beside it. It can name files and values from your project, so look before you share it.
+It is one HTML file at `blackbox/<name>/article.html` that works offline, with the map files beside it. It can name files and values from your project, so look before you share it.
 
 | Bring | Read about |
 | --- | --- |

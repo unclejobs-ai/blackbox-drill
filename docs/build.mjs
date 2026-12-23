@@ -26,13 +26,12 @@ const buildExample = ({ folder, from, question, part = 'c0' }) => {
   s = swap(s, '<main>', '<p class="top"><a class="home" href="../">Blackbox Drill</a><a href="#get">Get the skill</a></p><main>');
   s = swap(s, '</main>', `</main><div class="get" id="get"><h2>Now map yours.</h2><p>Blackbox Drill is a skill for your AI agent. It reads what your AI built, a tool or a link, and makes an article and a map like this.</p>${install()}<p>Then say: “An AI built this and I don’t know how it works. Blackbox.” <a href="${REPO}">Blackbox Drill on GitHub</a></p></div>${copyScript}`);
   fs.writeFileSync(page, s);
-  return { folder, question, picture: `<svg class="pic" id="pic-${folder}"${svg.replace(' id="map"', '')}</svg>`, words: between(made.slice(made.indexOf(`<section id="${part}"`)), '<div class="words">', '</div>'), still: between(made.slice(made.indexOf(`<section id="${part}"`)), '<svg class="crop"', '</svg>'), part, mapCss, css: `#pic-${folder}{max-width:${w * 1.35}px;max-height:${h * 1.35}px;${mapCss}}` }; // 1.35: the article's camera stops there too
+  return { folder, question, picture: `<div class="pic" id="pic-${folder}"><svg class="flat"${svg.replace(' id="map"', '')}</svg><img class="solid" src="${folder}/map-3d.svg" alt="" loading="lazy"></div>`, words: between(made.slice(made.indexOf(`<section id="${part}"`)), '<div class="words">', '</div>'), still: between(made.slice(made.indexOf(`<section id="${part}"`)), '<svg class="crop"', '</svg>'), part, mapCss, css: `#pic-${folder}{&>.flat{max-width:${w * 1.35}px;max-height:${h * 1.35}px}${mapCss}}` }; // 1.35: the article's camera stops there too
 };
 
 const shown = EXAMPLES.filter((e) => fs.existsSync(path.join(here, e.from))).map(buildExample), many = shown.length > 1, first = shown[0];
-const choice = shown.map(({ folder: f }) => `.first:has(#q-${f}:checked){.pic:not(#pic-${f}),.read a:not(#read-${f}){display:none}#pic-${f}{display:block}#read-${f}{display:inline-block}}`).join('');
-const questions = shown.map((e, i) => (many ? `<label class="q"><span class="pill"><input type="radio" name="q" id="q-${e.folder}"${i ? '' : ' checked'}>${e.question}</span></label>` : `<p class="q"><span class="pill">${e.question}</span></p>`)).join('');
-const reads = shown.map((e) => `<a id="read-${e.folder}" href="${e.folder}/" aria-label="Read this one: ${e.question}">Read this one</a>`).join('');
+const choice = shown.map(({ folder: f }) => `.first:has(#q-${f}:checked){.pic:not(#pic-${f}){display:none}#pic-${f}{display:grid}}`).join('');
+const questions = shown.map((e, i) => `<div class="q${many ? '' : ' only'}">${many ? `<label class="pill"><input type="radio" name="q" id="q-${e.folder}"${i ? '' : ' checked'}>${e.question}</label>` : `<span class="pill">${e.question}</span>`}<a href="${e.folder}/" aria-label="Read this one: ${e.question}">Read this one</a></div>`).join('');
 const FOLDERS = [['Claude Code', '.claude/skills/', '~/.claude/skills/', '<code>/blackbox-drill</code>'], ['Codex', '.agents/skills/', '~/.agents/skills/', '<code>$blackbox-drill</code>'], ['Antigravity', '.agents/skills/', '~/.gemini/config/skills/', 'say “blackbox drill”'], ['Cursor', '.agents/skills/', '~/.agents/skills/', 'say “blackbox drill”']];
 const byHand = FOLDERS.map(([agent, project, everywhere, call]) => `<tr><th scope="row">${agent}</th><td data-label="One project"><code>${project}</code></td><td data-label="Everywhere"><code>${everywhere}</code></td><td data-label="Call it by name">${call}</td></tr>`).join('');
 
@@ -42,14 +41,14 @@ fs.writeFileSync(path.join(here, 'index.html'), `<!doctype html><html lang="en">
 <p class="lede">AI builds faster than anyone can learn. This skill reads what your coding agent built, draws it, and explains every part.</p>
 ${install('get')}
 <fieldset class="ask"><legend>Bring an app, a repo or a link. For example:</legend>${questions}</fieldset></div>
-<div class="board"><p class="read">${reads}</p>${shown.map((e) => e.picture).join('')}</div></div>
+<div class="board"><fieldset class="view"><legend>Drawing</legend><label><input type="radio" name="view" id="v-flat" checked>Flat</label><label><input type="radio" name="view" id="v-solid">3D</label></fieldset>${shown.map((e) => e.picture).join('')}</div></div>
 <p class="why">Every app you build with AI runs on parts you never had to learn, and each new one adds more. Blackbox Drill turns them back into things you know.</p>
-<div class="scene"><figure class="ask-it"><div class="term"><i aria-hidden="true"></i><pre><span>$</span> npx skills add unclejobs-ai/blackbox-drill
+<div class="scene"><figure class="ask-it"><div class="term"><i aria-hidden="true"></i><pre><span>$</span> npx skills add <b>unclejobs-ai/blackbox-drill</b>
 <span>$</span> claude
 <span>&gt;</span> An AI built this and I don’t know
   how it works. Blackbox.</pre></div><figcaption>Say it in your project, or with a link. It takes your agent several minutes, longer when there is something to run.</figcaption></figure>
 <figure class="get-it"><a href="pdf/"><img src="page.webp" width="1440" height="932" loading="lazy" alt="The finished article: How your PDF app finds the answer, beside a map of the app with seven numbered steps."></a><figcaption>You get one HTML file that works offline, and the same map to change in draw.io.</figcaption></figure></div>
-<div class="part"><div class="part-map"><svg id="part"${first.still}</svg></div><div class="words">${first.words}<p class="more"><a href="${first.folder}/#${first.part}">See it in the article</a></p></div></div>
+<div class="part"><div class="part-map"><svg id="part"${first.still}</svg></div><div class="words">${first.words}<p class="more"><a href="${first.folder}/#${first.part}">More of “${first.question}”</a></p></div></div>
 <details class="hand"><summary>Install by hand</summary><p>Copy <a href="${REPO}/tree/main/skills/blackbox-drill">the skill’s folder</a> into the one your agent reads. You need Node.js&nbsp;18 or&nbsp;later.</p><table><thead><tr><th scope="col">Agent</th><th scope="col">One project</th><th scope="col">Everywhere</th><th scope="col">Call it by name</th></tr></thead><tbody>${byHand}</tbody></table></details>
 </main>${copyScript}${script('front.js')}</html>`);
 console.log(shown.map((e) => e.folder + '/').join(' ') + ' and the front page');
