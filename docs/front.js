@@ -56,7 +56,7 @@
       settle(); old.classList.add('leaving'); leaving = old;
       start(old, [{ opacity: 1 }, { opacity: 0 }], FAST, 0, { fill: 'both' }).onfinish = () => old.classList.remove('leaving');
       start(chosen, [{ transform: `translateY(${a.y - b.y}px) scale(${a.width / b.width},${a.height / b.height})` }, { transform: 'none' }], BASE, 0, { pseudoElement: '::before' });
-      if (solid) start(now, [{ opacity: 0 }, { opacity: 1 }], BASE, FAST); else draw(now, from, SLOW, 60, from.size ? 0 : FAST);
+      if (solid) start(now, [{ opacity: 0 }, { opacity: 1 }], BASE, FAST); else draw(now, from, SLOW, 60, from.size ? 0 : FAST / 3);
       if (!solid && wanted === null && next.first) opens = setTimeout(() => next.turn(1), 700);
     }
     // On a phone the picture is below the questions: bring it into view

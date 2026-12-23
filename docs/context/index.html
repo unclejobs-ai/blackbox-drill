@@ -64,8 +64,9 @@ const z = low(o, p), line = (h) => chain.map(([x, y]) => spot(p, x + x0, y, h).m
 const up = (q, z) => el('g', '', (p) => ({ transform: `translate(${spot(p, q.x + (q.dx ?? 0) * (1 - p.t), q.y + (q.dy ?? 0) * (1 - p.t), z(p)).map(n).join(' ')})${q.k && p.t < 1 ? ` scale(${n(q.k + (1 - q.k) * p.t)})` : ''}` }), q.svg);
 const names = (o) => (o.names ?? []).map((q) => up(q, (p) => low(o, p) + tall(o, p) * (q.high ?? 1))).join('');
 const body = (o, cls) => `<g class="${cls}${o.cls ?? ''}" data-id="${o.id}">${el('path', `class="left ${o.tone}"`, wall(o, true))}${el('path', `class="front ${o.tone}"`, wall(o, false))}${o.bands ? el('path', `class="band ${o.tone}"`, wall(o, false, o.bands)) : ''}${el('g', '', (p) => ({ transform: flat(p, low(o, p) + tall(o, p), out(o, p)) }), o.face)}${scene.over ? '' : names(o)}${o.tag ? tag(o) : ''}</g>`;
+const late = (p) => n(Math.max(0, p.t * 2 - 1));
 const tag = (o) => { const [x, y] = o.corner, end = (p) => { const q = spot(p, x + out(o, p), y, low(o, p) + tall(o, p) / 2); return [q, [scene.stack.x, q[1]]]; };
-return el('path', 'class="lead"', (p) => { const [a, b] = end(p); return { d: `M${n(a[0] + 8)} ${n(a[1])}H${n(b[0] - 10)}`, opacity: n(p.t) }; }) + el('g', '', (p) => ({ transform: `translate(${end(p)[1].map(n).join(' ')})`, opacity: n(p.t) }), o.tag); };
+return el('path', 'class="lead"', (p) => { const [a, b] = end(p); return { d: `M${n(a[0] + 8)} ${n(a[1])}H${n(b[0] - 10)}`, opacity: late(p) }; }) + el('g', '', (p) => ({ transform: `translate(${end(p)[1].map(n).join(' ')})`, opacity: late(p) }), o.tag); };
 const lying = (o) => el('g', '', (p) => ({ transform: flat(p, o.z) }), o.svg);
 const climb = (o) => el('path', `class="${o.cls}"${o.i === undefined ? '' : ` data-e="${o.i}"`}`, (p) => ({ d: `M${spot(p, ...o.a).map(n).join(' ')}L${spot(p, ...o.b).map(n).join(' ')}` }));
 const standing = (o) => `<g class="node" data-id="${o.id}">${up(o, () => o.z)}</g>`;
