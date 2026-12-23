@@ -2,9 +2,9 @@
 
 **Your AI built it. Know how it works.**
 
-An agent skill that reads the real thing and writes you an article about it. When you finish reading, nothing in it is a black box.
+An agent skill that reads the real thing, draws one clean map of it, and walks you through it in plain words. When you finish reading, nothing in it is a black box.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.jpg" width="100%" alt="How your PDF app finds the answer. A question goes into a black box, and an answer with a page number comes out."></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/"><img src="docs/cover.png" width="100%" alt="How your PDF app finds the answer, beside a map of the app with seven numbered steps."></a>
 
 [Open this example](https://unclejobs-ai.github.io/blackbox-drill/). It explains an app that an AI built from one paragraph.
 
@@ -20,7 +20,7 @@ Then tell your agent what you don't understand. A project, a tool, or just a lin
 An AI built this and I don't know how it works. Blackbox.
 ```
 
-You need Node.js 18 or later. An article takes the agent a while, because it reads, runs and draws. Pictures use your agent's image quota, about one per idea.
+You need Node.js 18 or later. An article takes the agent several minutes, longer when there is something to run.
 
 <details>
 <summary><b>Install by hand</b> (Claude Code, Codex, Antigravity, Cursor)</summary>
@@ -45,20 +45,16 @@ Copy `skills/blackbox-drill` into your agent's skills folder:
 
 You ship with AI, and it works. Under it sit a framework, a protocol, a model server, a dozen words you nod at. Addy Osmani calls the gap [comprehension debt](https://addyosmani.com/blog/comprehension-debt/): how much exists in your system, minus how much of it anyone understands.
 
-The article closes it, one idea per screen:
+The article closes it with one map and a short walk through it:
 
-- **A picture** of what happens, as a thing you could hold. No flowcharts.
-- **Its real name**, so you can search for it and use it in a prompt.
-- **A few plain words**: what it does here, and what to check or watch out for.
-- **A link** to the official page.
+- **The whole thing on one map.** Real parts, real names, and what travels between them. Numbered steps say where to begin.
+- **One part at a time.** As you scroll, the map moves to the part you are reading about and the rest fades.
+- **A few plain words** for each: what it does here, and what to check or watch out for. Then a link to the official page.
+- **A draw.io file** of the same map, to change or paste into your docs.
 
-<a href="https://unclejobs-ai.github.io/blackbox-drill/#c3"><img src="docs/screen.jpg" width="100%" alt="The screen about RAG: four numbered pages and the question, clipped together in front of the box."></a>
+<a href="https://unclejobs-ai.github.io/blackbox-drill/#c3"><img src="docs/screen.png" width="100%" alt="The screen about RAG: the map has moved to the prompt, the search and the model, and the rest has faded."></a>
 
-At the end the box is open, with one short text that uses every name. By then you can read it.
-
-It is one HTML file at `blackbox/<name>/article.html` that works offline. It can hold lines of your code, so look before you share it.
-
-The pictures need an agent that can make images, such as Antigravity or Codex. Without one, the article shows the real lines of code instead.
+It is one HTML file at `blackbox/<name>/article.html` that works offline, with `map.drawio` beside it. It can name files and values from your project, so look before you share it.
 
 | Bring | Read about |
 | --- | --- |
@@ -67,11 +63,11 @@ The pictures need an agent that can make images, such as Antigravity or Codex. W
 | A repo, a tool or a product | the idea it is built on, and what it could not exist without |
 | An article or a concept | the ideas it rests on, and the terms it uses without explaining |
 
-It writes in the language you write in.
+It writes in English unless you ask for another language.
 
 ## How it stays honest
 
-The agent reads the code and docs first, and runs the thing when that is safe. It may only use what it saw. Every article ends by saying what was read and run, and what could not be checked. It is still written by a model, so follow the link before you rely on a number. The pictures are AI-made too.
+The agent reads the code and docs first, and runs the thing when that is safe. It may only use what it saw. Every article ends by saying what was read and run, and what could not be checked. It is still written by a model, so follow the link before you rely on a number.
 
 ## Development
 
@@ -80,3 +76,7 @@ node tests/article.mjs
 ```
 
 It checks that sound articles render, that broken ones are refused with a reason, and that hostile text stays text. `node docs/build.mjs` rebuilds the example page.
+
+## Thanks
+
+The map is laid out by [ELK](https://github.com/kieler/elkjs) (EPL-2.0), which ships unchanged in `scripts/vendor/`.

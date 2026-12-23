@@ -1,10 +1,6 @@
 {
  "title": "How your PDF app finds the answer",
- "lede": "Ask a question, get the answer and its page. The AI inside has never read your PDF. Here is what is in the box.",
- "closed": {
-  "src": "hero.webp",
-  "alt": "A question goes into a black box. An answer with a page number comes out."
- },
+ "lede": "Ask a question, get the answer and its page. The AI has never read your PDF. Here is what happens in between.",
  "chunks": [
   {
    "name": "pdf.js",
@@ -13,15 +9,16 @@
     "A PDF is closer to a drawing than to text. pdf.js reads the words out of it, one page at a time, so every line keeps its page number.",
     "A scan has no words to lift. If the app misses something, check that you can select the text in the PDF."
    ],
-   "picture": {
-    "src": "pdfjs.webp",
-    "alt": "Lines of text lift off a page. One reads Full bed $60. A tag on the page says p.2."
-   },
    "links": [
     {
      "label": "PDF.js",
      "url": "https://mozilla.github.io/pdf.js/"
     }
+   ],
+   "focus": [
+    "pdfjs",
+    "web",
+    "db"
    ]
   },
   {
@@ -31,15 +28,16 @@
     "A small AI gives each text 768 numbers. Texts that mean the same land close together.",
     "So “deadline” finds “close March 15”, though they share no word. Measured here, that pair scores 0.50. The line about mint scores 0.09."
    ],
-   "picture": {
-    "src": "embedding.webp",
-    "alt": "“deadline to apply?” touches “Applications close March 15”. “Mint and bamboo” and “Orchard fruit” lie far away."
-   },
    "links": [
     {
      "label": "EmbeddingGemma",
      "url": "https://ai.google.dev/gemma/docs/embeddinggemma"
     }
+   ],
+   "focus": [
+    "emb",
+    "pdfjs",
+    "search"
    ]
   },
   {
@@ -49,15 +47,15 @@
     "This search ignores meaning and matches letters. “Cost” finds page 1. “Apply” finds page 2. It is the one you want for names and numbers.",
     "The app merges both lists, so one catches what the other misses."
    ],
-   "picture": {
-    "src": "fts5.webp",
-    "alt": "Two pages. “costs” is marked on the first, “apply” on the second."
-   },
    "links": [
     {
      "label": "SQLite FTS5",
      "url": "https://www.sqlite.org/fts5.html"
     }
+   ],
+   "focus": [
+    "search",
+    "db"
    ]
   },
   {
@@ -67,15 +65,17 @@
     "The AI has never read your PDF. So the app gives it numbered pages and your question together, and tells it to answer only from those. This handbook is short, so it gets all four.",
     "The AI writes `[2]`. The app turns that into the `p.2` button. The AI can pick a wrong number, so click before you rely on it."
    ],
-   "picture": {
-    "src": "rag.webp",
-    "alt": "Four numbered pages and the question, clipped together in front of the box. [2] is marked."
-   },
    "links": [
     {
      "label": "The RAG paper",
      "url": "https://arxiv.org/abs/2005.11401"
     }
+   ],
+   "focus": [
+    "rag",
+    "fit",
+    "search",
+    "gem"
    ]
   },
   {
@@ -85,10 +85,6 @@
     "A model is one big file that does nothing by itself. Ollama loads it and lets it answer.",
     "Your chat stays on your Mac. If it stops answering, check that Ollama is running and the model is downloaded."
    ],
-   "picture": {
-    "src": "ollama.webp",
-    "alt": "A steel block named gemma4:26b slides into the box, which stands on a laptop."
-   },
    "links": [
     {
      "label": "Ollama docs",
@@ -98,6 +94,11 @@
      "label": "gemma4:26b",
      "url": "https://ollama.com/library/gemma4:26b"
     }
+   ],
+   "focus": [
+    "gem",
+    "emb",
+    "rag"
    ]
   },
   {
@@ -107,23 +108,222 @@
     "MCP is a shared plug between AI agents and tools. Claude Code can search the same PDFs without opening the app.",
     "What it reads goes to the AI behind it, and that one may be in the cloud."
    ],
-   "picture": {
-    "src": "mcp.webp",
-    "alt": "A cable tagged MCP is about to connect the box to a smaller one."
-   },
    "links": [
     {
      "label": "What is MCP?",
      "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
     }
+   ],
+   "focus": [
+    "mcp",
+    "cc",
+    "search"
    ]
   }
  ],
- "end": "Open.",
- "open": {
-  "src": "open.webp",
-  "alt": "The box, open, with everything in it visible."
- },
+ "end": "The whole map.",
  "summary": "[[pdf.js]] lifts the words out. [[Embedding]] and [[FTS5]] find the right pages. [[RAG]] hands them to the AI that [[Ollama]] runs, and [[MCP]] lets your coding agent in.",
- "source": "Written from the app’s code and from running the parts that work without the chat model. The pictures are AI-made."
+ "source": "Written from the app’s code and from running the parts that work without the chat model.",
+ "map": {
+  "groups": [
+   {
+    "id": "mac",
+    "title": "Your Mac"
+   },
+   {
+    "id": "app",
+    "title": "Ask my PDFs",
+    "in": "mac"
+   },
+   {
+    "id": "oll",
+    "title": "Ollama",
+    "in": "mac"
+   }
+  ],
+  "nodes": [
+   {
+    "id": "you",
+    "kind": "person",
+    "title": "You"
+   },
+   {
+    "id": "cc",
+    "kind": "window",
+    "title": "Claude Code",
+    "lines": [
+     "your coding agent"
+    ],
+    "tone": "out"
+   },
+   {
+    "id": "web",
+    "kind": "window",
+    "title": "Web page",
+    "lines": [
+     "chat and page view"
+    ],
+    "tone": "app",
+    "in": "app"
+   },
+   {
+    "id": "pdfjs",
+    "kind": "step",
+    "title": "pdf.js",
+    "lines": [
+     "lifts the text, page by page"
+    ],
+    "tone": "app",
+    "in": "app"
+   },
+   {
+    "id": "mcp",
+    "kind": "step",
+    "title": "MCP server",
+    "lines": [
+     "3 tools"
+    ],
+    "tone": "out",
+    "in": "app"
+   },
+   {
+    "id": "db",
+    "kind": "db",
+    "title": "library.db",
+    "lines": [
+     "text, page, embedding"
+    ],
+    "tone": "data",
+    "in": "app"
+   },
+   {
+    "id": "fit",
+    "kind": "choice",
+    "title": "Short enough?",
+    "lines": [
+     "under 20,000 letters"
+    ],
+    "tone": "plain",
+    "in": "app"
+   },
+   {
+    "id": "search",
+    "kind": "step",
+    "title": "Hybrid search",
+    "lines": [
+     "embedding + FTS5"
+    ],
+    "tone": "app",
+    "in": "app"
+   },
+   {
+    "id": "rag",
+    "kind": "page",
+    "title": "RAG prompt",
+    "lines": [
+     "[1] … [2] … + question"
+    ],
+    "tone": "app",
+    "in": "app"
+   },
+   {
+    "id": "emb",
+    "kind": "model",
+    "title": "embeddinggemma",
+    "lines": [
+     "text to 768 numbers"
+    ],
+    "tone": "ai",
+    "in": "oll"
+   },
+   {
+    "id": "gem",
+    "kind": "model",
+    "title": "gemma4:26b",
+    "lines": [
+     "writes the answer"
+    ],
+    "tone": "ai",
+    "in": "oll"
+   }
+  ],
+  "edges": [
+   {
+    "from": "you",
+    "to": "web",
+    "label": "drop a PDF, ask",
+    "step": 1
+   },
+   {
+    "from": "web",
+    "to": "pdfjs",
+    "label": "PDF",
+    "step": 2
+   },
+   {
+    "from": "pdfjs",
+    "to": "db",
+    "label": "4 pages",
+    "step": 3
+   },
+   {
+    "from": "pdfjs",
+    "to": "emb",
+    "dash": true
+   },
+   {
+    "from": "web",
+    "to": "fit",
+    "label": "question",
+    "step": 4
+   },
+   {
+    "from": "fit",
+    "to": "rag",
+    "label": "yes: all pages",
+    "step": 5
+   },
+   {
+    "from": "fit",
+    "to": "search",
+    "label": "no"
+   },
+   {
+    "from": "search",
+    "to": "rag",
+    "label": "best 10"
+   },
+   {
+    "from": "db",
+    "to": "search"
+   },
+   {
+    "from": "search",
+    "to": "emb",
+    "dash": true
+   },
+   {
+    "from": "rag",
+    "to": "gem",
+    "label": "pages + question",
+    "step": 6
+   },
+   {
+    "from": "gem",
+    "to": "web",
+    "label": "$60 [2]",
+    "step": 7
+   },
+   {
+    "from": "cc",
+    "to": "mcp",
+    "label": "search_pdfs"
+   },
+   {
+    "from": "mcp",
+    "to": "search"
+   }
+  ],
+  "alt": "How a PDF and a question travel through the app to an answer"
+ }
 }
