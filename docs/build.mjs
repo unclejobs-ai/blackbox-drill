@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 // The one list. To add an example, put its article.json where `from` says and run this file. `part`: the chunk the first one shows further down.
 const EXAMPLES = [
-  { folder: 'login', from: 'examples/login/article.json', question: 'How does my site know it’s me?', part: 'c2' },
+  { folder: 'login', from: 'examples/login/article.json', question: 'How does my site know it’s me?', part: 'c3' },
   { folder: 'context', from: 'examples/context/article.json', question: 'What did my agent read before I typed a word?' },
   { folder: 'pdf', from: 'article.json', question: 'How does my PDF app find the answer?' },
   { folder: 'licence', from: 'examples/licence/article.json', question: 'Can I sell an app built on this code?' },
