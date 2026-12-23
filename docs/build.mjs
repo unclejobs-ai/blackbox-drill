@@ -9,14 +9,12 @@ const EXAMPLES = [
 ];
 const REPO = 'https://github.com/unclejobs-ai/blackbox-drill', here = import.meta.dirname, scripts = path.join(here, '../skills/blackbox-drill/scripts'), read = (f) => fs.readFileSync(f, 'utf8');
 const articleCss = read(path.join(scripts, 'article.css')), siteCss = read(path.join(here, 'site.css')), frontCss = read(path.join(here, 'front.css'));
+if (!articleCss.includes('--pill:')) throw Error('article.css has no shape scale yet: join the engine branch first');
 const swap = (s, a, b) => { if (s.split(a).length !== 2) throw Error('expected once: ' + a); return s.replace(a, () => b); };
 const between = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('not found: ' + a); return s.slice(i + a.length, j); };
 
-const install = (id) => `<div class="cmd"${id ? ` id="${id}"` : ''}><code>npx skills add <span>unclejobs-ai/blackbox-drill</span></code><button type="button" aria-live="polite" hidden>Copy</button></div>`;
-const copyScript = `<script>document.querySelectorAll('.cmd button').forEach(b=>{b.hidden=false;b.onclick=async()=>{const c=b.previousSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1800)}})</script>`;
-
-// On a phone the picture is below the questions: pressing one brings it into view.
-const followScript = `<script>document.querySelector('.ask').onchange=()=>{if(matchMedia('(max-width:820px)').matches)document.querySelector('.board').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}</script>`;
+const install = (id) => `<div class="cmd"${id ? ` id="${id}"` : ''}><code>npx skills add <span>unclejobs-ai/blackbox-drill</span></code><button type="button" aria-live="polite" hidden><span>Copy</span><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.5l4.2 4.2L16 6"/></svg></button></div>`;
+const script = (f) => `<script>${read(path.join(here, f))}</script>`, copyScript = script('site.js');
 
 // The article itself, unchanged, with a way home on top and the install box below. Returns its picture for the front page.
 const buildExample = ({ folder, from, question }) => {
@@ -49,5 +47,5 @@ ${install('get')}
 <div class="row"><h2>What you get</h2><dl><dt>The whole thing on one map</dt><dd>Real parts, real names, and what travels between them.</dd><dt>Each part in a few plain words</dt><dd>What it does here, what to check, and a link to the official page.</dd><dt>A page that is yours</dt><dd>One HTML file that works offline, and the same map to change in draw.io.</dd></dl></div>
 <div class="row"><h2>How you ask</h2><div><p class="prompt">“An AI built this and I don’t know how it works. Blackbox.”</p><p>Say it in your project, or with a link. Your agent needs several minutes, longer when there is something to run.</p></div></div>
 <div class="row hand"><h2>Install by hand</h2><div><p>Copy <a href="${REPO}/tree/main/skills/blackbox-drill">the skill’s folder</a> into the one your agent reads. You need Node.js&nbsp;18 or&nbsp;later.</p><table><thead><tr><th scope="col">Agent</th><th scope="col">One project</th><th scope="col">Everywhere</th><th scope="col">Call it by name</th></tr></thead><tbody>${byHand}</tbody></table></div></div>
-</main>${copyScript}${many ? followScript : ''}</html>`);
+</main>${copyScript}${script('front.js')}</html>`);
 console.log(shown.map((e) => e.folder + '/').join(' ') + ' and the front page');
