@@ -31,9 +31,9 @@
 
   // Camera. Sizes are read once, on arrival and on resize, never inside a frame
   let cw = 1, ch = 1, tops = [], now = null, heads = null, base = 1;
-  const size = () => { const r = canvas.getBoundingClientRect(); cw = r.width || 1; ch = r.height || 1; base = Math.min(cw / MW, ch / MH); tops = S.map((s) => s.el.getBoundingClientRect().top + scrollY); };
+  let aside = 0; const size = () => { const r = canvas.getBoundingClientRect(); aside = front ? 0 : tools.offsetWidth; cw = r.width || 1; ch = r.height || 1; base = Math.min(cw / MW, ch / MH); tops = S.map((s) => s.el.getBoundingClientRect().top + scrollY); };
   const frame = () => { const st = stage(view), on = playing ? null : now.on, solid = tilt.x || tilt.to; if (solid && !st.b) build(st);
-    const b = solid ? aim3(st, on, st.b.at(tilt.x)) : playing ? S[0].box : now.box, room = !front && ((cw - b[2] * Math.min(cw / b[2], ch / b[3], 1.35)) / 2 < 150 || on) ? 150 : 0, w = cw - room, wide = Math.min(w / b[2], ch / b[3], 1.35), h = (w - b[2] * wide) / 2 > 210 || front ? ch : ch - 64, k = Math.min(w / b[2], h / b[3], 1.35); // the depth gauge stands at the right
+    const b = solid ? aim3(st, on, st.b.at(tilt.x)) : playing ? S[0].box : now.box, room = !front && ((cw - b[2] * Math.min(cw / b[2], ch / b[3], 1.35)) / 2 < 150 || on) ? 150 : 0, w = cw - room, wide = Math.min(w / b[2], ch / b[3], 1.35), h = (w - b[2] * Math.min(wide, ch / b[3])) / 2 + room > aside + 30 || front ? ch : ch - 64, k = Math.min(w / b[2], h / b[3], 1.35); // the depth gauge stands at the right
     let y = b[1] + b[3] / 2 - h / k / 2; if (heads && !solid && y > -22 && y < +heads.dataset.y + 50 && b[1] + b[3] < h / k - 22) y = -22; return [b[0] + b[2] / 2 + room / k / 2, y + ch / k / 2, k]; };
   const lens = [cam.x, cam.y, cam.k], target = (jump) => { if (phone.matches) return; frame().forEach((v, i) => { lens[i].to = v; if (jump) { lens[i].x = v; lens[i].v = 0; } }); if (jump) shoot(); wake(); };
   // While the board tips, the camera goes with it, and only what was left of its own way is still on the spring
@@ -96,7 +96,7 @@
     play.onclick = () => { if (going) { going = false; label(); } else act(step < 0 || step === N - 1 ? 0 : playing && !trip ? step + 1 : Math.max(0, step), true); }; back.onclick = () => act(step < 1 ? 0 : step - 1, false); next.onclick = () => act(Math.min(N - 1, step + 1), false); bar.append(back, play, count2, next); bar.classList.add('walk'); bar.classList.toggle('pocket', scene.form !== 'turns' || !!front); tools.append(bar); label(); }
   // On a phone the picture shows a part you can read. This shows the whole, and back
   const whole = make('button', { type: 'button', 'aria-pressed': false }, 'Whole map'), full = make('div', { class: 'seg pocket' }); full.append(whole); tools.append(full);
-  whole.onclick = () => { finish(); const on = whole.getAttribute('aria-pressed') !== 'true', { crop, pocket } = S[0], from = crop.clientWidth; whole.setAttribute('aria-pressed', on); pocket.whole(on); size(); pocket.to(part(S[0], walk[Math.max(0, step)].on, tilt.to)); if (!still.matches) crop.animate([{ transform: `scale(${from / crop.clientWidth})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,0,0,1)' }); };
+  whole.onclick = () => { finish(); const on = whole.getAttribute('aria-pressed') !== 'true', { crop, pocket, el } = S[0], from = crop.clientWidth; whole.setAttribute('aria-pressed', on); if (el.querySelector('.route')) { if (playing) stop(); el.classList.toggle('routed', on); return; } pocket.whole(on); size(); pocket.to(part(S[0], walk[Math.max(0, step)].on, tilt.to)); if (!still.matches) crop.animate([{ transform: `scale(${from / crop.clientWidth})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,0,0,1)' }); };
   const place = () => { if (phone.matches) { S[0].crop.parentNode.after(tools); reshape(); full.hidden = S[0].pocket.roomy(); if (!playing) rest(); } else (front?.tools ?? canvas).append(tools); };
 
   // On arrival the map draws itself once. Any key, touch or scroll finishes it

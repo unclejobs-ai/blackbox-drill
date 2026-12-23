@@ -15,6 +15,9 @@ Stills: `qa/2-part-1440.png`, `qa/4-function-1440.png`, `qa/5-reason-1440.png`, 
 ## Rules
 - **One press down, one press up.** The box itself, “Go deeper” or the gauge lead down. Esc, the line above the title, the browser’s Back and the gauge lead up. Going up shrinks the level into the box it came out of, so the way back is seen.
 - **The gauge is his favourite picture, made small:** a stack of five. White is open, dark is still closed, dashed is not drilled yet, blue is where he stands. It is there because depth really is layers. The rest keeps the map’s look.
+- **For a first-time reader.** A page with nothing below shows no gauge. The first time boxes stand dark, one line says what dark means, with OK. On a phone the small stack says how many levels are below, and the one in the bar says where a press leads (“↑ Whole”).
+- **No word on a whole map under 12 px.** A Flow map too tall for a laptop is laid out again with its rows closed up and larger small words. On a phone, “Whole map” on a map too wide for 375 lists it in parts: each box with its arrows inside its borders, or, for Turns, the parties and then every message.
+- **The drill's class names start with `dr-`,** so they never meet the article's. `node tests/pages.mjs` (needs agent-browser) checks the built pages for sideways overflow and the smallest map word.
 - **Blue means one thing: this is the way down.** The lit file, the words that decide, the slab he stands on. No second accent.
 - **Flat:** the pressed box grows into the ground. **3D:** the board comes apart along its lean and he sinks through the gap. Place, Function and Reason lie flat in both, because they are read.
 - **The deeper, the darker the ground.**
