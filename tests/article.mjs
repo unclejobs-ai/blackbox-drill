@@ -57,4 +57,6 @@ assert.doesNotThrow(() => new Function(code())); n++;
 // The three examples in the guide are maps the script accepts as they stand
 const guide = [...fs.readFileSync(path.join(path.dirname(tool), '../SKILL.md'), 'utf8').matchAll(/\`{3}json\n("map":.*?)\n\`{3}/gs)].map((x) => JSON.parse('{' + x[1] + '}').map); assert.deepEqual(guide.map((m) => m.form ?? 'flow'), ['flow', 'turns', 'parts']);
 for (const m of guide) good((a) => { a.map = m; for (const c of a.chunks) c.focus = [m.nodes[1].id]; });
+// Installed inside a project whose package.json says "type": "module", it still runs
+{ const home = path.join(dir, 'esm'); fs.cpSync(path.join(path.dirname(tool), '..'), path.join(home, '.agents/skills/blackbox-drill'), { recursive: true }); fs.writeFileSync(path.join(home, 'package.json'), '{"type":"module"}'); fs.writeFileSync(path.join(home, 'article.json'), JSON.stringify(base())); const r = spawnSync('node', [path.join(home, '.agents/skills/blackbox-drill/scripts/article.mjs'), path.join(home, 'article.json')], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); n++; }
 assert(!run('{').ok); n++; console.log(n + ' checks passed');

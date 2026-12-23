@@ -1,5 +1,5 @@
-// map -> SVG and .drawio, in the form the map asks for. This file: Flow, and the shapes, colours and type all forms share. Layout and line routing by ELK (vendor/elk.bundled.js, EPL-2.0).
-import fs from 'node:fs'; import path from 'node:path'; import ELK from './vendor/elk.bundled.js';
+// map -> SVG and .drawio, in the form the map asks for. This file: Flow, and the shapes, colours and type all forms share. Layout and line routing by ELK (vendor/elk.bundled.cjs, EPL-2.0).
+import fs from 'node:fs'; import path from 'node:path'; import ELK from './vendor/elk.bundled.cjs';
 const scale = fs.readFileSync(path.join(import.meta.dirname, 'article.css'), 'utf8'), token = (n) => +scale.match(new RegExp(`--${n}:([\\d.]+)px`))[1];
 export const BOX = token('box'), PANEL = token('panel'), TURN = token('turn');
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
