@@ -1,6 +1,6 @@
 ---
 name: blackbox-drill
-description: "Explain how a thing works as an article around one diagram, so that nothing in it is a black box for the user any more. A clean node map of the whole thing with numbered steps; as they read, it moves to each part with its real name, a few plain words and a link. For people who ship with AI and end up with tools, libraries, protocols, models, skills and terms they cannot explain. Works on something AI built for them, a repo, a tool, a product, an article or a concept. Use whenever they say they do not know how something works, that an AI made it, ask what it is made of, ask for a diagram or architecture map of it, send a link they do not understand, or say blackbox. Not for quick factual questions or for fixing the thing."
+description: "Explain how a thing works as an article around one diagram, so that nothing in it is a black box for the user any more. A clean map of the whole thing, drawn as a flow, a conversation or an opened box, whichever fits; as they read, it moves to each part with its real name, a few plain words and a link. For people who ship with AI and end up with tools, libraries, protocols, models, skills and terms they cannot explain. Works on something AI built for them, a repo, a tool, a product, an article or a concept. Use whenever they say they do not know how something works, that an AI made it, ask what it is made of, ask for a diagram or architecture map of it, send a link they do not understand, or say blackbox. Not for quick factual questions or for fixing the thing."
 license: MIT
 compatibility: Needs Node.js 18 or later.
 ---
@@ -23,36 +23,60 @@ Follow one thing they can see, from start to end. Pick the 3 to 6 names they mus
 
 ## 3. Draw the map
 
-One diagram holds the whole thing. The script does the layout, the lines and the look. You decide what is on it.
+One diagram holds the whole thing. The script does the layout, the lines and the look. You decide what is on it. Work in `blackbox/<name>/` in the workspace, and start `article.json` with `map`.
 
-Work in `blackbox/<name>/` in the workspace, and start `article.json` with `map`:
+Say their question in one plain sentence. What it asks for picks `form`:
+- **Where does it go, what happens to it?** `flow`: one thing travels through places and changes on the way.
+- **Who says what to whom, and when?** `turns`: two to four parties go back and forth. The order matters, and so does who remembers what.
+- **What is in it, how much of each?** `parts`: one thing, opened. Nothing travels.
+
+If the same two boxes need three lines between them, it is `turns`. If you are inventing arrows, it is `parts`.
+
+### Flow
 
 ```json
 "map": {
   "alt": "How a letter travels from the box to the door",
   "groups": [ { "id": "post", "title": "Post office" }, { "id": "hall", "title": "Sorting hall", "in": "post" } ],
-  "nodes": [
-    { "id": "you", "kind": "person", "title": "You" },
+  "nodes": [ { "id": "you", "kind": "person", "title": "You" },
     { "id": "scan", "kind": "step", "title": "Scanner", "lines": ["reads the postcode"], "tone": "app", "in": "hall" },
     { "id": "ok", "kind": "choice", "title": "Readable?", "in": "hall" },
-    { "id": "list", "kind": "db", "title": "Address list", "lines": ["code, street, round"], "tone": "data", "in": "post" }
-  ],
-  "edges": [
-    { "from": "you", "to": "scan", "label": "04524", "step": 1 },
+    { "id": "list", "kind": "db", "title": "Address list", "lines": ["code, street, round"], "tone": "data", "in": "post" } ],
+  "edges": [ { "from": "you", "to": "scan", "label": "04524", "step": 1 },
     { "from": "scan", "to": "ok", "step": 2 },
-    { "from": "ok", "to": "list", "label": "yes", "step": 3 }
-  ]
-}
+    { "from": "ok", "to": "list", "label": "yes", "step": 3 } ] }
 ```
 
-- Follow one real example from start to end and number those edges with `step`: 1, 2, 3. Nobody should have to guess where to begin.
+- Follow one real example from start to end and number those edges with `step`: 1, 2, 3.
 - `label` says what travels along the line, with the real value where you saw one: the question, the file, `[2]`, `yes`. Under 20 letters. Not "sends" or "calls".
 - `kind` is the shape: `person`, `window` (something with a screen), `step` (code that does something), `choice` (a yes or no), `page` (a text or file handed on), `db` (where things are kept), `model` (an AI model or another engine).
 - `tone` is who it belongs to: `app` its own code, `data` what is stored, `ai` models, `out` things from outside, `plain`. The same tone means the same thing all over the map.
 - `title`: the real name, under 18 letters. `lines`: one line, under 28 letters, in plain words.
 - `groups` are real borders: a computer, a program, a service. Two or three. An outer group comes before the one inside it.
-- 7 to 12 nodes. Everything on the map is true: if you did not see the line in the code or docs, do not draw it. Leave out what the story does not need.
-- `dash: true` for a side path that is not one of the numbered steps.
+- 7 to 12 nodes, `dash: true` for a side path. Everything on the map is true, in every form: if you did not see it in the code or docs, do not draw it.
+
+### Turns
+
+```json
+"map": { "form": "turns", "alt": "How a table gets its soup",
+  "nodes": [ { "id": "guest", "kind": "person", "title": "Guest" }, { "id": "waiter", "kind": "step", "title": "Waiter", "tone": "app" } ],
+  "edges": [ { "when": "You order", "from": "guest", "to": "waiter", "label": "soup, table 4", "keeps": { "id": "slip", "title": "Slip", "lines": ["4: soup"] } },
+    { "from": "waiter", "to": "waiter", "label": "soup left: yes" } ] }
+```
+
+- `nodes` are the parties, left to right, the one the reader knows first. `edges` are the messages, first to last, at most 12. The script numbers them. `from` and `to` the same: something it does by itself.
+- `keeps`: what the receiver holds on to from then on. `when`: a new moment begins here. Use the same real value wherever it comes back, so the eye can follow it.
+- In `focus`, a number is a message: `[1, "slip"]`. `groups` go around neighbours.
+
+### Parts
+
+```json
+"map": { "form": "parts", "alt": "What is in the suitcase", "unit": "grams",
+  "nodes": [ { "id": "case", "title": "Suitcase", "size": 9000 }, { "id": "shoes", "title": "Shoes", "size": 2100, "in": "case" }, { "id": "rest", "title": "Clothes", "lines": ["for five days"], "size": 6900, "in": "case" } ] }
+```
+
+- The first node is the whole. `in` puts a part inside another, listed before it. Keep the order they have in the real thing. No edges, no groups.
+- `size` only where you measured it. The parts must add up to what they are in, so name the rest too. The script draws to scale and says where it could not.
 
 ## 4. Write around it
 
