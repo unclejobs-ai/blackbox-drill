@@ -1,6 +1,7 @@
 // The page's stage: camera, travelling values, Play, and the turn between Flat and 3D. One frame loop, asleep when nothing moves.
+// Hands back what the drill below it needs: `on` is told of each turn and each new place, and may take a press on a box.
 ((scene, board) => {
-  const all = (q, r = document) => [...r.querySelectorAll(q)], view = document.getElementById('view'), canvas = view.parentNode, NS = 'http://www.w3.org/2000/svg';
+  const on = { turn() {}, show() {}, press: () => false, can: () => false }, all = (q, r = document) => [...r.querySelectorAll(q)], view = document.getElementById('view'), canvas = view.parentNode, NS = 'http://www.w3.org/2000/svg';
   const still = matchMedia('(prefers-reduced-motion:reduce)'), phone = matchMedia('(max-width:820px)'), { w: MW, h: MH, ways, ends, near, tags } = scene;
   const S = all('.story section').map((el) => ({ el, crop: el.querySelector('.crop'), focus: JSON.parse(el.dataset.focus) || [], on: JSON.parse(el.dataset.on), box: el.dataset.view.split(' ').map(Number) }));
   const ease = (u) => (u < .5 ? 4 * u * u * u : 1 - (2 - 2 * u) ** 3 / 2), spring = (x) => ({ x, v: 0, to: x });
@@ -29,8 +30,8 @@
   let cw = 1, ch = 1, tops = [], now = null, heads = null, base = 1;
   const size = () => { const r = canvas.getBoundingClientRect(); cw = r.width || 1; ch = r.height || 1; base = Math.min(cw / MW, ch / MH); tops = S.map((s) => s.el.getBoundingClientRect().top + scrollY); };
   const frame = () => { const st = stage(view), on = playing ? null : now.on, solid = tilt.x || tilt.to; if (solid && !st.b) build(st);
-    const b = solid ? aim3(st, on, st.b.at(tilt.x)) : playing ? S[0].box : now.box, wide = Math.min(cw / b[2], ch / b[3], 1.35), h = (cw - b[2] * wide) / 2 > 210 ? ch : ch - 64, k = Math.min(cw / b[2], h / b[3], 1.35);
-    let y = b[1] + b[3] / 2 - h / k / 2; if (heads && !solid && y > -22 && y < +heads.dataset.y + 50 && b[1] + b[3] < h / k - 22) y = -22; return [b[0] + b[2] / 2, y + ch / k / 2, k]; };
+    const b = solid ? aim3(st, on, st.b.at(tilt.x)) : playing ? S[0].box : now.box, room = (cw - b[2] * Math.min(cw / b[2], ch / b[3], 1.35)) / 2 < 150 || on ? 150 : 0, w = cw - room, wide = Math.min(w / b[2], ch / b[3], 1.35), h = (w - b[2] * wide) / 2 > 210 ? ch : ch - 64, k = Math.min(w / b[2], h / b[3], 1.35); // the depth gauge stands at the right
+    let y = b[1] + b[3] / 2 - h / k / 2; if (heads && !solid && y > -22 && y < +heads.dataset.y + 50 && b[1] + b[3] < h / k - 22) y = -22; return [b[0] + b[2] / 2 + room / k / 2, y + ch / k / 2, k]; };
   const lens = [cam.x, cam.y, cam.k], target = (jump) => { if (phone.matches) return; frame().forEach((v, i) => { lens[i].to = v; if (jump) { lens[i].x = v; lens[i].v = 0; } }); if (jump) shoot(); wake(); };
   // While the board tips, the camera goes with it, and only what was left of its own way is still on the spring
   const follow = () => frame().forEach((v, i) => { lens[i].x += v - lens[i].to; lens[i].to = v; });
@@ -63,7 +64,7 @@
 
   // Where the reader is
   const here = () => (phone.matches && now ? stage(now.crop, now) : stage(view));
-  const show = (s, jump) => { if (s === now && !jump) return; if (now && !jump) finish(); now = s; if (playing) stop(); halt(); const st = here(); if (!phone.matches) mark(st, s.on); if (tilt.x || tilt.to) pose(st); target(jump); if (s.on && !still.matches) timer = setTimeout(() => run(st, steps(s.on)), 420); wake(); };
+  const show = (s, jump) => { if (s === now && !jump) return; if (now && !jump) finish(); now = s; if (playing) stop(); halt(); const st = here(); if (!phone.matches) mark(st, s.on); if (tilt.x || tilt.to) pose(st); target(jump); on.show(s.focus); if (s.on && !still.matches) timer = setTimeout(() => run(st, steps(s.on)), 420); wake(); };
   const pick = (jump) => { const y = scrollY + innerHeight * (phone.matches ? .62 : .5); let i = 0; tops.forEach((t, j) => { if (t <= y) i = j; }); show(S[i], jump); };
   const go = (s) => s.el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
 
@@ -71,14 +72,14 @@
   const hint = (id, on) => { if (playing || trip || phone.matches) return; mark(stage(view), on || now.on); all('a.name').forEach((a) => a.classList.toggle('lit', !!id && S.find((s) => '#' + s.el.id === a.hash)?.focus[0] === id)); wake(); };
   view.addEventListener('pointerover', (e) => { const n = e.target.closest('.node'); hint(n?.dataset.id, n && near[n.dataset.id]); }); view.addEventListener('pointerleave', () => hint());
   const owner = (n) => { const me = n.dataset.e ? +n.dataset.e + 1 : n.dataset.id; return S.find((s) => s.focus[0] === me); };
-  view.addEventListener('click', (e) => { const n = e.target.closest('.node,[data-e]'), s = n && owner(n); if (s) go(s); });
-  const doors = () => { view.setAttribute('role', 'group'); all('.node,[data-e]', view).forEach((n) => { if (owner(n)) n.classList.add('go'); }); all('.node.go', view.firstElementChild).forEach((n) => { n.setAttribute('tabindex', 0); n.setAttribute('role', 'link'); n.setAttribute('aria-label', n.querySelector('.t').textContent); n.onfocus = () => hint(n.dataset.id, near[n.dataset.id]); n.onblur = () => hint(); n.onkeydown = (e) => { if (e.key === 'Enter') go(owner(n)); }; }); };
+  view.addEventListener('click', (e) => { const n = e.target.closest('.node,[data-e]'), s = n && owner(n); if (!n || (n.dataset.id && on.press(n.dataset.id, s && s !== now))) return; if (s) go(s); });
+  const doors = () => { view.setAttribute('role', 'group'); all('.node,[data-e]', view).forEach((n) => { if (owner(n) || on.can(n.dataset.id)) n.classList.add('go'); }); all('.node.go', view.firstElementChild).forEach((n) => { n.setAttribute('tabindex', 0); n.setAttribute('role', 'link'); n.setAttribute('aria-label', n.querySelector('.t').textContent); n.onfocus = () => hint(n.dataset.id, near[n.dataset.id]); n.onblur = () => hint(); n.onkeydown = (e) => { if (e.key === 'Enter' && !on.press(n.dataset.id, owner(n) && owner(n) !== now)) go(owner(n)); }; }); };
   all('a.name').forEach((a) => { const s = S.find((s) => '#' + s.el.id === a.hash); a.onpointerenter = a.onfocus = () => hint(s.focus[0], s.on); a.onpointerleave = a.onblur = () => hint(); });
 
   // Tools: Flat or 3D, and for Turns a way to play it through
   const make = (tag, look, html = '') => { const n = document.createElement(tag); Object.entries(look).forEach(([k, v]) => n.setAttribute(k, v)); n.innerHTML = html; return n; };
   const tools = make('div', { class: 'tools' }), seg = make('div', { class: 'seg', role: 'group', 'aria-label': 'How the map is drawn' }), A = make('button', { type: 'button' }, 'Flat'), B = make('button', { type: 'button', title: 'Key 3' }, '3D'); seg.append(A, B); tools.append(seg);
-  const turn = (to) => { finish(); tilt.to = to; A.setAttribute('aria-pressed', !to); B.setAttribute('aria-pressed', !!to); if (to && !here().b) build(here()); reshape(); size(); mark(here(), here().on); halt(); if (playing) stop(); target(); if (!to) doors(); wake(); if (to) setTimeout(doors, 0); };
+  const turn = (to) => { finish(); tilt.to = to; A.setAttribute('aria-pressed', !to); B.setAttribute('aria-pressed', !!to); if (to && !here().b) build(here()); reshape(); size(); mark(here(), here().on); halt(); if (playing) stop(); target(); if (!to) doors(); wake(); if (to) setTimeout(doors, 0); on.turn(to); };
   A.onclick = () => turn(0); B.onclick = () => turn(1); addEventListener('keydown', (e) => { if (e.key === '3' && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) turn(tilt.to ? 0 : 1); });
   let playing = false, step = -1, going = false; const icon = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${d}"/></svg>`, PLAY = icon('M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.900 2.700a.6.6 0 0 0-.9.5z'), PAUSE = icon('M4 3h2.800v10H4zM9.200 3H12v10H9.200z');
   const N = ends.length, stop = () => { playing = going = false; step = -1; halt(); label(); mark(here(), now.on); if (phone.matches) mark(stage(S[0].crop, S[0]), null); };
@@ -100,5 +101,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
   // Stills on the phone get ready just before they come into sight
   const soon = new IntersectionObserver((l) => l.forEach((e) => { const s = S.find((s) => s.crop === e.target); s.seen = e.isIntersecting; if (s.seen && phone.matches && (tilt.x || stages.get(s.crop)?.b)) pose(stage(s.crop, s)); }), { rootMargin: '400px' }); S.forEach((s) => soon.observe(s.crop));
+  const rest = () => { finish(); if (playing) stop(); halt(); };
   new IntersectionObserver((l) => { awake = l.at(-1).isIntersecting; if (awake) wake(); }).observe(document.querySelector('.story'));
+  return { on, turn, rest, doors, solid: () => tilt.to, here: () => here().svg, now: () => now };
 })

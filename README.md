@@ -49,12 +49,13 @@ The article closes it with one map and a short walk through it:
 
 - **The whole thing on one map.** Real parts, real names, and what travels between them. Numbered steps say where to begin.
 - **One part at a time.** As you scroll, the map moves to the part you are reading about and the rest fades.
+- **Down to the real line.** Press a part and go into it: what is inside, which file, the lines that decide with one real input and output, and the reason it works. Esc brings you back up. What you opened keeps its colour, the rest turns dark: that is your gap. Where the page ends, “Drill here” copies one sentence for your agent, and it adds the next depth.
 - **A few plain words** for each: what it does here, and what to check or watch out for. Then a link to the official page.
 - **The same map as files:** `map.drawio` to change, and `map.svg` and `map-3d.svg` to paste into your docs.
 
 <a href="https://unclejobs-ai.github.io/blackbox-drill/pdf/#c3"><img src="docs/screen.png" width="100%" alt="The screen about RAG: the map has moved to the prompt, the search and the model, and the rest has faded."></a>
 
-It is one HTML file at `blackbox/<name>/article.html` that works offline, with the map files beside it. It can name files and values from your project, so look before you share it.
+It is one HTML file at `blackbox/<name>/article.html` that works offline, with the map files beside it. It can name files and values from your project, so look before you share it. What you opened and settled stays in your browser.
 
 | Bring | Read about |
 | --- | --- |
@@ -75,7 +76,7 @@ The agent reads the code and docs first, and runs the thing when that is safe. I
 node tests/article.mjs
 ```
 
-It checks that sound articles render, that broken ones are refused with a reason, and that hostile text stays text. `node docs/build.mjs` rebuilds the front page and every example. To add one, put its `article.json` where the list at the top of that file says.
+It checks that sound articles render, that broken ones are refused with a reason, that a drilled line is the line in the code, and that hostile text stays text. `node docs/build.mjs` rebuilds the front page and every example. To add one, put its `article.json` where the list at the top of that file says.
 
 ## Thanks
 

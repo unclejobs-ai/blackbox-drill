@@ -1,6 +1,6 @@
 ---
 name: blackbox-drill
-description: "Explain how a thing works as an article around one diagram, so that nothing in it is a black box for the user any more. A clean map of the whole thing, drawn as a flow, a conversation or an opened box, whichever fits; as they read, it moves to each part with its real name, a few plain words and a link. For people who ship with AI and end up with tools, libraries, protocols, models, skills and terms they cannot explain. Works on something AI built for them, a repo, a tool, a product, an article or a concept. Use whenever they say they do not know how something works, that an AI made it, ask what it is made of, ask for a diagram or architecture map of it, send a link they do not understand, or say blackbox. Not for quick factual questions or for fixing the thing."
+description: "Explain how a thing works as an article around one diagram, so that nothing in it is a black box for the user any more. A clean map of the whole thing, drawn as a flow, a conversation or an opened box, whichever fits; as they read, it moves to each part with its real name, a few plain words and a link. For people who ship with AI and end up with tools, libraries, protocols, models, skills and terms they cannot explain. Works on something AI built for them, a repo, a tool, a product, an article or a concept. Use whenever they say they do not know how something works, that an AI made it, ask what it is made of, ask for a diagram or architecture map of it, send a link they do not understand, or say blackbox. Also when a message says to drill a box to a depth in an article.json. Not for quick factual questions or for fixing the thing."
 license: MIT
 compatibility: Needs Node.js 18 or later.
 ---
@@ -10,6 +10,8 @@ compatibility: Needs Node.js 18 or later.
 The user ships things with AI. Every one of them stands on parts they did not choose and cannot explain. Drill into the thing and write them an article. When they finish reading, they know every name in it, can use it in a prompt, and know where to read more.
 
 They want to know. Never ask them to guess, never test them, never hide a name to reveal it later. If you cannot tell which thing they mean, ask that one question. Otherwise start.
+
+**If they sent `drill "<box>" to "<depth>" in <file>`,** the article is already there. Go straight to [Drill one depth](#drill-one-depth) and do only that.
 
 ## 1. Read the real thing
 
@@ -106,12 +108,36 @@ If the same two boxes need three lines between them, it is `turns`. If you are i
 - `summary`: two or three sentences that use every name, as `[[name]]`. By now they can read it.
 - Marks in text: `` `code` ``, `**strong**`. The way a friend who knows it would talk. Short sentences.
 
+## 5. Drill one part to the bottom
+
+The map is the cover. Under a box lie four more depths, and the reader goes down one press at a time: `part` (what is inside it), `place` (which file), `function` (the lines that decide), `reason` (why it works at all). Take the one box their question is about all the way down. Leave the others: every box has a “Drill here” that brings the reader back to you.
+
+Say where the project is, seen from `article.json`, in `"code": "../.."`. The script then compares every path and every line with it. Add one depth after the other as in [Drill one depth](#drill-one-depth), from `part` to `reason`.
+
 Then run `node <this skill's folder>/scripts/article.mjs blackbox/<name>/article.json`. It makes `article.html`, one file that needs no network, `map.drawio`, the same map to open and change in draw.io, and `map.svg` and `map-3d.svg` for a README or a slide. The page has a Flat and 3D switch, and Play for Turns. 3D helps when what stands on what is the point; with more than 9 nodes, Flat reads better. If something is missing or wrong, it says what. Downloads and experiments go in `blackbox/<name>/sources/`.
 
-## 5. Check, then hand it over
+## 6. Check, then hand it over
 
 - Look at the page in a browser at laptop size (about 1440 by 850), screen by screen, and once at phone width. Read the map from step 1 to the last: does it tell the story without the text? Does a line cross a node, or does a label sit on another one? Usually one node or edge too many is the reason: take it out.
 - Compare every line of the map, every number and every name with where it came from. Open every link: it must load and say what you claim.
 - Read the text aloud once and rewrite what nobody would say.
 
 Reply with one sentence about what they will know after reading, and the path to `article.html`. Say what you could not check. If they ask about something in it, answer, and put the answer into the article so it holds next time.
+
+## Drill one depth
+
+For `drill "pdfjs" to "function" in blackbox/my-app/article.json`, from the folder the path starts in:
+
+1. `node <this skill's folder>/scripts/article.mjs blackbox/my-app/article.json --drill pdfjs function` prints the box, the depths above it and the shape to fill in. Do not open `article.json` or the rest of this guide.
+2. Read only the code this box is about: the file in `place` if there is one, else find it by the names in the depths above. For `function`, run it once with one real input and keep the output, in a folder of its own, without touching the user's data. For `reason`, open the official page.
+3. Write that one depth to `blackbox/my-app/sources/pdfjs-function.json`, in the shape you were shown.
+4. Run the same command with that file at the end. It puts the depth in, compares paths and lines with the code, and builds the page. If something is wrong it changes nothing and says what.
+5. Look at the page once, at `#/pdfjs/function`. Reply with one sentence: what they will see there now.
+
+One depth is one new idea, for someone who does not read code. Words used here must have been explained above.
+
+- **part**: 3 to 7 pieces with real values on the lines. `way` is the piece that holds the idea. A piece can be drilled too, as `box/piece`, from `place` on.
+- **place**: the real folder, at most 16 rows, only what helps to find the file. One file in `lit`.
+- **function**: one or two lines, not the whole function. `says` is what a friend would say; the code is the proof under it. Break the code by sense and indent it, so the words in `mark` stand alone in their piece. If it puts two things together, name them in `from`, and each result shows its two shares.
+- **reason**: two real cases that show why, tried and not imagined, and one official source. After it comes nothing.
+- `text`: one paragraph, under 60 words, in every depth.

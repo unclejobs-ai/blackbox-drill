@@ -8,7 +8,7 @@ const EXAMPLES = [
   { folder: 'licence', from: 'examples/licence/article.json', question: 'Can I sell an app built on this code?' },
 ];
 const REPO = 'https://github.com/unclejobs-ai/blackbox-drill', here = import.meta.dirname, scripts = path.join(here, '../skills/blackbox-drill/scripts'), read = (f) => fs.readFileSync(f, 'utf8');
-const articleCss = read(path.join(scripts, 'article.css')), siteCss = read(path.join(here, 'site.css')), frontCss = read(path.join(here, 'front.css'));
+const articleCss = read(path.join(scripts, 'article.css')), drillCss = read(path.join(scripts, 'drill.css')), siteCss = read(path.join(here, 'site.css')), frontCss = read(path.join(here, 'front.css'));
 if (!articleCss.includes('--pill:')) throw Error('article.css has no shape scale yet: join the engine branch first');
 const swap = (s, a, b) => { if (s.split(a).length !== 2) throw Error('expected once: ' + a); return s.replace(a, () => b); };
 const between = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('not found: ' + a); return s.slice(i + a.length, j); };
@@ -20,8 +20,8 @@ const script = (f) => `<script>${read(path.join(here, f))}</script>`, copyScript
 const buildExample = ({ folder, from, question, part = 'c0' }) => {
   const dir = path.join(here, folder), json = path.join(dir, 'index.json'), page = path.join(dir, 'index.html');
   fs.mkdirSync(dir, { recursive: true }); fs.copyFileSync(path.join(here, from), json);
-  try { execFileSync('node', [path.join(scripts, 'article.mjs'), json], { stdio: ['ignore', 'ignore', 'inherit'] }); } finally { fs.unlinkSync(json); }
-  const made = read(page), svg = between(made, '<svg id="view"', '</svg>'), mapCss = between(made, '<style>', '</style>').slice(articleCss.length), [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ');
+  try { execFileSync('node', [path.join(scripts, 'article.mjs'), json, '--example'], { stdio: ['ignore', 'ignore', 'inherit'] }); } finally { fs.unlinkSync(json); }
+  const made = read(page), svg = between(made, '<svg id="view"', '</svg>'), mapCss = between(made, '<style>', '</style>').slice(articleCss.length + drillCss.length), [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ');
   let s = swap(made, '</style>', siteCss + '</style>');
   s = swap(s, '<main>', '<p class="top"><a class="home" href="../">Blackbox Drill</a><a href="#get">Get the skill</a></p><main>');
   s = swap(s, '</main>', `</main><div class="get" id="get"><h2>Now map yours.</h2><p>Blackbox Drill is a skill for your AI agent. It reads what your AI built, a tool or a link, and makes an article and a map like this.</p>${install()}<p>Then say: “An AI built this and I don’t know how it works. Blackbox.” <a href="${REPO}">Blackbox Drill on GitHub</a></p></div>${copyScript}`);

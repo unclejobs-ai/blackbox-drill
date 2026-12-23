@@ -325,5 +325,364 @@
    }
   ],
   "alt": "How a PDF and a question travel through the app to an answer"
+ },
+ "drill": {
+  "search": {
+   "part": {
+    "claim": "Two searches, one list",
+    "text": [
+     "One search looks for meaning. It turns every text into 768 numbers, and texts that mean the same land close together. The other looks for the exact words. Each hands in its pages, best first, and the app merges the two lists."
+    ],
+    "way": "merge",
+    "map": {
+     "alt": "A question goes through two searches, and their two lists become one",
+     "nodes": [
+      {
+       "id": "ask",
+       "kind": "page",
+       "title": "Your question",
+       "lines": [
+        "Is March 15 the deadline?"
+       ],
+       "tone": "plain"
+      },
+      {
+       "id": "meaning",
+       "kind": "model",
+       "title": "By meaning",
+       "lines": [
+        "closest numbers"
+       ],
+       "tone": "ai"
+      },
+      {
+       "id": "words",
+       "kind": "db",
+       "title": "By words",
+       "lines": [
+        "finds “march”"
+       ],
+       "tone": "data"
+      },
+      {
+       "id": "merge",
+       "kind": "step",
+       "title": "Merge",
+       "lines": [
+        "two lists into one"
+       ],
+       "tone": "app"
+      },
+      {
+       "id": "pages",
+       "kind": "page",
+       "title": "The list",
+       "lines": [
+        "pages 2, 4, 3, 1"
+       ],
+       "tone": "app"
+      }
+     ],
+     "edges": [
+      {
+       "from": "ask",
+       "to": "meaning"
+      },
+      {
+       "from": "ask",
+       "to": "words"
+      },
+      {
+       "from": "meaning",
+       "to": "merge",
+       "label": "pages 4, 2, 3, 1"
+      },
+      {
+       "from": "words",
+       "to": "merge",
+       "label": "page 2"
+      },
+      {
+       "from": "merge",
+       "to": "pages",
+       "label": "page 2 wins"
+      }
+     ]
+    }
+   },
+   "place": {
+    "claim": "All of it is one short file",
+    "text": [
+     "`lib` holds the app’s working parts, and `search.mjs` is 58 lines long. Your coding agent comes through it on every search. The chat does too, once your PDFs are over 20,000 letters. Change this file, and both find different pages."
+    ],
+    "root": "ask-my-pdfs",
+    "tree": [
+     "app/",
+     "lib/",
+     {
+      "path": "lib/answer.mjs",
+      "note": "the chat comes from here"
+     },
+     "lib/chunk.mjs",
+     "lib/db.mjs",
+     "lib/library.mjs",
+     "lib/ollama.mjs",
+     "lib/pdf.mjs",
+     {
+      "path": "lib/search.mjs",
+      "note": "both searches, and the merge"
+     },
+     "mcp/",
+     {
+      "path": "mcp/server.mjs",
+      "note": "your coding agent comes from here"
+     }
+    ],
+    "lit": "lib/search.mjs"
+   },
+   "function": {
+    "name": "search()",
+    "claim": "A place on a list earns points",
+    "text": [
+     "Top of a list earns 1/60 of a point, the next one 1/61, and so on down. A page on both lists earns twice. That is how page 2 wins, though meaning alone put it second."
+    ],
+    "file": "lib/search.mjs",
+    "in": "Is March 15 the deadline?",
+    "from": [
+     {
+      "title": "By words",
+      "tone": "data",
+      "list": [
+       "2"
+      ]
+     },
+     {
+      "title": "By meaning",
+      "tone": "ai",
+      "list": [
+       "4",
+       "2",
+       "3",
+       "1"
+      ]
+     }
+    ],
+    "lines": [
+     {
+      "n": 27,
+      "says": "Each list gives its pages points: the higher up, the more.",
+      "code": [
+       "const add = (ids) =>",
+       "  ids.forEach((id, rank) =>",
+       "    scores.set(id,",
+       "      (scores.get(id) ?? 0) +",
+       "      1 / (60 + rank)",
+       "    ));"
+      ],
+      "mark": "1 / (60 + rank)"
+     },
+     {
+      "n": 48,
+      "says": "Most points first.",
+      "code": [
+       "const results = [...scores]",
+       "  .sort((a, b) => b[1] - a[1])",
+       "  .slice(0, limit)",
+       "  .map(([id]) => get.get(id));"
+      ]
+     }
+    ],
+    "out": [
+     [
+      "page 2",
+      "1/60",
+      "1/61"
+     ],
+     [
+      "page 4",
+      null,
+      "1/60"
+     ],
+     [
+      "page 3",
+      null,
+      "1/62"
+     ],
+     [
+      "page 1",
+      null,
+      "1/63"
+     ]
+    ]
+   },
+   "reason": {
+    "name": "Why both?",
+    "claim": "Each one finds what the other misses",
+    "text": [
+     "The word “pears” is nowhere in the handbook, but meaning leads to the page about orchard fruit. With a date it is the other way round: meaning picks the wrong page, and the exact word is right. The merge keeps what either one finds, so neither has to be right every time."
+    ],
+    "columns": [
+     "By words",
+     "By meaning",
+     "Merged"
+    ],
+    "rows": [
+     {
+      "title": "Who gets the pears?",
+      "cells": [
+       [
+        "nothing",
+        false
+       ],
+       [
+        "page 4",
+        true
+       ],
+       [
+        "page 4",
+        true
+       ]
+      ]
+     },
+     {
+      "title": "Is March 15 the deadline?",
+      "cells": [
+       [
+        "page 2",
+        true
+       ],
+       [
+        "page 4",
+        false
+       ],
+       [
+        "page 2",
+        true
+       ]
+      ]
+     }
+    ],
+    "links": [
+     {
+      "label": "The paper behind the merge",
+      "url": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+     }
+    ]
+   }
+  },
+  "pdfjs": {
+   "part": {
+    "claim": "From a drawing to pieces with a page",
+    "text": [
+     "The words come off page by page. Long pages are cut into pieces of up to 900 letters, and a piece never runs over two pages. That is why every answer can point at one page. This handbook has short pages, so each stays whole."
+    ],
+    "way": "lift",
+    "map": {
+     "alt": "A PDF becomes numbered pieces in the library",
+     "nodes": [
+      {
+       "id": "pdf",
+       "kind": "page",
+       "title": "Your PDF",
+       "lines": [
+        "garden-handbook.pdf"
+       ],
+       "tone": "plain"
+      },
+      {
+       "id": "lift",
+       "kind": "step",
+       "title": "Lift the words",
+       "lines": [
+        "with pdf.js"
+       ],
+       "tone": "app"
+      },
+      {
+       "id": "cut",
+       "kind": "step",
+       "title": "Cut",
+       "lines": [
+        "900 letters at most"
+       ],
+       "tone": "app"
+      },
+      {
+       "id": "number",
+       "kind": "model",
+       "title": "Give it numbers",
+       "lines": [
+        "768 for each piece"
+       ],
+       "tone": "ai"
+      },
+      {
+       "id": "keep",
+       "kind": "db",
+       "title": "library.db",
+       "lines": [
+        "text, page, numbers"
+       ],
+       "tone": "data"
+      }
+     ],
+     "edges": [
+      {
+       "from": "pdf",
+       "to": "lift",
+       "step": 1,
+       "label": "4 pages"
+      },
+      {
+       "from": "lift",
+       "to": "cut",
+       "label": "4 texts",
+       "step": 2
+      },
+      {
+       "from": "cut",
+       "to": "number",
+       "label": "4 pieces",
+       "step": 3
+      },
+      {
+       "from": "number",
+       "to": "keep",
+       "label": "4 × 768 numbers",
+       "step": 4
+      }
+     ]
+    }
+   },
+   "place": {
+    "claim": "One file talks to pdf.js",
+    "text": [
+     "`pdf.mjs` is 29 lines long and does one thing: PDF in, words of each page out. pdf.js itself is a library the app downloads, so its code is not in this folder. If a PDF comes out garbled, this is the file to show your agent."
+    ],
+    "root": "ask-my-pdfs",
+    "tree": [
+     "app/",
+     "lib/",
+     "lib/answer.mjs",
+     {
+      "path": "lib/chunk.mjs",
+      "note": "cuts the pieces"
+     },
+     "lib/db.mjs",
+     {
+      "path": "lib/library.mjs",
+      "note": "calls them one after the other"
+     },
+     "lib/ollama.mjs",
+     {
+      "path": "lib/pdf.mjs",
+      "note": "lifts the words"
+     },
+     "lib/search.mjs",
+     "mcp/"
+    ],
+    "lit": "lib/pdf.mjs"
+   }
+  }
  }
 }
