@@ -1,6 +1,6 @@
 {
   "title": "Can you sell an app built on MIT code?",
-  "lede": "Your agent pulled in code marked MIT, and you want to charge for the app. The license's words say yes, and ask one thing. This is not legal advice.",
+  "lede": "Your agent pulled in code marked MIT, and you want to charge for the app. The license’s words say yes, and ask one thing. This is not legal advice.",
   "map": {
     "form": "parts",
     "alt": "The MIT license opened into its parts, by number of words",
@@ -19,7 +19,7 @@
         "id": "copy",
         "title": "Copyright line",
         "lines": [
-          "year and holder's name"
+          "year and holder’s name"
         ],
         "tone": "data",
         "size": 4,
@@ -49,7 +49,7 @@
         "id": "warr",
         "title": "Warranty",
         "lines": [
-          "none: provided \"AS IS\""
+          "none: provided “AS IS”"
         ],
         "tone": "out",
         "size": 30,
@@ -75,8 +75,8 @@
         "perm"
       ],
       "text": [
-        "“Permission is hereby granted, free of charge” to “use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies”.",
-        "So you can change the code, merge it into your app and sell copies. It is “subject to the following conditions”."
+        "“Permission is hereby granted, free of charge” to “use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies.”",
+        "So you can change the code, merge it into your app and sell copies. It is “subject to the following conditions.”"
       ],
       "links": [
         {
@@ -111,8 +111,8 @@
         "warr"
       ],
       "text": [
-        "“THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED”.",
-        "You may be selling it, but nobody promised it fits your purpose or steps on no one's rights. Test what you ship."
+        "“THE SOFTWARE IS PROVIDED ‘AS IS’, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.”",
+        "You may be selling it, but nobody promises that it works for you, or that it is free of other people’s rights. Test what you ship."
       ],
       "links": [
         {
@@ -128,7 +128,7 @@
         "liab"
       ],
       "text": [
-        "“IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY”.",
+        "“IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.”",
         "That covers claims arising from the software or its use. If this code causes trouble in your app, these words leave its authors out."
       ],
       "links": [

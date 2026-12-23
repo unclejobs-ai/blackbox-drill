@@ -66,7 +66,7 @@
 
   // Where the reader is
   const here = () => (phone.matches && now ? stage(now.crop, now) : stage(view));
-  const show = (s, jump) => { if (s === now && !jump) return; if (now && !jump) finish(); now = s; if (playing) stop(); halt(); const st = here(); if (!phone.matches) mark(st, s.on); if (tilt.x || tilt.to) pose(st); target(jump); if (s.on && !still.matches) timer = setTimeout(() => run(st, steps(s.on)), 420); wake(); };
+  const show = (s, jump) => { if (s === now && !jump) return; if (now && !jump) finish(); now = s; if (playing) stop(); halt(); const st = here(); if (!phone.matches) mark(st, s.on); if (tilt.x || tilt.to) pose(st); target(jump); if (s.on && !still.matches) timer = setTimeout(() => run(st, steps(s.on), () => phone.matches && s.pocket.to(part(s, s.on, tilt.to), true)), 420); wake(); };
   const pick = (jump) => { const y = scrollY + innerHeight * (phone.matches ? .62 : .5); let i = 0; tops.forEach((t, j) => { if (t <= y) i = j; }); if (playing && phone.matches && S[0].crop.getBoundingClientRect().bottom > 120) i = 0; /* Play goes on while its picture is in sight */ show(S[i], jump); };
   const go = (s) => s.el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
 

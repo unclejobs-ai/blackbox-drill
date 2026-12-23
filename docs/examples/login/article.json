@@ -34,7 +34,7 @@
       "text": ["A cookie is a short note a site leaves in your browser. This one holds only the code, not your name or password.", "Whoever has the code is you. So ask for `HttpOnly`: scripts on the page then cannot read the cookie."],
       "links": [{ "label": "Cookies, on MDN", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies" }] },
     { "name": "Request", "claim": "Every click starts from zero", "focus": [7, 8, 9],
-      "text": ["Each click sends the site a new request, and the site remembers nothing from the one before. So your browser adds the cookie every time, and the site looks up the code.", "Without the cookie, the same click got “Who are you?” and the number `401`. See that in your app? Check the cookie first."],
+      "text": ["Each click sends the site a new request, and the site remembers nothing from the one before. So your browser adds the cookie every time, and the site looks up the code.", "Without the cookie, the same click gets “Who are you?” and the number `401`. See that in your app? Check the cookie first."],
       "links": [{ "label": "What HTTP is, on MDN", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" }] }
   ],
   "end": "The whole map.",
